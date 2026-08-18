@@ -1,0 +1,17 @@
+// swift-tools-version:6.0
+import PackageDescription
+
+let package = Package(
+    name: "SunlineCore",
+    platforms: [
+        .iOS(.v18),
+        .macOS(.v13),
+    ],
+    products: [
+        .library(name: "SunlineCore", targets: ["SunlineCore"]),
+    ],
+    targets: [
+        .target(name: "SunlineCore"),
+    ],
+    swiftLanguageModes: [.v6]
+)
