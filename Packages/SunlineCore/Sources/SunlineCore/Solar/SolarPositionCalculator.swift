@@ -30,12 +30,12 @@ public protocol SolarPositionCalculator: Sendable {
     func geometricPosition(at coordinate: Coordinate, date: Date) -> SunPosition
 }
 
-/// A `SolarPositionCalculator` based on standard astronomical algorithms.
+/// A `SolarPositionCalculator` backed by the compact Meeus / NOAA solar series
+/// in `SolarEphemeris`.
 public struct AstronomicalSolarCalculator: SolarPositionCalculator {
     public init() {}
 
     public func geometricPosition(at coordinate: Coordinate, date: Date) -> SunPosition {
-        // TODO: implement via the Meeus / NOAA solar series.
-        fatalError("AstronomicalSolarCalculator.geometricPosition(at:date:) is not implemented yet")
+        SolarEphemeris.position(at: coordinate, date: date)
     }
 }
