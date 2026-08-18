@@ -12,6 +12,10 @@ let package = Package(
     ],
     targets: [
         .target(name: "SunlineCore"),
+        .testTarget(
+            name: "SunlineCoreTests",
+            dependencies: ["SunlineCore"]
+        ),
     ],
     swiftLanguageModes: [.v6]
 )
