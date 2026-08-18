@@ -6,6 +6,10 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		AA11AA11AA11AA11AA110003 /* SunlineCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA11AA11AA11AA11AA110002 /* SunlineCore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		188F818B30345CBE007B4F77 /* Sunline.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Sunline.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
@@ -23,6 +27,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AA11AA11AA11AA11AA110003 /* SunlineCore in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -65,6 +70,7 @@
 			);
 			name = Sunline;
 			packageProductDependencies = (
+				AA11AA11AA11AA11AA110002 /* SunlineCore */,
 			);
 			productName = Sunline;
 			productReference = 188F818B30345CBE007B4F77 /* Sunline.app */;
@@ -94,6 +100,9 @@
 			);
 			mainGroup = 188F818230345CBE007B4F77;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				AA11AA11AA11AA11AA110001 /* XCLocalSwiftPackageReference "Packages/SunlineCore" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 188F818C30345CBE007B4F77 /* Products */;
 			projectDirPath = "";
@@ -330,6 +339,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AA11AA11AA11AA11AA110001 /* XCLocalSwiftPackageReference "Packages/SunlineCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SunlineCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AA11AA11AA11AA11AA110002 /* SunlineCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SunlineCore;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 188F818330345CBE007B4F77 /* Project object */;
 }

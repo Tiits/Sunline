@@ -3,6 +3,7 @@
 //  Sunline
 //
 
+import SunlineCore
 import SwiftUI
 
 struct ContentView: View {
