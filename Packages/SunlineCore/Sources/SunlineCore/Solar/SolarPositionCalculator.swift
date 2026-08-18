@@ -38,6 +38,7 @@ public struct AstronomicalSolarCalculator: SolarPositionCalculator {
 
     public func horizonDip(altitudeInMeters: Double) -> Double {
         // TODO: implement horizon dip from observer height above the surface.
-        fatalError("AstronomicalSolarCalculator.horizonDip(altitudeInMeters:) is not implemented yet")
+        fatalError(
+            "AstronomicalSolarCalculator.horizonDip(altitudeInMeters:) is not implemented yet")
     }
 }
