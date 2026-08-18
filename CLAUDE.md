@@ -48,6 +48,21 @@ calculation in a view, it is in the wrong layer.
 - **Signing:** no development team is committed. Simulator and CI builds use
   `CODE_SIGNING_ALLOWED=NO`; set your own team locally for device builds.
 
+## Test tolerances
+
+When a test asserts numerical agreement (e.g. against a reference fixture):
+
+- **Measure first, then bound.** Set the tolerance just above the measured
+  deviation floor, and record the measured value in a comment next to the bound.
+- **Never widen a bound to make a failing test pass** without first establishing
+  the cause: truncation, conditioning, or a bug. Investigate, then decide.
+- **Never shrink the tested domain** (drop rows, narrow the input range) to
+  protect a bound.
+- **Assert on the mean** (absolute or signed) alongside the max. The mean is the
+  sensitive regressor; the max is the guard rail.
+- **Name the mechanism.** Where a bound is loose because of ill-conditioning
+  rather than error, say so in the comment and explain why.
+
 ## Commit conventions
 
 - **Conventional Commits**, a single line, e.g. `feat: add flight-plan parser`.

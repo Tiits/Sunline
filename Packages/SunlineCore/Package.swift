@@ -14,7 +14,10 @@ let package = Package(
         .target(name: "SunlineCore"),
         .testTarget(
             name: "SunlineCoreTests",
-            dependencies: ["SunlineCore"]
+            dependencies: ["SunlineCore"],
+            resources: [
+                .copy("Fixtures/solar_reference.json")
+            ]
         ),
     ],
     swiftLanguageModes: [.v6]
