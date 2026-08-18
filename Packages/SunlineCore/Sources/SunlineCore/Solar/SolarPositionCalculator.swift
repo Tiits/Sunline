@@ -1,11 +1,14 @@
 import Foundation
 
-/// The Sun's apparent position as seen from a point on Earth.
+/// The Sun's geometric position as seen from a point on Earth.
 public struct SunPosition: Sendable, Hashable, Codable {
-    /// Altitude above the horizon, in degrees (negative below the horizon).
+    /// Geometric (airless) altitude above the horizon, in degrees; negative
+    /// below the horizon. No atmospheric refraction is applied — add
+    /// `SolarEphemeris.refraction(trueAltitudeDegrees:)` for the apparent
+    /// altitude.
     public var altitude: Double
 
-    /// Azimuth in degrees true, normalised to `0..<360`.
+    /// Azimuth in degrees true, clockwise from north, normalised to `0..<360`.
     public var azimuth: Double
 
     public init(altitude: Double, azimuth: Double) {
@@ -14,31 +17,25 @@ public struct SunPosition: Sendable, Hashable, Codable {
     }
 }
 
-/// Computes the Sun's position and the altitude-corrected horizon used to
-/// determine sunrise and sunset timing at cruise.
+/// Computes the Sun's geometric position for a location and instant.
+///
+/// This stays a protocol so that event-finding logic can be exercised against a
+/// controllable fake Sun in tests. It intentionally exposes *only* solar
+/// position: refraction and any observer-height / horizon-dip correction are
+/// observer geometry and belong to the caller, not to a solar-position type.
 public protocol SolarPositionCalculator: Sendable {
-    /// The Sun's apparent position from `coordinate` at `date`.
-    func sunPosition(at coordinate: Coordinate, date: Date) -> SunPosition
-
-    /// The geometric horizon dip for an observer at `altitudeInMeters`, in
-    /// degrees. Because the horizon falls away with height, sunrise happens
-    /// earlier and sunset later than at sea level; this correction captures
-    /// that effect.
-    func horizonDip(altitudeInMeters: Double) -> Double
+    /// The Sun's geometric (unrefracted) position from `coordinate` at `date`,
+    /// which is interpreted in UTC. Refraction and horizon dip are deliberately
+    /// not folded in.
+    func geometricPosition(at coordinate: Coordinate, date: Date) -> SunPosition
 }
 
 /// A `SolarPositionCalculator` based on standard astronomical algorithms.
 public struct AstronomicalSolarCalculator: SolarPositionCalculator {
     public init() {}
 
-    public func sunPosition(at coordinate: Coordinate, date: Date) -> SunPosition {
-        // TODO: implement solar position (e.g. the NOAA / Meeus algorithm).
-        fatalError("AstronomicalSolarCalculator.sunPosition(at:date:) is not implemented yet")
-    }
-
-    public func horizonDip(altitudeInMeters: Double) -> Double {
-        // TODO: implement horizon dip from observer height above the surface.
-        fatalError(
-            "AstronomicalSolarCalculator.horizonDip(altitudeInMeters:) is not implemented yet")
+    public func geometricPosition(at coordinate: Coordinate, date: Date) -> SunPosition {
+        // TODO: implement via the Meeus / NOAA solar series.
+        fatalError("AstronomicalSolarCalculator.geometricPosition(at:date:) is not implemented yet")
     }
 }
