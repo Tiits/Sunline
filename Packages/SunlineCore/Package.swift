@@ -16,7 +16,8 @@ let package = Package(
             name: "SunlineCoreTests",
             dependencies: ["SunlineCore"],
             resources: [
-                .copy("Fixtures/solar_reference.json")
+                .copy("Fixtures/solar_reference.json"),
+                .copy("Fixtures/geo_reference.json"),
             ]
         ),
     ],

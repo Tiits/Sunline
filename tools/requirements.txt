@@ -1,0 +1,9 @@
+# Pinned dependencies for the reference-fixture generators in this directory.
+# Install with:  python3 -m pip install -r tools/requirements.txt
+# Each generator also records the version it ran under in its fixture's
+# metadata block; keep these pins in step with those.
+#
+#   solar_reference.py -> Solar/ fixture  (Skyfield + JPL DE421 kernel)
+#   geo_reference.py   -> Geo/   fixture  (geographiclib, Karney WGS84 geodesics)
+skyfield==1.55
+geographiclib==2.1

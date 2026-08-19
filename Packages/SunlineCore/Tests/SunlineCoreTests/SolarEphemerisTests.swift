@@ -131,9 +131,9 @@ struct SolarEphemerisTests {
     // The operational regime: Sunline only ever reads azimuth at sunrise/sunset
     // elevations (around −4°), where the zenith singularity is irrelevant and a
     // raw azimuth comparison is the right check. This is a regression detector,
-    // not a correctness bound — 0.014° is 50″ and the app shows bearing in whole
+    // not a correctness bound — 0.0136° is 49″ and the app shows bearing in whole
     // degrees. Three assertions bracket it (measured skyfield 1.55 / de421.bsp,
-    // |elev| < 10°): global max 0.0140°, |lat| ≤ 60° max 0.0107°, global mean
+    // |elev| < 10°): global max 0.0136°, |lat| ≤ 60° max 0.0107°, global mean
     // |dev| 0.0050°.
     //
     // Why the high-latitude tail is larger: near the horizon the Sun's diurnal
@@ -146,7 +146,7 @@ struct SolarEphemerisTests {
     // global mean |dev| is the sharp regressor: a systematic degradation moves it
     // long before it moves the max.
     private static let azimuthNearHorizonElevationDeg = 10.0
-    private static let azimuthNearHorizonMaxDeg = 0.015  // all rows; just above the 0.0140° floor
+    private static let azimuthNearHorizonMaxDeg = 0.015  // all rows; just above the 0.0136° floor
     private static let azimuthNearHorizonMeanAbsDeg = 0.007  // all rows; measured 0.0050°
     // A round cut, not a clean regime edge — the amplification is already ~2× at
     // 60°. The bound is set just above the measured floor, not to force 0.010°.
