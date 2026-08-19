@@ -30,8 +30,15 @@ the boundary rule.
 Geographic primitives and great-circle geometry.
 
 - `Coordinate` — latitude/longitude value type.
-- `Geodesy` (protocol) + `SphericalGeodesy` — initial bearing, distance, and
-  interpolation along a great-circle path. *(calculations: TODO)*
+- `Geodesy` (protocol) + `SphericalGeodesy` — initial bearing, along-arc track,
+  distance, and interpolation along a great-circle path, on a spherical Earth
+  (a 3D unit-vector / slerp formulation; measured to sit within ~56 m of the
+  WGS84 geodesic over realistic 100–500 nm legs — see the type's doc comment).
+  - **Zero-length legs are FlightPlan's responsibility.** For coincident
+    endpoints the great circle is undefined, so `initialBearing`/`track` return
+    0° by contract (finite, never NaN). A duplicated waypoint would therefore
+    read as a silent due-north track, so `FlightPlan` must collapse or reject
+    zero-length segments rather than rely on this degenerate contract.
 
 ### `Solar/`
 Solar position and the altitude-corrected horizon.
