@@ -1,0 +1,1158 @@
+{
+ "metadata": {
+  "description": "WGS84 geodesic reference for validating SunlineCore's Geo module. Generated with geographiclib (Karney's exact geodesics). Do not edit by hand; regenerate with tools/geo_reference.py.",
+  "generated_utc": "2026-08-19T15:22:17+00:00",
+  "geographiclib_version": "2.1",
+  "ellipsoid": "WGS84",
+  "wgs84_semi_major_axis_m": 6378137.0,
+  "wgs84_semi_minor_axis_m": 6356752.314245179,
+  "wgs84_flattening": 0.0033528106647474805,
+  "sphere_model_radius_m": 6371008.8,
+  "conventions": {
+   "distance": "metres, exact WGS84 geodesic length",
+   "bearing_deg": "degrees true, clockwise from north, 0..360",
+   "longitude_deg": "-180..180",
+   "fraction": "of geodesic arc length, 0..1",
+   "track_deg": "geodesic forward azimuth at the sampled point"
+  },
+  "fractions": [
+   0.0,
+   0.1,
+   0.25,
+   0.5,
+   0.75,
+   0.9,
+   1.0
+  ],
+  "sphere_vs_ellipsoid": {
+   "method": "max perpendicular cross-track between the spherical great circle (geodetic->geocentric latitude, then unit-vector slerp) and the true WGS84 geodesic through the same endpoints, over lat x azimuth grids at each segment length",
+   "grid": {
+    "latitudes_deg": [
+     0,
+     15,
+     30,
+     45,
+     60,
+     70,
+     80
+    ],
+    "azimuths_deg": [
+     0,
+     30,
+     45,
+     60,
+     90,
+     135
+    ],
+    "lengths_nm": [
+     100,
+     200,
+     300,
+     400,
+     500
+    ]
+   },
+   "max_crosstrack_m_by_length_nm": {
+    "100": 2.252340214730349,
+    "200": 9.00848161950036,
+    "300": 20.265786532164583,
+    "400": 36.01985899522372,
+    "500": 56.2645450879912
+   },
+   "global_max_crosstrack_m": 56.2645450879912,
+   "global_max_crosstrack_nm": 0.03038042391360216,
+   "global_max_config": {
+    "lat": 45,
+    "azimuth": 90,
+    "length_nm": 500
+   },
+   "equivalent_elevation_error_deg": 0.0005059985115332792,
+   "equivalent_sunset_timing_error_s_midlat": 0.17127344240299608
+  },
+  "counts": {
+   "segments": 18
+  }
+ },
+ "segments": [
+  {
+   "name": "london_moscow",
+   "category": "midlat_n_ew",
+   "origin": {
+    "lat": 51.4706,
+    "lon": -0.4619
+   },
+   "destination": {
+    "lat": 55.9736,
+    "lon": 37.4125
+   },
+   "geodesic_distance_m": 2516404.802187823,
+   "geodesic_distance_nm": 1358.7498931899693,
+   "initial_bearing_deg": 63.600298167286965,
+   "final_bearing_deg": 94.54620188484002,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 51.4706,
+     "lon": -0.4619,
+     "track_deg": 63.600298167286965
+    },
+    {
+     "fraction": 0.1,
+     "lat": 52.430119925054754,
+     "lon": 2.8528975990482874,
+     "track_deg": 66.21099418012658
+    },
+    {
+     "fraction": 0.25,
+     "lat": 53.68523270650602,
+     "lon": 8.084814379492908,
+     "track_deg": 70.39385935610996
+    },
+    {
+     "fraction": 0.5,
+     "lat": 55.22889871713729,
+     "lon": 17.424836947574818,
+     "track_deg": 78.00003950844811
+    },
+    {
+     "fraction": 0.75,
+     "lat": 56.0093201039838,
+     "lon": 27.3230407112544,
+     "track_deg": 86.1757269324299
+    },
+    {
+     "fraction": 0.9,
+     "lat": 56.0869866266325,
+     "lon": 33.38068067040444,
+     "track_deg": 91.2020473031388
+    },
+    {
+     "fraction": 1.0,
+     "lat": 55.973600000000005,
+     "lon": 37.412499999999994,
+     "track_deg": 94.54620188484002
+    }
+   ]
+  },
+  {
+   "name": "santiago_montevideo",
+   "category": "midlat_s_ew",
+   "origin": {
+    "lat": -33.393,
+    "lon": -70.786
+   },
+   "destination": {
+    "lat": -34.838,
+    "lon": -56.031
+   },
+   "geodesic_distance_m": 1369428.2227225853,
+   "geodesic_distance_nm": 739.4320857033398,
+   "initial_bearing_deg": 100.83219982420972,
+   "final_bearing_deg": 92.52440268954065,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": -33.393,
+     "lon": -70.786,
+     "track_deg": 100.83219982420971
+    },
+    {
+     "fraction": 0.1,
+     "lat": -33.61657836828476,
+     "lon": -69.33653905326092,
+     "track_deg": 100.03205635465591
+    },
+    {
+     "fraction": 0.25,
+     "lat": -33.919857998516456,
+     "lon": -67.14896899308404,
+     "track_deg": 98.81602242928473
+    },
+    {
+     "fraction": 0.5,
+     "lat": -34.33805057547575,
+     "lon": -63.471586686639554,
+     "track_deg": 96.75229849844969
+    },
+    {
+     "fraction": 0.75,
+     "lat": -34.64479494213372,
+     "lon": -59.76245040739574,
+     "track_deg": 94.65136995414815
+    },
+    {
+     "fraction": 0.9,
+     "lat": -34.77444581878323,
+     "lon": -57.52562531528668,
+     "track_deg": 93.3775718263245
+    },
+    {
+     "fraction": 1.0,
+     "lat": -34.83799999999999,
+     "lon": -56.031000000000006,
+     "track_deg": 92.52440268954065
+    }
+   ]
+  },
+  {
+   "name": "jfk_lhr",
+   "category": "transoceanic_nat",
+   "origin": {
+    "lat": 40.6413,
+    "lon": -73.7781
+   },
+   "destination": {
+    "lat": 51.4706,
+    "lon": -0.4619
+   },
+   "geodesic_distance_m": 5554385.883680212,
+   "geodesic_distance_nm": 2999.1284469115617,
+   "initial_bearing_deg": 51.382816443963655,
+   "final_bearing_deg": 107.97763706756155,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 40.6413,
+     "lon": -73.7781,
+     "track_deg": 51.38281644396365
+    },
+    {
+     "fraction": 0.1,
+     "lat": 43.64021339444744,
+     "lon": -68.39854073986056,
+     "track_deg": 54.99495739186353
+    },
+    {
+     "fraction": 0.25,
+     "lat": 47.59555412808648,
+     "lon": -59.31202242097563,
+     "track_deg": 61.49956956020279
+    },
+    {
+     "fraction": 0.5,
+     "lat": 52.23645022534406,
+     "lon": -41.29383815022668,
+     "track_deg": 75.34386029584603
+    },
+    {
+     "fraction": 0.75,
+     "lat": 53.64843275186353,
+     "lon": -20.696852859336595,
+     "track_deg": 91.84659327767402
+    },
+    {
+     "fraction": 0.9,
+     "lat": 52.755277828591005,
+     "lon": -8.301581458181673,
+     "track_deg": 101.786342707431
+    },
+    {
+     "fraction": 1.0,
+     "lat": 51.47059999999999,
+     "lon": -0.46189999999998577,
+     "track_deg": 107.97763706756153
+    }
+   ]
+  },
+  {
+   "name": "tokyo_anchorage",
+   "category": "antimeridian_transoceanic",
+   "origin": {
+    "lat": 35.5523,
+    "lon": 139.7798
+   },
+   "destination": {
+    "lat": 61.1743,
+    "lon": -149.9982
+   },
+   "geodesic_distance_m": 5577171.417894891,
+   "geodesic_distance_nm": 3011.431651131151,
+   "initial_bearing_deg": 36.34635088675315,
+   "final_bearing_deg": 92.99485673164081,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 35.5523,
+     "lon": 139.7798,
+     "track_deg": 36.34635088675315
+    },
+    {
+     "fraction": 0.1,
+     "lat": 39.53971619748772,
+     "lon": 143.62285312975166,
+     "track_deg": 38.690277762635525
+    },
+    {
+     "fraction": 0.25,
+     "lat": 45.23683182574578,
+     "lon": 150.27875023947652,
+     "track_deg": 43.18568546604717
+    },
+    {
+     "fraction": 0.5,
+     "lat": 53.56882095506652,
+     "lon": 164.71978223544,
+     "track_deg": 54.20447064298744
+    },
+    {
+     "fraction": 0.75,
+     "lat": 59.40310090276207,
+     "lon": -175.11405155010533,
+     "track_deg": 71.0926128539371
+    },
+    {
+     "fraction": 0.9,
+     "lat": 61.03940589737458,
+     "lon": -160.34759787218485,
+     "track_deg": 83.92796365547512
+    },
+    {
+     "fraction": 1.0,
+     "lat": 61.1743,
+     "lon": -149.9982,
+     "track_deg": 92.99485673164081
+    }
+   ]
+  },
+  {
+   "name": "nadi_apia",
+   "category": "antimeridian_short",
+   "origin": {
+    "lat": -17.7554,
+    "lon": 177.4434
+   },
+   "destination": {
+    "lat": -13.83,
+    "lon": -171.7513
+   },
+   "geodesic_distance_m": 1236147.2936157777,
+   "geodesic_distance_nm": 667.466141261219,
+   "initial_bearing_deg": 70.96931081525265,
+   "final_bearing_deg": 68.01868196300038,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": -17.7554,
+     "lon": 177.4434,
+     "track_deg": 70.96931081525265
+    },
+    {
+     "fraction": 0.1,
+     "lat": -17.3881342893817,
+     "lon": 178.54309583422364,
+     "track_deg": 70.63730143113528
+    },
+    {
+     "fraction": 0.25,
+     "lat": -16.82595034306049,
+     "lon": -179.81562344181563,
+     "track_deg": 70.15446972279885
+    },
+    {
+     "fraction": 0.5,
+     "lat": -15.860222733262054,
+     "lon": -177.10175373919884,
+     "track_deg": 69.39065871036884
+    },
+    {
+     "fraction": 0.75,
+     "lat": -14.860733663305403,
+     "lon": -174.4140322260961,
+     "track_deg": 68.6785559982985
+    },
+    {
+     "fraction": 0.9,
+     "lat": -14.245881937123606,
+     "lon": -172.81347604410664,
+     "track_deg": 68.276336716078
+    },
+    {
+     "fraction": 1.0,
+     "lat": -13.83,
+     "lon": -171.7513,
+     "track_deg": 68.01868196300038
+    }
+   ]
+  },
+  {
+   "name": "near_polar_n",
+   "category": "near_polar_n",
+   "origin": {
+    "lat": 78.0,
+    "lon": -40.0
+   },
+   "destination": {
+    "lat": 76.0,
+    "lon": 120.0
+   },
+   "geodesic_distance_m": 2858942.3397053685,
+   "geodesic_distance_nm": 1543.705367011538,
+   "initial_bearing_deg": 11.039425903734934,
+   "final_bearing_deg": 170.52754853601917,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 78.0,
+     "lon": -40.0,
+     "track_deg": 11.039425903734932
+    },
+    {
+     "fraction": 0.1,
+     "lat": 80.50067097916852,
+     "lon": -37.02956449033056,
+     "track_deg": 13.958452266821286
+    },
+    {
+     "fraction": 0.25,
+     "lat": 84.15424492646655,
+     "lon": -27.904407778431192,
+     "track_deg": 23.00683448830041
+    },
+    {
+     "fraction": 0.5,
+     "lat": 87.50291312151244,
+     "lon": 63.201967609175796,
+     "track_deg": 113.98571596002661
+    },
+    {
+     "fraction": 0.75,
+     "lat": 82.2437073275789,
+     "lon": 112.18839638271433,
+     "track_deg": 162.84452106747662
+    },
+    {
+     "fraction": 0.9,
+     "lat": 78.51838443952462,
+     "lon": 117.88369844065,
+     "track_deg": 168.46284514217112
+    },
+    {
+     "fraction": 1.0,
+     "lat": 75.99999999999999,
+     "lon": 120.00000000000003,
+     "track_deg": 170.52754853601917
+    }
+   ]
+  },
+  {
+   "name": "near_polar_s",
+   "category": "near_polar_s",
+   "origin": {
+    "lat": -76.0,
+    "lon": 10.0
+   },
+   "destination": {
+    "lat": -78.0,
+    "lon": -150.0
+   },
+   "geodesic_distance_m": 2858942.3397053685,
+   "geodesic_distance_nm": 1543.705367011538,
+   "initial_bearing_deg": 189.47245146398083,
+   "final_bearing_deg": 348.9605740962651,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": -76.0,
+     "lon": 10.0,
+     "track_deg": 189.47245146398083
+    },
+    {
+     "fraction": 0.1,
+     "lat": -78.51838443952462,
+     "lon": 7.883698440649997,
+     "track_deg": 191.53715485782888
+    },
+    {
+     "fraction": 0.25,
+     "lat": -82.2437073275789,
+     "lon": 2.1883963827143242,
+     "track_deg": 197.15547893252338
+    },
+    {
+     "fraction": 0.5,
+     "lat": -87.50291312151244,
+     "lon": -46.79803239082424,
+     "track_deg": 246.0142840399734
+    },
+    {
+     "fraction": 0.75,
+     "lat": -84.15424492646655,
+     "lon": -137.9044077784312,
+     "track_deg": 336.9931655116996
+    },
+    {
+     "fraction": 0.9,
+     "lat": -80.50067097916852,
+     "lon": -147.02956449033056,
+     "track_deg": 346.04154773317873
+    },
+    {
+     "fraction": 1.0,
+     "lat": -78.0,
+     "lon": -150.00000000000003,
+     "track_deg": 348.9605740962651
+    }
+   ]
+  },
+  {
+   "name": "equator_eastwest",
+   "category": "equator_ew",
+   "origin": {
+    "lat": 0.0,
+    "lon": -10.0
+   },
+   "destination": {
+    "lat": 0.0,
+    "lon": -3.3452803752425844
+   },
+   "geodesic_distance_m": 740800.0000000001,
+   "geodesic_distance_nm": 400.00000000000006,
+   "initial_bearing_deg": 90.0,
+   "final_bearing_deg": 90.0,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 0.0,
+     "lon": -10.0,
+     "track_deg": 90.0
+    },
+    {
+     "fraction": 0.1,
+     "lat": 0.0,
+     "lon": -9.334528037524258,
+     "track_deg": 90.0
+    },
+    {
+     "fraction": 0.25,
+     "lat": 0.0,
+     "lon": -8.336320093810645,
+     "track_deg": 90.0
+    },
+    {
+     "fraction": 0.5,
+     "lat": 0.0,
+     "lon": -6.672640187621292,
+     "track_deg": 90.0
+    },
+    {
+     "fraction": 0.75,
+     "lat": 0.0,
+     "lon": -5.008960281431938,
+     "track_deg": 90.0
+    },
+    {
+     "fraction": 0.9,
+     "lat": 0.0,
+     "lon": -4.010752337718325,
+     "track_deg": 90.0
+    },
+    {
+     "fraction": 1.0,
+     "lat": 0.0,
+     "lon": -3.3452803752425844,
+     "track_deg": 90.0
+    }
+   ]
+  },
+  {
+   "name": "meridian_crossing_eq",
+   "category": "ns_meridian",
+   "origin": {
+    "lat": -20.0,
+    "lon": 30.0
+   },
+   "destination": {
+    "lat": 25.0,
+    "lon": 30.0
+   },
+   "geodesic_distance_m": 4978420.423317657,
+   "geodesic_distance_nm": 2688.131978033292,
+   "initial_bearing_deg": 0.0,
+   "final_bearing_deg": 0.0,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": -20.0,
+     "lon": 30.0,
+     "track_deg": 0.0
+    },
+    {
+     "fraction": 0.1,
+     "lat": -15.501889224856132,
+     "lon": 30.0,
+     "track_deg": 0.0
+    },
+    {
+     "fraction": 0.25,
+     "lat": -8.751456137154339,
+     "lon": 30.0,
+     "track_deg": 0.0
+    },
+    {
+     "fraction": 0.5,
+     "lat": 2.5036762547006353,
+     "lon": 30.0,
+     "track_deg": 0.0
+    },
+    {
+     "fraction": 0.75,
+     "lat": 13.756896045343733,
+     "lon": 30.0,
+     "track_deg": 0.0
+    },
+    {
+     "fraction": 0.9,
+     "lat": 20.504445441849164,
+     "lon": 30.0,
+     "track_deg": 0.0
+    },
+    {
+     "fraction": 1.0,
+     "lat": 25.0,
+     "lon": 30.0,
+     "track_deg": 0.0
+    }
+   ]
+  },
+  {
+   "name": "paris_short_hop",
+   "category": "short",
+   "origin": {
+    "lat": 48.8566,
+    "lon": 2.3522
+   },
+   "destination": {
+    "lat": 49.10793848176129,
+    "lon": 3.4248274894227007
+   },
+   "geodesic_distance_m": 83339.99999999945,
+   "geodesic_distance_nm": 44.9999999999997,
+   "initial_bearing_deg": 70.00000000000068,
+   "final_bearing_deg": 70.80931659499635,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 48.8566,
+     "lon": 2.3522,
+     "track_deg": 70.00000000000068
+    },
+    {
+     "fraction": 0.1,
+     "lat": 48.882181973723895,
+     "lon": 2.458975966901476,
+     "track_deg": 70.08042496199282
+    },
+    {
+     "fraction": 0.25,
+     "lat": 48.92036909486699,
+     "lon": 2.619343772812021,
+     "track_deg": 70.2012746576453
+    },
+    {
+     "fraction": 0.5,
+     "lat": 48.98351715835554,
+     "lon": 2.887165262062971,
+     "track_deg": 70.40325484595996
+    },
+    {
+     "fraction": 0.75,
+     "lat": 49.04604126027202,
+     "lon": 3.1556610194300676,
+     "track_deg": 70.60593678671364
+    },
+    {
+     "fraction": 0.9,
+     "lat": 49.083255005136074,
+     "lon": 3.3170806479358688,
+     "track_deg": 70.72788118066775
+    },
+    {
+     "fraction": 1.0,
+     "lat": 49.10793848176128,
+     "lon": 3.4248274894226984,
+     "track_deg": 70.80931659499635
+    }
+   ]
+  },
+  {
+   "name": "midlat_n_oblique_500",
+   "category": "midlat_n_oblique",
+   "origin": {
+    "lat": 42.0,
+    "lon": -100.0
+   },
+   "destination": {
+    "lat": 48.12265470995262,
+    "lon": -92.0070164772979
+   },
+   "geodesic_distance_m": 926000.0000000003,
+   "geodesic_distance_nm": 500.00000000000017,
+   "initial_bearing_deg": 40.00000000000002,
+   "final_bearing_deg": 45.67063190749759,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 41.99999999999999,
+     "lon": -100.0,
+     "track_deg": 40.00000000000002
+    },
+    {
+     "fraction": 0.1,
+     "lat": 42.63632326177011,
+     "lon": -99.2743053529616,
+     "track_deg": 40.48858282722548
+    },
+    {
+     "fraction": 0.25,
+     "lat": 43.58181730011141,
+     "lon": -98.15769285288367,
+     "track_deg": 41.251702878749725
+    },
+    {
+     "fraction": 0.5,
+     "lat": 45.131931434779354,
+     "lon": -96.21733666384482,
+     "track_deg": 42.60844603212034
+    },
+    {
+     "fraction": 0.75,
+     "lat": 46.64684570514308,
+     "lon": -94.17018748538435,
+     "track_deg": 44.078498548682525
+    },
+    {
+     "fraction": 0.9,
+     "lat": 47.537291949307324,
+     "lon": -92.88681585172209,
+     "track_deg": 45.01854909855444
+    },
+    {
+     "fraction": 1.0,
+     "lat": 48.12265470995262,
+     "lon": -92.0070164772979,
+     "track_deg": 45.6706319074976
+    }
+   ]
+  },
+  {
+   "name": "sydney_auckland",
+   "category": "midlat_s_transoceanic",
+   "origin": {
+    "lat": -33.9461,
+    "lon": 151.1772
+   },
+   "destination": {
+    "lat": -37.0082,
+    "lon": 174.785
+   },
+   "geodesic_distance_m": 2163561.806100247,
+   "geodesic_distance_nm": 1168.2299169007813,
+   "initial_bearing_deg": 105.80142763400589,
+   "final_bearing_deg": 91.96485610194311,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": -33.9461,
+     "lon": 151.1772,
+     "track_deg": 105.80142763400589
+    },
+    {
+     "fraction": 0.1,
+     "lat": -34.45640140736641,
+     "lon": 153.44295047102358,
+     "track_deg": 104.5277193207638
+    },
+    {
+     "fraction": 0.25,
+     "lat": -35.14172844943818,
+     "lon": 156.8908863572025,
+     "track_deg": 102.5595441276075
+    },
+    {
+     "fraction": 0.5,
+     "lat": -36.06049370177636,
+     "lon": 162.75401680721768,
+     "track_deg": 99.14429985699893
+    },
+    {
+     "fraction": 0.75,
+     "lat": -36.68646629198423,
+     "lon": 168.7326722408949,
+     "track_deg": 95.59653164484509
+    },
+    {
+     "fraction": 0.9,
+     "lat": -36.91653245879981,
+     "lon": 172.3581680096456,
+     "track_deg": 93.4242270572104
+    },
+    {
+     "fraction": 1.0,
+     "lat": -37.0082,
+     "lon": 174.785,
+     "track_deg": 91.96485610194311
+    }
+   ]
+  },
+  {
+   "name": "oper_midlat_n_ew_500",
+   "category": "operational",
+   "origin": {
+    "lat": 45.0,
+    "lon": -30.0
+   },
+   "destination": {
+    "lat": 44.400291266654236,
+    "lon": -18.336594125572628
+   },
+   "geodesic_distance_m": 926000.0,
+   "geodesic_distance_nm": 500.0,
+   "initial_bearing_deg": 90.00000000000001,
+   "final_bearing_deg": 98.21848872242383,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 44.99999999999999,
+     "lon": -30.0,
+     "track_deg": 90.00000000000001
+    },
+    {
+     "fraction": 0.1,
+     "lat": 44.99396188169687,
+     "lon": -28.82565334920246,
+     "track_deg": 90.83035930996711
+    },
+    {
+     "fraction": 0.25,
+     "lat": 44.96227552866405,
+     "lon": -27.065211459682747,
+     "track_deg": 92.07475341804678
+    },
+    {
+     "fraction": 0.5,
+     "lat": 44.84929817617596,
+     "lon": -24.138092606424628,
+     "track_deg": 94.14136004075199
+    },
+    {
+     "fraction": 0.75,
+     "lat": 44.661651289193756,
+     "lon": -21.22615371630105,
+     "track_deg": 96.19183155429565
+    },
+    {
+     "fraction": 0.9,
+     "lat": 44.51360475206951,
+     "lon": -19.489288845671012,
+     "track_deg": 97.41115799603352
+    },
+    {
+     "fraction": 1.0,
+     "lat": 44.400291266654236,
+     "lon": -18.33659412557263,
+     "track_deg": 98.21848872242383
+    }
+   ]
+  },
+  {
+   "name": "oper_midlat_n_ne_500",
+   "category": "operational",
+   "origin": {
+    "lat": 45.0,
+    "lon": -30.0
+   },
+   "destination": {
+    "lat": 50.541524893982036,
+    "lon": -20.755341080728584
+   },
+   "geodesic_distance_m": 926000.0000000008,
+   "geodesic_distance_nm": 500.00000000000045,
+   "initial_bearing_deg": 44.99999999999992,
+   "final_bearing_deg": 51.86006464978601,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 44.99999999999999,
+     "lon": -30.0,
+     "track_deg": 44.99999999999992
+    },
+    {
+     "fraction": 0.1,
+     "lat": 45.58610201123198,
+     "lon": -29.160954659251434,
+     "track_deg": 45.5963345123954
+    },
+    {
+     "fraction": 0.25,
+     "lat": 46.453264888072376,
+     "lon": -27.86931389403006,
+     "track_deg": 46.52581702207216
+    },
+    {
+     "fraction": 0.5,
+     "lat": 47.8643286269719,
+     "lon": -25.623920358515548,
+     "track_deg": 48.172454585956764
+    },
+    {
+     "fraction": 0.75,
+     "lat": 49.22872176607,
+     "lon": -23.25538735298702,
+     "track_deg": 49.947891953466545
+    },
+    {
+     "fraction": 0.9,
+     "lat": 50.02292862854827,
+     "lon": -21.77166722652247,
+     "track_deg": 51.07828877155521
+    },
+    {
+     "fraction": 1.0,
+     "lat": 50.54152489398204,
+     "lon": -20.755341080728577,
+     "track_deg": 51.86006464978601
+    }
+   ]
+  },
+  {
+   "name": "oper_midlat_n_ese_400",
+   "category": "operational",
+   "origin": {
+    "lat": 55.0,
+    "lon": 10.0
+   },
+   "destination": {
+    "lat": 52.270053810201254,
+    "lon": 20.228963207006075
+   },
+   "geodesic_distance_m": 740799.9999999999,
+   "geodesic_distance_nm": 399.99999999999994,
+   "initial_bearing_deg": 109.99999999999997,
+   "final_bearing_deg": 118.24698427970718,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 55.0,
+     "lon": 10.000000000000004,
+     "track_deg": 109.99999999999997
+    },
+    {
+     "fraction": 0.1,
+     "lat": 54.76756864610676,
+     "lon": 11.081590866784122,
+     "track_deg": 110.88473774821824
+    },
+    {
+     "fraction": 0.25,
+     "lat": 54.40109361010837,
+     "lon": 12.680321208813123,
+     "track_deg": 112.18768909760085
+    },
+    {
+     "fraction": 0.5,
+     "lat": 53.744396587506834,
+     "lon": 15.28003874254948,
+     "track_deg": 114.2930024254247
+    },
+    {
+     "fraction": 0.75,
+     "lat": 53.03301063977434,
+     "lon": 17.796686413670614,
+     "track_deg": 116.31327005859353
+    },
+    {
+     "fraction": 0.9,
+     "lat": 52.5812261932553,
+     "lon": 19.266215839465556,
+     "track_deg": 117.48393720718913
+    },
+    {
+     "fraction": 1.0,
+     "lat": 52.270053810201254,
+     "lon": 20.228963207006075,
+     "track_deg": 118.24698427970716
+    }
+   ]
+  },
+  {
+   "name": "oper_midlat_s_ew_300",
+   "category": "operational",
+   "origin": {
+    "lat": -35.0,
+    "lon": 150.0
+   },
+   "destination": {
+    "lat": -34.84766956234095,
+    "lon": 156.0787182740853
+   },
+   "geodesic_distance_m": 555599.9999999999,
+   "geodesic_distance_nm": 299.99999999999994,
+   "initial_bearing_deg": 89.99999999999996,
+   "final_bearing_deg": 86.5178041244775,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": -34.99999999999999,
+     "lon": 150.0,
+     "track_deg": 89.99999999999996
+    },
+    {
+     "fraction": 0.1,
+     "lat": -34.998474361958685,
+     "lon": 150.60861459638613,
+     "track_deg": 89.65091743371447
+    },
+    {
+     "fraction": 0.25,
+     "lat": -34.99046553766665,
+     "lon": 151.52143767193303,
+     "track_deg": 89.12740833352785
+    },
+    {
+     "fraction": 0.5,
+     "lat": -34.961873220989766,
+     "lon": 153.04217012799072,
+     "track_deg": 88.25563568237078
+    },
+    {
+     "fraction": 0.75,
+     "lat": -34.91425620500321,
+     "lon": 154.56149544891719,
+     "track_deg": 87.3854978289361
+    },
+    {
+     "fraction": 0.9,
+     "lat": -34.87657614571068,
+     "lon": 155.47212557746832,
+     "track_deg": 86.86453687180953
+    },
+    {
+     "fraction": 1.0,
+     "lat": -34.84766956234095,
+     "lon": 156.0787182740853,
+     "track_deg": 86.51780412447751
+    }
+   ]
+  },
+  {
+   "name": "oper_highlat_n_ew_200",
+   "category": "operational",
+   "origin": {
+    "lat": 60.0,
+    "lon": -60.0
+   },
+   "destination": {
+    "lat": 59.8336784396112,
+    "lon": -53.38413337086483
+   },
+   "geodesic_distance_m": 370400.0,
+   "geodesic_distance_nm": 200.0,
+   "initial_bearing_deg": 90.0000000000001,
+   "final_bearing_deg": 95.72630792880199,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 60.00000000000001,
+     "lon": -60.0,
+     "track_deg": 90.0000000000001
+    },
+    {
+     "fraction": 0.1,
+     "lat": 59.99833221306688,
+     "lon": -59.3362230084069,
+     "track_deg": 90.57484451692449
+    },
+    {
+     "fraction": 0.25,
+     "lat": 59.98957785465967,
+     "lon": -58.34084972966623,
+     "track_deg": 91.43681598287439
+    },
+    {
+     "fraction": 0.5,
+     "lat": 59.958333146719795,
+     "lon": -56.683783308541415,
+     "track_deg": 92.87152596646497
+    },
+    {
+     "fraction": 0.75,
+     "lat": 59.90633083517362,
+     "lon": -55.030867185949816,
+     "track_deg": 94.30204134308255
+    },
+    {
+     "fraction": 0.9,
+     "lat": 59.8652087861785,
+     "lon": -54.041956899859855,
+     "track_deg": 95.15748068969586
+    },
+    {
+     "fraction": 1.0,
+     "lat": 59.83367843961119,
+     "lon": -53.38413337086483,
+     "track_deg": 95.72630792880199
+    }
+   ]
+  },
+  {
+   "name": "oper_midlat_n_se_150",
+   "category": "operational",
+   "origin": {
+    "lat": 40.0,
+    "lon": 100.0
+   },
+   "destination": {
+    "lat": 38.20861513956131,
+    "lon": 102.24269789722308
+   },
+   "geodesic_distance_m": 277799.9999999999,
+   "geodesic_distance_nm": 149.99999999999994,
+   "initial_bearing_deg": 134.99999999999994,
+   "final_bearing_deg": 136.41482868089147,
+   "points": [
+    {
+     "fraction": 0.0,
+     "lat": 39.99999999999999,
+     "lon": 100.0,
+     "track_deg": 134.99999999999994
+    },
+    {
+     "fraction": 0.1,
+     "lat": 39.82285726656879,
+     "lon": 100.22944135284617,
+     "track_deg": 135.14721047099135
+    },
+    {
+     "fraction": 0.25,
+     "lat": 39.55628820857972,
+     "lon": 100.57140010983944,
+     "track_deg": 135.36559581199575
+    },
+    {
+     "fraction": 0.5,
+     "lat": 39.10976871756812,
+     "lon": 101.13554263175497,
+     "track_deg": 135.72316894768915
+    },
+    {
+     "fraction": 0.75,
+     "lat": 38.6605191799405,
+     "lon": 101.69258880491266,
+     "track_deg": 136.07286531912956
+    },
+    {
+     "fraction": 0.9,
+     "lat": 38.389690547318544,
+     "lon": 102.02347660158445,
+     "track_deg": 136.27896218966765
+    },
+    {
+     "fraction": 1.0,
+     "lat": 38.20861513956131,
+     "lon": 102.24269789722308,
+     "track_deg": 136.41482868089147
+    }
+   ]
+  }
+ ]
+}
