@@ -10,13 +10,13 @@ depends on it.
 ```
 ┌─────────────────────────────┐
 │  Sunline (app target)       │   SwiftUI views, view models, app lifecycle
-│  — no astronomy / geodesy    │
+│  — no astronomy / geodesy   │
 └──────────────┬──────────────┘
                │ depends on
                ▼
 ┌─────────────────────────────┐
-│  SunlineCore (Swift package) │   pure Swift + Foundation, no UI
-│  Solar · Geo · FlightPlan    │
+│  SunlineCore (Swift package)│   pure Swift + Foundation, no UI
+│  Solar · Geo · FlightPlan   │
 └─────────────────────────────┘
 ```
 
