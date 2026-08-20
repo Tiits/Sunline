@@ -214,6 +214,15 @@ public enum SolarEphemeris {
         return semiDiameterArcseconds / 3600.0
     }
 
+    /// The Sun's angular diameter (the full apparent width of the disc) at `date`,
+    /// in degrees. About 0.524° near aphelion (early July) to 0.543° near perihelion
+    /// (early January). This is the width of the disc itself — the span the Sun's
+    /// leading limb sweeps from first to last contact with the horizon — and the
+    /// event finder uses it directly to decide when a crossing is no longer a moment.
+    public static func angularDiameter(on date: Date) -> Double {
+        2.0 * semiDiameter(on: date)
+    }
+
     // MARK: - Local (observer-dependent) geometry
 
     /// The Sun's local hour angle at `coordinate` and `date`, in degrees,
