@@ -114,28 +114,16 @@ struct SolarEventFinderTests {
 
     // MARK: - Reporting helper
 
-    private static func describe(_ event: SolarEvent) -> String {
-        let u = event.uncertainty
-        let timeText: String
-        switch event.timing {
-        case .determined(let time, let seconds):
-            timeText =
-                "\(iso(time))  ±\(String(format: "%.0f", seconds)) s"
-                + "  [\(iso(event.earliest!))…\(iso(event.latest!))]"
-        case .indeterminable:
-            timeText = "INDETERMINABLE (disc lingers)"
-        }
-        let reliability =
-            event.isReliable ? "reliable" : "UNRELIABLE (\(event.reliabilityCause!.rawValue))"
-        return """
-            \(event.kind.rawValue.uppercased())  \(timeText)
-                  at \(coord(event.coordinate))  FL\(String(format: "%.0f", event.altitudeInMeters / VerticalState.metersPerFoot / 100))
-                  sun az \(String(format: "%.1f", event.solarAzimuth))°  track \(String(format: "%.1f", event.trackDegrees))°  relative \(String(format: "%.1f", event.relativeBearing))°
-                  dh/dt \(String(format: "%.2e", u.crossingRateDegreesPerSecond))°/s   disc-crossing \(String(format: "%.0f", event.discCrossingSeconds)) s
-                  elevation terms: depression ±\(String(format: "%.4f", u.depressionModelHalfWidthDegrees))°  floor \(String(format: "%.4f", u.solarFloorDegrees))°  gap \(String(format: "%.4f", u.positionGapDegrees))°  → total \(String(format: "%.4f", u.totalElevationDegrees))°  (dominant: \(u.dominantSource.rawValue))
-                  \(reliability)   gap: \(event.unresolvedGapID ?? "—")
-            """
-    }
+    /// The full LX19 report as the shared `SolarEventReport.formattedText` renders it.
+    ///
+    /// This is the walking-skeleton acceptance string: the app displays exactly this,
+    /// through the same formatter, so a mismatch here means the *app* would mismatch
+    /// too (a resource-loading, anchoring, or time-zone bug — the thing the checkpoint
+    /// exists to catch). Byte-for-byte.
+    private static let expectedLX19Report =
+        "SUNRISE 06:10:54Z ±29 s, 51.84N 25.19W, FL270, sun az 63.6, track 76.3, "
+        + "relative 347.3, dh/dt 4.84e-03 deg/s, disc-crossing 109 s, "
+        + "depression ±0.1248, floor 0.0160, gap 0.0000, total 0.1408"
 
     private static func iso(_ date: Date) -> String {
         var calendar = Calendar(identifier: .gregorian)
@@ -143,12 +131,6 @@ struct SolarEventFinderTests {
         let c = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: date)
         return String(
             format: "%02d:%02d:%02dZ", c.hour ?? 0, c.minute ?? 0, c.second ?? 0)
-    }
-
-    private static func coord(_ c: Coordinate) -> String {
-        String(
-            format: "%.2f°%@ %.2f°%@", abs(c.latitude), c.latitude >= 0 ? "N" : "S",
-            abs(c.longitude), c.longitude >= 0 ? "E" : "W")
     }
 
     // MARK: - LX19: report every event, with the full breakdown
@@ -159,15 +141,15 @@ struct SolarEventFinderTests {
         let finder = SolarEventFinder()
         let report = finder.report(for: plan)
 
+        // Render through the one shared formatter — the exact string the app shows.
+        let rendered = report.formattedText
         print("[SolarEventFinder] LX19 KEWR→LSZH, takeoff \(Self.iso(Self.lx19Takeoff)) 2026-08-18")
         print("  window \(Self.iso(plan.startTime)) … \(Self.iso(plan.endTime))")
         print("  events: \(report.events.count)   near-misses: \(report.nearMisses.count)")
-        for event in report.events { print("  • " + Self.describe(event)) }
-        for nearMiss in report.nearMisses {
-            print(
-                "  ~ near-miss \(Self.iso(nearMiss.time))  closest \(String(format: "%+.4f", nearMiss.closestApproachDegrees))°  within \(String(format: "%.4f", nearMiss.elevationUncertaintyDegrees))°  at \(Self.coord(nearMiss.coordinate))"
-            )
-        }
+        print(rendered)
+
+        // The acceptance check: byte-for-byte the string the app renders on launch.
+        #expect(rendered == Self.expectedLX19Report)
 
         // Eastbound overnight into an August dawn: exactly one sunrise, no sunset.
         #expect(report.events.count == 1)
@@ -441,7 +423,7 @@ struct SolarEventFinderTests {
         print(
             "[SolarEventFinder] high-lat grazing: events=\(report.events.count) nearMisses=\(report.nearMisses.count)"
         )
-        for event in report.events { print("    " + Self.describe(event)) }
+        for event in report.events { print("    " + event.formattedLine) }
         // The Sun dips just below the threshold and climbs back: a sunset then a
         // sunrise, both grazing.
         #expect(report.events.count == 2)
