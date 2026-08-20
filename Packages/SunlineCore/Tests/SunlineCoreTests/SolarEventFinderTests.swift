@@ -132,7 +132,7 @@ struct SolarEventFinderTests {
                   at \(coord(event.coordinate))  FL\(String(format: "%.0f", event.altitudeInMeters / VerticalState.metersPerFoot / 100))
                   sun az \(String(format: "%.1f", event.solarAzimuth))°  track \(String(format: "%.1f", event.trackDegrees))°  relative \(String(format: "%.1f", event.relativeBearing))°
                   dh/dt \(String(format: "%.2e", u.crossingRateDegreesPerSecond))°/s   disc-crossing \(String(format: "%.0f", event.discCrossingSeconds)) s
-                  elevation terms: dip ±\(String(format: "%.4f", u.dipModelHalfWidthDegrees))°  floor \(String(format: "%.4f", u.solarFloorDegrees))°  gap \(String(format: "%.4f", u.positionGapDegrees))°  → total \(String(format: "%.4f", u.totalElevationDegrees))°  (dominant: \(u.dominantSource.rawValue))
+                  elevation terms: depression ±\(String(format: "%.4f", u.depressionModelHalfWidthDegrees))°  floor \(String(format: "%.4f", u.solarFloorDegrees))°  gap \(String(format: "%.4f", u.positionGapDegrees))°  → total \(String(format: "%.4f", u.totalElevationDegrees))°  (dominant: \(u.dominantSource.rawValue))
                   \(reliability)   gap: \(event.unresolvedGapID ?? "—")
             """
     }
@@ -176,9 +176,9 @@ struct SolarEventFinderTests {
         // Its time lies inside the flight window.
         let time = try #require(sunrise.time)
         #expect(time >= plan.startTime && time <= plan.endTime)
-        // Mid-latitude, cruising: reliable, and the dip disagreement dominates.
+        // Mid-latitude, cruising: reliable, and the depression disagreement dominates.
         #expect(sunrise.isReliable)
-        #expect(sunrise.uncertainty.dominantSource == .dipModel)
+        #expect(sunrise.uncertainty.dominantSource == .depressionModel)
     }
 
     // MARK: - Fake Sun: linear ramp crossing detection and bisection
@@ -198,15 +198,15 @@ struct SolarEventFinderTests {
     }
 
     /// The constant horizon threshold for a level plan at `flightLevel`, at `date`.
+    /// Mirrors the finder: the depression already carries the horizontal refraction,
+    /// so only the semi-diameter is added here.
     private func threshold(flightLevel: Int, date: Date) -> Double {
         let altitude =
             Double(flightLevel) * VerticalState.feetPerFlightLevel * VerticalState.metersPerFoot
-        let dipGeo = GeometricHorizonDip().dipDegrees(altitudeInMeters: altitude)
-        let dipRefr = RefractedHorizonDip().dipDegrees(altitudeInMeters: altitude)
-        let nominalDip = (dipGeo + dipRefr) / 2
-        return
-            -(nominalDip + SolarEphemeris.refraction(trueAltitudeDegrees: 0)
-            + SolarEphemeris.semiDiameter(on: date))
+        let depGeo = GeometricHorizonDepression().depressionDegrees(altitudeInMeters: altitude)
+        let depRefr = RefractedHorizonDepression().depressionDegrees(altitudeInMeters: altitude)
+        let nominalDepression = (depGeo + depRefr) / 2
+        return -(nominalDepression + SolarEphemeris.semiDiameter(on: date))
     }
 
     @Test("Fake Sun: an upward ramp is a sunrise, bisected to the analytic time")
@@ -371,7 +371,8 @@ struct SolarEventFinderTests {
         #expect(event.uncertainty.dominantSource == .positionGap)
         #expect(
             event.uncertainty.totalElevationDegrees
-                > event.uncertainty.dipModelHalfWidthDegrees + event.uncertainty.solarFloorDegrees)
+                > event.uncertainty.depressionModelHalfWidthDegrees
+                + event.uncertainty.solarFloorDegrees)
     }
 
     // MARK: - Real astronomy: polar day and polar night (zero events, no NaN)

@@ -49,13 +49,16 @@ Solar position, the altitude-corrected horizon, and event finding.
   the caller's.
 - `SolarPositionCalculator` (protocol) + `AstronomicalSolarCalculator` — Sun
   position, kept a protocol so event finding runs against a controllable fake Sun.
-- `HorizonDipModel` (protocol) + `GeometricHorizonDip` / `RefractedHorizonDip` —
-  the two standard horizon-dip models. Dip is the one genuinely uncertain term in
-  the threshold and cannot be settled from first principles for a ray grazing from
-  cruise, so both live behind the protocol and the finder bounds its answer by
-  their disagreement (~0.30° at FL390). A calibrated empirical model can be added
-  later with no change to the interface — the one scalar it needs is `altitude →
-  dip`.
+- `HorizonDepressionModel` (protocol) + `GeometricHorizonDepression` /
+  `RefractedHorizonDepression` — the two standard models of the full depression of
+  the horizon threshold below the astronomical horizon: horizon dip **plus**
+  horizontal refraction, as one quantity. That sum is the one genuinely uncertain
+  term in the threshold and cannot be settled from first principles for a ray
+  grazing from cruise; it is modelled as a sum because no observation can separate
+  dip from refraction. Both live behind the protocol and the finder bounds its
+  answer by their disagreement (~0.30° at FL390). A calibrated empirical model can
+  be added later with no change to the interface — the one scalar it needs is
+  `altitude → depression`.
 - `SolarEvent` / `SolarEventKind` — a sunrise or sunset. Reported as an **interval,
   not a point**: `EventTiming` carries the best-estimate time and its ± bound, or
   marks the time `.indeterminable` when the disc lingers on the horizon over an
@@ -124,12 +127,12 @@ The end-to-end flow, with only parsing still to come:
    (`FlightPlan.state(at:)` over `Geodesy`).
 3. Sample the Sun's altitude against the altitude-corrected horizon to detect
    sunrise/sunset crossings and grazing near-misses, and refine by bisection
-   (`SolarEventFinder` over `SolarPositionCalculator` + `HorizonDipModel`).
+   (`SolarEventFinder` over `SolarPositionCalculator` + `HorizonDepressionModel`).
 4. Emit `SolarEvent`s — a bounded time interval, position, Sun bearing relative to
    track, and a separable uncertainty budget — plus any `SolarNearMiss`es.
 
 ## Open questions
 
 - Flight-plan text format(s) to support.
-- A calibrated empirical `HorizonDipModel`, fitted against real flight-deck
-  observations, to tighten the dip interval.
+- A calibrated empirical `HorizonDepressionModel`, fitted against real flight-deck
+  observations, to tighten the depression interval.
