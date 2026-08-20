@@ -105,45 +105,53 @@ enum DisplayPrecision {
 }
 
 /// The Sun's bearing relative to the aircraft track, expressed the way a crew reads
-/// it: a magnitude and a side, rather than a raw `0..<360` clock angle.
+/// it: near the nose or tail simply "ahead" or "behind", and a signed left/right
+/// magnitude only through the beam where that framing is actually useful.
 ///
 /// Relative bearing is measured clockwise from the nose (0 = dead ahead, 90 = right
-/// wing, 180 = astern, 270 = left wing). Anything past 180° is more naturally read as
-/// a turn to the left: 217.8° becomes "142° left".
+/// wing, 180 = astern, 270 = left wing). "176° left" is arithmetically right but
+/// communicatively wrong — at 176° the Sun is behind you, not off your left shoulder.
+/// So within 15° of the nose it reads "ahead", within 15° of the tail "behind", and
+/// only in between does the side framing apply: 217.8° becomes "142° left".
 struct RelativeSide {
-    enum Side { case ahead, astern, left, right }
+    enum Side { case ahead, behind, left, right }
     let side: Side
-    /// Degrees off the nose toward `side`, `0...180`.
+    /// Degrees off the nose toward `side`, `0...180`. Not shown for ahead/behind.
     let magnitude: Int
     /// The raw relative bearing, `0..<360`, for the dial.
     let bearingDegrees: Double
+
+    /// Within this many degrees of the nose (0°) or tail (180°) the left/right framing
+    /// stops describing anything a crew would say, so the label collapses to a word.
+    private static let noseTailConeDegrees = 15.0
 
     init(relativeBearing: Double) {
         let r = relativeBearing.truncatingRemainder(dividingBy: 360)
         let normalized = r < 0 ? r + 360 : r
         self.bearingDegrees = normalized
-        let rounded = normalized.rounded()
-        switch rounded {
-        case 0, 360:
+
+        if abs(normalized - 180) <= Self.noseTailConeDegrees {
+            side = .behind
+            magnitude = 180
+        } else if normalized <= Self.noseTailConeDegrees
+            || normalized >= 360 - Self.noseTailConeDegrees
+        {
             side = .ahead
             magnitude = 0
-        case 180:
-            side = .astern
-            magnitude = 180
-        case ..<180:
+        } else if normalized < 180 {
             side = .right
-            magnitude = Int(rounded)
-        default:
+            magnitude = Int(normalized.rounded())
+        } else {
             side = .left
             magnitude = Int((360 - normalized).rounded())
         }
     }
 
-    /// "142° left", "13° right", "dead ahead", "astern".
+    /// "142° left", "13° right", "ahead", "behind".
     var label: String {
         switch side {
-        case .ahead: return "dead ahead"
-        case .astern: return "astern"
+        case .ahead: return "ahead"
+        case .behind: return "behind"
         case .left: return "\(magnitude)° left"
         case .right: return "\(magnitude)° right"
         }
