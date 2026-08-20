@@ -50,12 +50,43 @@ Solar position and the altitude-corrected horizon.
   position and horizon dip. *(calculations: TODO)*
 
 ### `FlightPlan/`
-The route model and its parsing.
+The route model.
 
-- `Waypoint` — position, ETA, and flight level, with `altitudeInMeters`.
-- `FlightPlan` — an ordered list of waypoints.
+- `Waypoint` — an identifier, an **optional** WGS84 coordinate, a **cumulative
+  elapsed** time from the plan anchor, and a `VerticalState`. Carries per-field
+  `WaypointProvenance` (imported / user-entered / derived) and the
+  `legDistanceInMeters` / `inboundTrackDegrees` dead-reckoning hints. Identity is
+  the identifier disambiguated by a positional `occurrence` (`TOC`, `TOC#1`).
+- `VerticalState` — `.ground(elevationInMeters:)` / `.level(Int)` / `.climbing` /
+  `.descending`; `.climbing`/`.descending` carry no altitude (interpolated
+  through). Models the OFP's `GND`/`FLxxx`/`CLB`/`DSC` honestly.
+- `FlightPlan` — waypoints plus one absolute `anchor`. Absolute time is
+  `anchor + elapsed`, so `reAnchored(to:)` is O(1). `state(at:) -> FlightState?`
+  interpolates position (great circle between flanking *resolved* waypoints),
+  altitude (linear in time between flanking *known-level* waypoints), and track,
+  returning `nil` outside `[startTime, endTime]`. Edits go through the validating
+  `init` (see `replacingWaypoint(id:with:)`); construction rejects non-monotonic
+  times, unresolved terminals, and zero-length legs (`FlightPlanError`).
+- `FlightState` — the interpolated coordinate, altitude, true track and time,
+  plus the id of the `UnresolvedGap` it falls in (if any).
+- `UnresolvedGap` — the position-error bound `√(L²−D²)/2` for a leg interpolated
+  across coordinate-less waypoints (`L` = summed leg distances, `D` = direct
+  distance); clamped to 0 and flagged when `L < D`. Derived from the current
+  waypoints (`FlightPlan.unresolvedGaps()`), the single source of truth.
 - `FlightPlanParser` (protocol) + `TextFlightPlanParser` — parse a route
   description into a `FlightPlan`. *(parsing: TODO)*
+
+Dead reckoning (resolving a coordinate-less fix from the preceding point) and OFP
+import are separate, later modules; the schema and gap bound already anticipate
+them.
+
+**Source precision (record, don't fix).** OFP coordinates are printed to 0.1
+arcminute (~90 m), so on legs of a few nautical miles the *derived track* carries
+several degrees of quantisation error — e.g. the ~10° descent turn at TOD is real
+but trustworthy only to ≈ ±3°. TTM is printed to 1 minute, so *derived ground
+speed* is meaningless on short legs (and the whole-nm leg distances are why the
+occasional near-straight gap has `L < D` and clamps). None of this needs fixing,
+but a later feature must not present these derived numbers to a false precision.
 
 ## Planned computation flow
 

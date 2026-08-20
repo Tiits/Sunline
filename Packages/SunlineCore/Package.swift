@@ -18,6 +18,7 @@ let package = Package(
             resources: [
                 .copy("Fixtures/solar_reference.json"),
                 .copy("Fixtures/geo_reference.json"),
+                .copy("Fixtures/lx19_ewr_zrh.json"),
             ]
         ),
     ],
