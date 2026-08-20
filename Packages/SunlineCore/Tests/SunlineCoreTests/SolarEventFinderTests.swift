@@ -254,6 +254,80 @@ struct SolarEventFinderTests {
         #expect(events.map(\.kind) == [.sunset, .sunrise, .sunset])
     }
 
+    // MARK: - Profile ↔ events correspondence
+
+    /// The strict sign changes of a report's sampled profile, as `(bracket, kind)` —
+    /// exactly the zeros the finder detects as crossings. A pair rising through zero
+    /// is a sunrise, falling through is a sunset, mirroring the finder.
+    private static func profileSignChanges(_ report: SolarEventReport)
+        -> [(low: Date, high: Date, kind: SolarEventKind)]
+    {
+        let profile = report.profile
+        guard profile.count >= 2 else { return [] }
+        var changes: [(low: Date, high: Date, kind: SolarEventKind)] = []
+        for index in 0..<(profile.count - 1) {
+            let low = profile[index]
+            let high = profile[index + 1]
+            let a = low.elevationMinusThresholdDegrees
+            let b = high.elevationMinusThresholdDegrees
+            guard a * b < 0 else { continue }
+            changes.append((low.time, high.time, a < b ? .sunrise : .sunset))
+        }
+        return changes
+    }
+
+    /// The profile and the events come from the same scan, so their zeros must agree
+    /// one-to-one, in order and in kind, and every determined event must sit inside
+    /// its own sign-change bracket. Any disagreement is a bug.
+    private func expectProfileMatchesEvents(
+        _ report: SolarEventReport, sourceLocation: SourceLocation = #_sourceLocation
+    ) {
+        let changes = Self.profileSignChanges(report)
+        #expect(changes.count == report.events.count, sourceLocation: sourceLocation)
+        #expect(
+            changes.map(\.kind) == report.events.map(\.kind), sourceLocation: sourceLocation)
+        for (change, event) in zip(changes, report.events) {
+            guard let time = event.time else { continue }
+            #expect(
+                time >= change.low && time <= change.high, sourceLocation: sourceLocation)
+        }
+    }
+
+    @Test("Profile sign changes correspond exactly to the events found")
+    func profileMatchesEvents() throws {
+        // Real astronomy, single crossing: the LX19 dawn.
+        expectProfileMatchesEvents(SolarEventFinder().report(for: try Self.lx19Plan()))
+
+        // Fake Sun, three alternating crossings: a cosine straddling the threshold.
+        let anchor = Date(timeIntervalSinceReferenceDate: 0)
+        let plan = try levelRampPlan(anchor: anchor, flightLevel: 350)
+        let thr = threshold(flightLevel: 350, date: anchor)
+        let cosine = ClosureSolarCalculator { _, date in
+            thr + 3.0 * cos(2 * .pi * date.timeIntervalSince(anchor) / 4800.0)
+        }
+        let cosineReport = SolarEventFinder(calculator: cosine).report(for: plan)
+        #expect(cosineReport.events.count == 3)
+        expectProfileMatchesEvents(cosineReport)
+
+        // No crossings: polar night has no events and therefore no sign changes.
+        let polarAnchor = Self.utc("2026-12-21T00:00:00Z")
+        let polar = try FlightPlan(
+            anchor: polarAnchor,
+            waypoints: [
+                Waypoint(
+                    identifier: "P0", coordinate: Coordinate(latitude: 85, longitude: 0),
+                    elapsed: 0, vertical: .level(350)),
+                Waypoint(
+                    identifier: "P1", coordinate: Coordinate(latitude: 85, longitude: 30),
+                    elapsed: 12 * 3600, vertical: .level(350)),
+            ])
+        let polarReport = SolarEventFinder().report(for: polar)
+        #expect(polarReport.events.isEmpty)
+        #expect(Self.profileSignChanges(polarReport).isEmpty)
+        // The profile is still populated — the whole window was sampled.
+        #expect(!polarReport.profile.isEmpty)
+    }
+
     // MARK: - Fake Sun: grazing and near-miss
 
     @Test("Fake Sun: a shallow near-miss is reported, not an event")

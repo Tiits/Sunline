@@ -108,10 +108,22 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
 
     // MARK: - Public API
 
-    /// The events and near-misses found along `plan`.
+    /// The events and near-misses found along `plan`, plus the sampled elevation
+    /// profile they were found in (see ``SolarProfileSample``).
     public func report(for plan: FlightPlan) -> SolarEventReport {
         let samples = gridSamples(for: plan)
-        guard samples.count >= 2 else { return SolarEventReport(events: [], nearMisses: []) }
+        // The profile is the same scan the events come from, so shading driven by it
+        // and the event markers cannot disagree.
+        let profile = samples.map {
+            SolarProfileSample(
+                time: $0.date,
+                elevationMinusThresholdDegrees: $0.g,
+                altitudeInMeters: $0.altitudeInMeters,
+                unresolvedGapID: $0.unresolvedGapID)
+        }
+        guard samples.count >= 2 else {
+            return SolarEventReport(events: [], nearMisses: [], profile: profile)
+        }
 
         var events: [SolarEvent] = []
         var nearMisses: [SolarNearMiss] = []
@@ -150,7 +162,7 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
             }
         }
 
-        return SolarEventReport(events: events, nearMisses: nearMisses)
+        return SolarEventReport(events: events, nearMisses: nearMisses, profile: profile)
     }
 
     /// The events found along `plan` (the crossings only). Convenience matching the
