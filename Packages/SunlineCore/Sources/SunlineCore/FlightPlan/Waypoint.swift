@@ -1,45 +1,79 @@
 import Foundation
 
-/// A single point along a planned flight: where the aircraft is, when it is
-/// there, and at what altitude.
+/// A single point along a planned flight: an identifier, an optional position,
+/// a cumulative time from the plan's anchor, and a vertical state.
+///
+/// Timing is stored as **cumulative elapsed** from the plan anchor, not as an
+/// absolute date — that is what makes re-anchoring O(1) (see ``FlightPlan``).
+///
+/// A waypoint may be *unresolved*: some named fixes are printed in an OFP with no
+/// coordinate. Such a waypoint is **retained** with everything else it carries
+/// (identifier, time, level, leg distance) — never dropped — and its position is
+/// interpolated across from the flanking resolved points, with the approximation
+/// error surfaced as an ``UnresolvedGap``. Dead reckoning, which will resolve the
+/// coordinate later, is out of scope here; the ``legDistanceInMeters`` and
+/// ``inboundTrackDegrees`` hints exist so it is not foreclosed.
 public struct Waypoint: Sendable, Hashable, Identifiable, Codable {
-    /// Number of feet in one flight level (a flight level is expressed in
-    /// hundreds of feet, e.g. `FL350` == 35 000 ft).
-    public static let feetPerFlightLevel = 100.0
+    /// Route identifier: a named fix (`MERIT`), an oceanic designator
+    /// (`5230N02000W`), or a synthetic computed point (`TOC`/`TOD`/`ETP3`).
+    public var identifier: String
 
-    /// Meters in one international foot.
-    public static let metersPerFoot = 0.3048
+    /// Disambiguator for repeated identifiers, assigned by ``FlightPlan`` when a
+    /// plan is built: the 0-based count of earlier waypoints sharing this
+    /// identifier. Three `TOC` rows become occurrences 0, 1, 2.
+    ///
+    /// This identity is **positional**: inserting a waypoint in a later release
+    /// shifts the occurrence of every subsequent same-identifier waypoint. Named
+    /// fixes are unique and merge cleanly; repeated synthetic points (`TOC`,
+    /// `TOD`, `ETP`) are best-effort only.
+    public internal(set) var occurrence: Int
 
-    public var id: UUID
+    /// WGS84 geodetic position, or `nil` for an unresolved waypoint.
+    public var coordinate: Coordinate?
 
-    /// Optional human-readable identifier, e.g. an ICAO fix name.
-    public var name: String?
+    /// Cumulative elapsed time from the plan anchor to this waypoint, in seconds.
+    /// Absolute time is `anchor + elapsed`.
+    public var elapsed: TimeInterval
 
-    /// Geographic position of the waypoint.
-    public var coordinate: Coordinate
+    /// The vertical state recorded here.
+    public var vertical: VerticalState
 
-    /// Estimated time of arrival overhead the waypoint, in UTC.
-    public var estimatedTimeOfArrival: Date
+    /// Great-circle leg distance from the previous waypoint, in metres, if known.
+    /// Supplies the summed path length `L` for an ``UnresolvedGap`` bound and is a
+    /// dead-reckoning hint; present even on coordinate-less rows.
+    public var legDistanceInMeters: Double?
 
-    /// Flight level in hundreds of feet (e.g. `350` for `FL350`).
-    public var flightLevel: Int
+    /// Inbound true track from the previous waypoint, in degrees, if known. A
+    /// dead-reckoning hint; unused by ``FlightPlan/state(at:)``.
+    public var inboundTrackDegrees: Double?
+
+    /// Per-field provenance (imported / user-entered / derived).
+    public var provenance: WaypointProvenance
+
+    /// Stable identity for diffing and merge: the identifier, disambiguated by
+    /// ``occurrence`` (`TOC`, `TOC#1`, `TOC#2`).
+    public var id: String { occurrence == 0 ? identifier : "\(identifier)#\(occurrence)" }
+
+    /// Whether this waypoint has a coordinate the model can position against.
+    public var isResolved: Bool { coordinate != nil }
 
     public init(
-        id: UUID = UUID(),
-        name: String? = nil,
-        coordinate: Coordinate,
-        estimatedTimeOfArrival: Date,
-        flightLevel: Int
+        identifier: String,
+        occurrence: Int = 0,
+        coordinate: Coordinate? = nil,
+        elapsed: TimeInterval,
+        vertical: VerticalState,
+        legDistanceInMeters: Double? = nil,
+        inboundTrackDegrees: Double? = nil,
+        provenance: WaypointProvenance = WaypointProvenance()
     ) {
-        self.id = id
-        self.name = name
+        self.identifier = identifier
+        self.occurrence = occurrence
         self.coordinate = coordinate
-        self.estimatedTimeOfArrival = estimatedTimeOfArrival
-        self.flightLevel = flightLevel
-    }
-
-    /// Pressure altitude of the flight level, in meters.
-    public var altitudeInMeters: Double {
-        Double(flightLevel) * Self.feetPerFlightLevel * Self.metersPerFoot
+        self.elapsed = elapsed
+        self.vertical = vertical
+        self.legDistanceInMeters = legDistanceInMeters
+        self.inboundTrackDegrees = inboundTrackDegrees
+        self.provenance = provenance
     }
 }
