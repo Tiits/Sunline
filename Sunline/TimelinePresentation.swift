@@ -38,6 +38,39 @@ enum TimelineFormat {
         return String(format: "+%d:%02d:%02d", hours, minutes, seconds)
     }
 
+    /// A UTC timestamp at the precision the event's uncertainty earns: `HH:MM:SSZ`
+    /// when `precision` is `.seconds`, `HH:MMZ` rounded to the nearest minute when
+    /// `.minutes`. Never shows a seconds field the ± bound can't support.
+    static func zulu(_ date: Date, precision: DisplayPrecision) -> String {
+        switch precision {
+        case .seconds:
+            return zulu(date)
+        case .minutes:
+            let c = utc.dateComponents([.hour, .minute], from: roundedToMinute(date))
+            return String(format: "%02d:%02dZ", c.hour ?? 0, c.minute ?? 0)
+        }
+    }
+
+    /// Elapsed since takeoff at the precision the event's uncertainty earns: `+H:MM:SS`
+    /// when `.seconds`, `+H:MM` rounded to the nearest minute when `.minutes`. Negative
+    /// intervals are clamped to zero.
+    static func elapsed(_ interval: TimeInterval, precision: DisplayPrecision) -> String {
+        let clamped = max(0, interval)
+        switch precision {
+        case .seconds:
+            return elapsed(clamped)
+        case .minutes:
+            let totalMinutes = Int((clamped / 60).rounded())
+            return String(format: "+%d:%02d", totalMinutes / 60, totalMinutes % 60)
+        }
+    }
+
+    /// `date` rounded to the nearest whole minute.
+    private static func roundedToMinute(_ date: Date) -> Date {
+        let t = date.timeIntervalSinceReferenceDate
+        return Date(timeIntervalSinceReferenceDate: (t / 60).rounded() * 60)
+    }
+
     /// A flight level string from a pressure altitude in metres, e.g. `FL270`.
     static func flightLevel(altitudeInMeters: Double) -> String {
         let level =
@@ -51,6 +84,23 @@ enum TimelineFormat {
             format: "%.2f°%@ %.2f°%@",
             abs(c.latitude), c.latitude >= 0 ? "N" : "S",
             abs(c.longitude), c.longitude >= 0 ? "E" : "W")
+    }
+}
+
+/// How precisely a time may honestly be shown for an event, given its ± bound.
+///
+/// Showing "19:46:22Z" for an event uncertain by six minutes is false precision, so
+/// the displayed resolution is capped at the uncertainty: seconds only when the bound
+/// is under a minute, whole minutes otherwise. The uncertainty already lives on the
+/// event — this just makes the display respect it.
+enum DisplayPrecision {
+    case seconds
+    case minutes
+
+    /// The precision an event's `worstCaseSeconds` earns — `.minutes` when the bound
+    /// is a minute or more, or absent (an indeterminable time has none to show).
+    init(worstCaseSeconds: Double?) {
+        self = (worstCaseSeconds ?? .infinity) < 60 ? .seconds : .minutes
     }
 }
 
