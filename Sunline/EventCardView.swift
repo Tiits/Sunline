@@ -1,0 +1,197 @@
+import SunlineCore
+import SwiftUI
+
+/// One card per solar event: readable rather than diagnostic. The UTC time leads;
+/// everything else — elapsed since takeoff, the Sun's side relative to the track,
+/// position and level, the timing interval — supports it. Caveats appear only when
+/// they are actionable.
+struct EventCardView: View {
+    let event: SolarEvent
+    /// Takeoff (the flight-window start), for the elapsed-since-takeoff line.
+    let startTime: Date
+
+    private var side: RelativeSide { RelativeSide(relativeBearing: event.relativeBearing) }
+
+    var body: some View {
+        GroupBox {
+            VStack(alignment: .leading, spacing: 14) {
+                timeBlock
+                Divider()
+                HStack(alignment: .center, spacing: 16) {
+                    RelativeSunDial(relativeBearing: event.relativeBearing)
+                    details
+                }
+                if !warnings.isEmpty {
+                    Divider()
+                    VStack(alignment: .leading, spacing: 6) {
+                        ForEach(warnings, id: \.self) { warning in
+                            Label(warning, systemImage: "exclamationmark.triangle")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        } label: {
+            Label(
+                event.kind == .sunrise ? "Sunrise" : "Sunset",
+                systemImage: event.kind == .sunrise ? "sunrise.fill" : "sunset.fill"
+            )
+            .font(.headline)
+            .foregroundStyle(.tint)
+        }
+    }
+
+    // MARK: - Time
+
+    @ViewBuilder private var timeBlock: some View {
+        switch event.timing {
+        case .determined(let time, _):
+            VStack(alignment: .leading, spacing: 2) {
+                Text(TimelineFormat.zulu(time))
+                    .font(.system(.largeTitle, design: .rounded).weight(.semibold))
+                    .monospacedDigit()
+                Text("\(TimelineFormat.elapsed(time.timeIntervalSince(startTime))) since takeoff")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .monospacedDigit()
+            }
+        case .indeterminable:
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Time indeterminable")
+                    .font(.system(.title2, design: .rounded).weight(.semibold))
+                Text("disc lingers on the horizon")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    // MARK: - Details
+
+    private var details: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            detail(icon: "location.north.line", "Sun \(side.label)")
+            detail(icon: "mappin.and.ellipse", TimelineFormat.coordinate(event.coordinate))
+            detail(
+                icon: "airplane",
+                TimelineFormat.flightLevel(altitudeInMeters: event.altitudeInMeters))
+            if let earliest = event.earliest, let latest = event.latest {
+                detail(
+                    icon: "clock",
+                    "\(TimelineFormat.zulu(earliest)) – \(TimelineFormat.zulu(latest))")
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func detail(icon: String, _ text: String) -> some View {
+        Label {
+            Text(text).foregroundStyle(.primary)
+        } icon: {
+            Image(systemName: icon).foregroundStyle(.secondary)
+        }
+        .font(.subheadline)
+    }
+
+    // MARK: - Warnings (only when actionable)
+
+    private var warnings: [String] {
+        var result: [String] = []
+        switch event.timing {
+        case .indeterminable:
+            result.append(
+                "The Sun lingers on the horizon for over an hour here — no single time describes it."
+            )
+        case .determined where !event.isReliable:
+            result.append(Self.reliabilityMessage(event.reliabilityCause))
+        case .determined:
+            break
+        }
+        if event.unresolvedGapID != nil, event.reliabilityCause != .unresolvedGap {
+            result.append(
+                "Position uncertain on this leg — the route is interpolated across waypoints without coordinates."
+            )
+        }
+        return result
+    }
+
+    private static func reliabilityMessage(_ cause: ReliabilityCause?) -> String {
+        switch cause {
+        case .grazingGeometry:
+            return "Grazing crossing — the Sun skims the horizon, so this time is imprecise."
+        case .unresolvedGap:
+            return "Interpolated across an unresolved gap, so this time is uncertain."
+        case .depressionModelDisagreement:
+            return "Horizon-refraction uncertainty makes this time imprecise."
+        case .solarPosition:
+            return "Solar-position uncertainty makes this time imprecise."
+        case nil:
+            return "This time is imprecise."
+        }
+    }
+}
+
+/// A small dial that reads faster than the number: an aircraft pointing up with the
+/// Sun placed at its relative bearing. Kept simple — SF Symbols in a ZStack with one
+/// rotation, exactly as the brief asks.
+struct RelativeSunDial: View {
+    let relativeBearing: Double
+
+    @ScaledMetric(relativeTo: .body) private var diameter: CGFloat = 64
+
+    private var radius: CGFloat { diameter / 2 - 9 }
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .stroke(.quaternary, lineWidth: 1)
+            Image(systemName: "airplane")
+                .font(.system(size: diameter * 0.28))
+                .foregroundStyle(.secondary)
+                .rotationEffect(.degrees(-90))  // the glyph points east; aim the nose up
+            Image(systemName: "sun.max.fill")
+                .font(.system(size: diameter * 0.22))
+                .foregroundStyle(.tint)
+                .offset(
+                    x: radius * sin(relativeBearing * .pi / 180),
+                    y: -radius * cos(relativeBearing * .pi / 180))
+        }
+        .frame(width: diameter, height: diameter)
+        .accessibilityHidden(true)
+    }
+}
+
+/// A grazing approach that did not cross — shown, but subordinate to real events.
+struct NearMissRow: View {
+    let nearMiss: SolarNearMiss
+
+    private var side: RelativeSide { RelativeSide(relativeBearing: nearMiss.relativeBearing) }
+
+    /// "stayed 0.03° above the horizon" (positive: remained day) / "below" (night).
+    private var approachText: String {
+        let magnitude = String(format: "%.2f", abs(nearMiss.closestApproachDegrees))
+        let sideWord = nearMiss.closestApproachDegrees >= 0 ? "above" : "below"
+        return "stayed \(magnitude)° \(sideWord) the horizon"
+    }
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "sun.horizon.fill")
+                .foregroundStyle(.secondary)
+                .font(.subheadline)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Near-miss · \(TimelineFormat.zulu(nearMiss.time))")
+                    .font(.subheadline.weight(.medium))
+                    .monospacedDigit()
+                Text("\(approachText) · Sun \(side.label)")
+                Text(
+                    "\(TimelineFormat.coordinate(nearMiss.coordinate)) · \(TimelineFormat.flightLevel(altitudeInMeters: nearMiss.altitudeInMeters))"
+                )
+            }
+            .font(.footnote)
+        }
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}

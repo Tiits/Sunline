@@ -265,20 +265,71 @@ public struct SolarNearMiss: Sendable, Hashable, Codable, Identifiable {
     }
 }
 
-/// The full result of scanning a flight for solar events: the crossings that
-/// happened and the grazing approaches that nearly did.
+/// One point of the along-flight scan the finder ran to detect events: the value
+/// of `elevation − threshold` at a grid instant, with the aircraft altitude and the
+/// unresolved-gap membership at that instant.
 ///
-/// Either list may be empty, and both empty is a normal answer (polar day/night, or
-/// a westbound flight outrunning the terminator). Multiple events on one flight are
-/// equally normal — this makes no assumption of one sunrise and one sunset.
+/// This is the *same* sampled function whose sign changes the finder turns into
+/// events (see ``SolarEventFinder``). It is exposed deliberately, not leaked: a
+/// consumer that wants to shade the flight's day/night shape, or show which stretches
+/// are interpolated across an unresolved gap, needs exactly this curve, and
+/// recomputing it independently would risk disagreeing with the reported events. By
+/// construction it cannot: a strict sign change between two consecutive samples is
+/// precisely what the finder emits as a crossing, so the profile's sign changes and
+/// ``SolarEventReport/events`` are the same set of zeros in the same order.
+public struct SolarProfileSample: Sendable, Hashable, Codable {
+    /// The absolute instant this sample was taken (UTC).
+    public var time: Date
+    /// `elevation − threshold` at `time`, in degrees. Positive is day (the Sun is
+    /// above the altitude-corrected horizon), negative is night; a change of sign
+    /// between two consecutive samples brackets a sunrise (rising) or sunset
+    /// (falling).
+    public var elevationMinusThresholdDegrees: Double
+    /// Aircraft pressure altitude at `time`, in metres.
+    public var altitudeInMeters: Double
+    /// Id of the ``UnresolvedGap`` this instant falls inside, or `nil` on a leg that
+    /// runs directly between two resolved waypoints — so a consumer can mark the
+    /// interpolated stretches distinctly.
+    public var unresolvedGapID: UnresolvedGap.ID?
+
+    public init(
+        time: Date,
+        elevationMinusThresholdDegrees: Double,
+        altitudeInMeters: Double,
+        unresolvedGapID: UnresolvedGap.ID? = nil
+    ) {
+        self.time = time
+        self.elevationMinusThresholdDegrees = elevationMinusThresholdDegrees
+        self.altitudeInMeters = altitudeInMeters
+        self.unresolvedGapID = unresolvedGapID
+    }
+}
+
+/// The full result of scanning a flight for solar events: the crossings that
+/// happened, the grazing approaches that nearly did, and the sampled elevation
+/// profile the scan was built from.
+///
+/// Either event list may be empty, and both empty is a normal answer (polar
+/// day/night, or a westbound flight outrunning the terminator). Multiple events on
+/// one flight are equally normal — this makes no assumption of one sunrise and one
+/// sunset.
 public struct SolarEventReport: Sendable, Hashable, Codable {
     /// Crossings, in route (time) order.
     public var events: [SolarEvent]
     /// Grazing near-misses, in route (time) order.
     public var nearMisses: [SolarNearMiss]
+    /// The along-flight scan of `elevation − threshold`, in time order — the curve the
+    /// events were found in. See ``SolarProfileSample``. Empty only when the flight
+    /// window was too short to sample.
+    public var profile: [SolarProfileSample]
 
-    public init(events: [SolarEvent], nearMisses: [SolarNearMiss]) {
+    public init(
+        events: [SolarEvent],
+        nearMisses: [SolarNearMiss],
+        profile: [SolarProfileSample] = []
+    ) {
         self.events = events
         self.nearMisses = nearMisses
+        self.profile = profile
     }
 }
