@@ -41,13 +41,40 @@ Geographic primitives and great-circle geometry.
     zero-length segments rather than rely on this degenerate contract.
 
 ### `Solar/`
-Solar position and the altitude-corrected horizon.
+Solar position, the altitude-corrected horizon, and event finding.
 
 - `SunPosition` — altitude/azimuth value type.
-- `SolarEvent` / `SolarEventKind` — a sunrise or sunset with its time, position,
-  and bearing relative to the aircraft track.
+- `SolarEphemeris` — the compact Meeus/NOAA solar series (position, refraction,
+  semi-diameter, angular diameter). Geocentric and airless; observer geometry is
+  the caller's.
 - `SolarPositionCalculator` (protocol) + `AstronomicalSolarCalculator` — Sun
-  position and horizon dip. *(calculations: TODO)*
+  position, kept a protocol so event finding runs against a controllable fake Sun.
+- `HorizonDipModel` (protocol) + `GeometricHorizonDip` / `RefractedHorizonDip` —
+  the two standard horizon-dip models. Dip is the one genuinely uncertain term in
+  the threshold and cannot be settled from first principles for a ray grazing from
+  cruise, so both live behind the protocol and the finder bounds its answer by
+  their disagreement (~0.30° at FL390). A calibrated empirical model can be added
+  later with no change to the interface — the one scalar it needs is `altitude →
+  dip`.
+- `SolarEvent` / `SolarEventKind` — a sunrise or sunset. Reported as an **interval,
+  not a point**: `EventTiming` carries the best-estimate time and its ± bound, or
+  marks the time `.indeterminable` when the disc lingers on the horizon over an
+  hour. Carries position, altitude, solar azimuth, bearing relative to track, the
+  `EventUncertainty` budget, an `isReliable` flag with a `ReliabilityCause`, the
+  disc-crossing duration, and the `UnresolvedGap` id if the event falls in one.
+- `EventUncertainty` — the honesty model. Every source is an **elevation** error
+  (dip-model disagreement, the solar-position floor, unresolved-gap position),
+  summed *linearly* because they are bounds not standard deviations, then divided
+  **once** by `dh/dt` — the numerical, path-inclusive crossing rate — to reach the
+  worst-case seconds. Grazing tangency is that shared divisor, not a separate term.
+- `SolarNearMiss` — a grazing approach that did not cross but came within the
+  combined elevation uncertainty; reported separately so it is never mistaken for
+  an event.
+- `SolarEventFinder` (`report(for:)` / `solarEvents(for:)` / `nearMisses(for:)`) —
+  samples `elevation − threshold` along the flight (30 s grid), detects sign
+  changes and grazing minima, and refines each by bisection. Zero events (polar
+  day/night, a westbound flight outrunning the terminator) and multiple events on
+  one flight are both normal; it assumes neither one sunrise nor one sunset.
 
 ### `FlightPlan/`
 The route model.
@@ -88,19 +115,21 @@ speed* is meaningless on short legs (and the whole-nm leg distances are why the
 occasional near-straight gap has `L < D` and clamps). None of this needs fixing,
 but a later feature must not present these derived numbers to a false precision.
 
-## Planned computation flow
+## Computation flow
 
-Once implemented, the end-to-end flow is expected to be:
+The end-to-end flow, with only parsing still to come:
 
-1. Parse a flight plan into `[Waypoint]` (`FlightPlanParser`).
+1. Parse a flight plan into `[Waypoint]` (`FlightPlanParser`). *(TODO)*
 2. Interpolate aircraft position and altitude over time along each leg
-   (`Geodesy`).
+   (`FlightPlan.state(at:)` over `Geodesy`).
 3. Sample the Sun's altitude against the altitude-corrected horizon to detect
-   sunrise/sunset crossings (`SolarPositionCalculator`).
-4. Emit `SolarEvent`s with time, position, and Sun bearing relative to track.
+   sunrise/sunset crossings and grazing near-misses, and refine by bisection
+   (`SolarEventFinder` over `SolarPositionCalculator` + `HorizonDipModel`).
+4. Emit `SolarEvent`s — a bounded time interval, position, Sun bearing relative to
+   track, and a separable uncertainty budget — plus any `SolarNearMiss`es.
 
 ## Open questions
 
-- Exact solar-position algorithm (e.g. NOAA vs. Meeus) and required accuracy.
 - Flight-plan text format(s) to support.
-- Time-sampling resolution vs. root-finding for event times.
+- A calibrated empirical `HorizonDipModel`, fitted against real flight-deck
+  observations, to tighten the dip interval.
