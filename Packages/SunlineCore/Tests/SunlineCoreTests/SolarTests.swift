@@ -30,12 +30,12 @@ struct SolarTests {
             relativeBearing: 350,
             discCrossingSeconds: 200,
             uncertainty: EventUncertainty(
-                dipModelHalfWidthDegrees: 0.15,
+                depressionModelHalfWidthDegrees: 0.15,
                 solarFloorDegrees: 0.016,
                 positionGapDegrees: 0,
                 totalElevationDegrees: 0.166,
                 crossingRateDegreesPerSecond: 0.0028,
-                dominantSource: .dipModel),
+                dominantSource: .depressionModel),
             isReliable: true)
         #expect(event.kind == .sunrise)
         #expect(event.time == midpoint)
@@ -59,12 +59,12 @@ struct SolarTests {
             relativeBearing: 90,
             discCrossingSeconds: 5_400,
             uncertainty: EventUncertainty(
-                dipModelHalfWidthDegrees: 0.15,
+                depressionModelHalfWidthDegrees: 0.15,
                 solarFloorDegrees: 0.016,
                 positionGapDegrees: 0,
                 totalElevationDegrees: 0.166,
                 crossingRateDegreesPerSecond: 5e-5,
-                dominantSource: .dipModel),
+                dominantSource: .depressionModel),
             isReliable: false,
             reliabilityCause: .grazingGeometry)
         #expect(event.time == nil)

@@ -6,19 +6,20 @@ import Foundation
 /// asks whether the Sun's geometric elevation has crossed the altitude-corrected
 /// horizon threshold
 ///
-///     threshold(t) = -( dip(altitude(t)) + refraction + semiDiameter(t) )
+///     threshold(t) = -( depression(altitude(t)) + semiDiameter(t) )
 ///
-/// where `semiDiameter` and `refraction` come from ``SolarEphemeris`` and `dip` is
-/// the uncertain term supplied by the injected ``HorizonDipModel``s. The finder
-/// samples `elevation − threshold` along the flight, detects sign changes (true
-/// crossings) and grazing local minima (near-misses), and refines each by bisection.
+/// where `semiDiameter` comes from ``SolarEphemeris`` and `depression` is the
+/// uncertain term — horizon dip plus horizontal refraction as one quantity — supplied
+/// by the injected ``HorizonDepressionModel``s. The finder samples `elevation −
+/// threshold` along the flight, detects sign changes (true crossings) and grazing
+/// local minima (near-misses), and refines each by bisection.
 ///
 /// ## Uncertainty
 ///
 /// Every error source is an error in **elevation**; the timing error is that
 /// elevation error divided by `dh/dt` at the crossing, and that divisor is shared.
-/// So the finder sums the three elevation terms — dip-model disagreement, the solar
-/// floor, and any unresolved-gap position error — linearly (they are bounds, not
+/// So the finder sums the three elevation terms — depression-model disagreement, the
+/// solar floor, and any unresolved-gap position error — linearly (they are bounds, not
 /// standard deviations) and divides once by the numerically measured, path-inclusive
 /// rate. When the rate is so shallow that the solar disc takes over an hour to clear
 /// the horizon, the time is reported as indeterminable rather than as a number. See
@@ -77,9 +78,9 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
 
     /// The Sun (real astronomy, or an injected fake).
     public let calculator: Calculator
-    /// The dip models whose disagreement bounds the answer. At least one; the two
-    /// standard models by default.
-    public let dipModels: [any HorizonDipModel]
+    /// The depression models whose disagreement bounds the answer. At least one; the
+    /// two standard models by default.
+    public let depressionModels: [any HorizonDepressionModel]
     /// Scan tuning.
     public let configuration: Configuration
 
@@ -93,12 +94,15 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
 
     public init(
         calculator: Calculator,
-        dipModels: [any HorizonDipModel] = [GeometricHorizonDip(), RefractedHorizonDip()],
+        depressionModels: [any HorizonDepressionModel] = [
+            GeometricHorizonDepression(), RefractedHorizonDepression(),
+        ],
         configuration: Configuration = .init()
     ) {
         self.calculator = calculator
-        self.dipModels =
-            dipModels.isEmpty ? [GeometricHorizonDip(), RefractedHorizonDip()] : dipModels
+        self.depressionModels =
+            depressionModels.isEmpty
+            ? [GeometricHorizonDepression(), RefractedHorizonDepression()] : depressionModels
         self.configuration = configuration
     }
 
@@ -171,8 +175,8 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
         let unresolvedGapID: UnresolvedGap.ID?
         let elevation: Double
         let azimuth: Double
-        let minDip: Double
-        let maxDip: Double
+        let minDepression: Double
+        let maxDepression: Double
         let semiDiameter: Double
         /// `elevation − threshold`, the function whose zeros are the events.
         let g: Double
@@ -183,21 +187,20 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
         guard let state = plan.state(at: date, using: geodesy) else { return nil }
         let sun = calculator.geometricPosition(at: state.coordinate, date: date)
 
-        var minDip = Double.greatestFiniteMagnitude
-        var maxDip = -Double.greatestFiniteMagnitude
-        for model in dipModels {
-            let dip = model.dipDegrees(altitudeInMeters: state.altitudeInMeters)
-            minDip = min(minDip, dip)
-            maxDip = max(maxDip, dip)
+        var minDepression = Double.greatestFiniteMagnitude
+        var maxDepression = -Double.greatestFiniteMagnitude
+        for model in depressionModels {
+            let depression = model.depressionDegrees(altitudeInMeters: state.altitudeInMeters)
+            minDepression = min(minDepression, depression)
+            maxDepression = max(maxDepression, depression)
         }
 
         let semiDiameter = SolarEphemeris.semiDiameter(on: date)
-        // Refraction at the astronomical horizon (true altitude 0): the horizontal
-        // refraction, a term common to both dip models, so it shifts the threshold
-        // without widening the dip interval.
-        let refraction = SolarEphemeris.refraction(trueAltitudeDegrees: 0.0)
-        let nominalDip = (minDip + maxDip) / 2.0
-        let threshold = -(nominalDip + refraction + semiDiameter)
+        // The depression already carries the horizontal refraction (common to both
+        // models, so it shifts the threshold without widening the interval between
+        // them); only the semi-diameter is added here.
+        let nominalDepression = (minDepression + maxDepression) / 2.0
+        let threshold = -(nominalDepression + semiDiameter)
 
         return Sample(
             date: date,
@@ -207,8 +210,8 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
             unresolvedGapID: state.unresolvedGapID,
             elevation: sun.altitude,
             azimuth: sun.azimuth,
-            minDip: minDip,
-            maxDip: maxDip,
+            minDepression: minDepression,
+            maxDepression: maxDepression,
             semiDiameter: semiDiameter,
             g: sun.altitude - threshold
         )
@@ -241,11 +244,12 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
 
         let rate = crossingRate(plan, at: crossing, fallback: bracketSlope)
 
-        let dipHalfWidth = (sample.maxDip - sample.minDip) / 2.0
+        let depressionHalfWidth = (sample.maxDepression - sample.minDepression) / 2.0
         let floor = configuration.solarElevationFloorDegrees
         let gapDegrees = gapElevationDegrees(plan: plan, state: state)
-        let totalElevation = dipHalfWidth + floor + gapDegrees
-        let dominant = dominantSource(dip: dipHalfWidth, floor: floor, gap: gapDegrees)
+        let totalElevation = depressionHalfWidth + floor + gapDegrees
+        let dominant = dominantSource(
+            depression: depressionHalfWidth, floor: floor, gap: gapDegrees)
 
         // Disc-diameter floor: if the Sun's full disc takes longer than an hour to
         // cross, no timestamp describes the event. Derived per-instant from the
@@ -272,7 +276,7 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
         }
 
         let uncertainty = EventUncertainty(
-            dipModelHalfWidthDegrees: dipHalfWidth,
+            depressionModelHalfWidthDegrees: depressionHalfWidth,
             solarFloorDegrees: floor,
             positionGapDegrees: gapDegrees,
             totalElevationDegrees: totalElevation,
@@ -302,10 +306,10 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
             let state = plan.state(at: closest, using: geodesy)
         else { return nil }
 
-        let dipHalfWidth = (sample.maxDip - sample.minDip) / 2.0
+        let depressionHalfWidth = (sample.maxDepression - sample.minDepression) / 2.0
         let floor = configuration.solarElevationFloorDegrees
         let gapDegrees = gapElevationDegrees(plan: plan, state: state)
-        let elevationUncertainty = dipHalfWidth + floor + gapDegrees
+        let elevationUncertainty = depressionHalfWidth + floor + gapDegrees
 
         // Only a near-miss if the closest approach fell within the combined
         // elevation uncertainty — otherwise the Sun simply stayed well clear.
@@ -403,9 +407,9 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
         return gap.maxDeviationInNauticalMiles / 60.0
     }
 
-    private func dominantSource(dip: Double, floor: Double, gap: Double) -> ElevationSource {
-        if gap >= dip && gap >= floor { return .positionGap }
-        if dip >= floor { return .dipModel }
+    private func dominantSource(depression: Double, floor: Double, gap: Double) -> ElevationSource {
+        if gap >= depression && gap >= floor { return .positionGap }
+        if depression >= floor { return .depressionModel }
         return .solarFloor
     }
 
@@ -420,7 +424,7 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
             return .grazingGeometry
         }
         switch dominant {
-        case .dipModel: return .dipModelDisagreement
+        case .depressionModel: return .depressionModelDisagreement
         case .positionGap: return .unresolvedGap
         case .solarFloor: return .solarPosition
         }
@@ -430,11 +434,13 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
 extension SolarEventFinder where Calculator == AstronomicalSolarCalculator {
     /// A finder backed by the real astronomy (the compact Meeus/NOAA series).
     public init(
-        dipModels: [any HorizonDipModel] = [GeometricHorizonDip(), RefractedHorizonDip()],
+        depressionModels: [any HorizonDepressionModel] = [
+            GeometricHorizonDepression(), RefractedHorizonDepression(),
+        ],
         configuration: Configuration = .init()
     ) {
         self.init(
-            calculator: AstronomicalSolarCalculator(), dipModels: dipModels,
+            calculator: AstronomicalSolarCalculator(), depressionModels: depressionModels,
             configuration: configuration)
     }
 }

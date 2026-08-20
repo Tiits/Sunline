@@ -10,8 +10,8 @@ public enum SolarEventKind: String, Sendable, Codable, CaseIterable {
 /// uncertainty. All three share the same `dh/dt` divisor, so the largest term in
 /// degrees is also the largest in seconds — this names it for a report or UI.
 public enum ElevationSource: String, Sendable, Codable, CaseIterable {
-    /// Disagreement between the horizon-dip models.
-    case dipModel
+    /// Disagreement between the horizon-depression models.
+    case depressionModel
     /// The solar-position floor (the ephemeris's own measured elevation error).
     case solarFloor
     /// Position error from an unresolved gap the event falls inside.
@@ -22,8 +22,8 @@ public enum ElevationSource: String, Sendable, Codable, CaseIterable {
 ///
 /// The value is actionable, not just a flag: it says whether the answer can
 /// improve. A gap cause resolves when dead reckoning lands a coordinate; a
-/// dip-model cause tightens when a calibrated dip model is fitted; a grazing cause
-/// is geometry and will never improve.
+/// depression-model cause tightens when a calibrated depression model is fitted; a
+/// grazing cause is geometry and will never improve.
 public enum ReliabilityCause: String, Sendable, Codable {
     /// The crossing is so shallow (`dh/dt` near zero) that a small elevation error
     /// maps to a large time error. Geometry — it does not improve with better data.
@@ -31,9 +31,9 @@ public enum ReliabilityCause: String, Sendable, Codable {
     /// An unresolved-gap position error dominates. Improves once the spanned fix is
     /// resolved (dead reckoning or a user-entered coordinate).
     case unresolvedGap
-    /// The dip-model disagreement dominates. Tightens when a calibrated empirical
-    /// dip model is fitted against real observations.
-    case dipModelDisagreement
+    /// The depression-model disagreement dominates. Tightens when a calibrated
+    /// empirical depression model is fitted against real observations.
+    case depressionModelDisagreement
     /// The solar-position floor dominates (rare — it is the smallest term).
     case solarPosition
 }
@@ -68,8 +68,8 @@ public enum EventTiming: Sendable, Hashable, Codable {
 /// and is a strict upper bound assuming all three sources conspire; it overstates
 /// typical error, most of all through the deliberately adversarial gap term.
 public struct EventUncertainty: Sendable, Hashable, Codable {
-    /// Half the spread between the dip models at the event altitude, in degrees.
-    public var dipModelHalfWidthDegrees: Double
+    /// Half the spread between the depression models at the event altitude, in degrees.
+    public var depressionModelHalfWidthDegrees: Double
     /// The solar-position elevation floor, in degrees (the ephemeris's measured max).
     public var solarFloorDegrees: Double
     /// Induced elevation error from an unresolved gap the event falls in, in degrees
@@ -85,14 +85,14 @@ public struct EventUncertainty: Sendable, Hashable, Codable {
     public var dominantSource: ElevationSource
 
     public init(
-        dipModelHalfWidthDegrees: Double,
+        depressionModelHalfWidthDegrees: Double,
         solarFloorDegrees: Double,
         positionGapDegrees: Double,
         totalElevationDegrees: Double,
         crossingRateDegreesPerSecond: Double,
         dominantSource: ElevationSource
     ) {
-        self.dipModelHalfWidthDegrees = dipModelHalfWidthDegrees
+        self.depressionModelHalfWidthDegrees = depressionModelHalfWidthDegrees
         self.solarFloorDegrees = solarFloorDegrees
         self.positionGapDegrees = positionGapDegrees
         self.totalElevationDegrees = totalElevationDegrees
