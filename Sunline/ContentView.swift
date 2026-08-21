@@ -140,7 +140,15 @@ struct ContentView: View {
 
                 if model.mapScrubMicroseconds > 0 {
                     Text(
-                        "Map scrub frame \(model.mapScrubMicroseconds, format: .number.precision(.fractionLength(1))) µs (terminator + aircraft)"
+                        "Map scrub frame \(model.mapScrubMicroseconds, format: .number.precision(.fractionLength(1))) µs (day/night cap + aircraft)"
+                    )
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                }
+
+                if model.mapReprojectMicroseconds > 0 {
+                    Text(
+                        "Map rotation frame \(model.mapReprojectMicroseconds, format: .number.precision(.fractionLength(1))) µs (re-project land + route + markers)"
                     )
                     .font(.footnote.monospacedDigit())
                     .foregroundStyle(.secondary)
