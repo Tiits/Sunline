@@ -66,17 +66,17 @@ struct OFPParsingTests {
     // MARK: - Field-for-field acceptance vs the hand transcription
 
     /// The only differences the parser is *allowed* to have from the oracle —
-    /// each a Part-2 step the transcription pre-applied and Part 1 does not do.
-    /// Keyed `"seq.field"`.
+    /// each correct Part-1 behaviour the hand transcription records differently.
+    /// Keyed `"seq.field"`. The suite fails if this set changes, so a new
+    /// difference cannot slip in silently.
+    ///
+    /// (seq 1's coordinate now lives in the header, not this row — the oracle's
+    /// row is null and the parser's is null, so they agree; and the source_page
+    /// transcription error is fixed — so those are no longer differences.)
     private static let expectedDifferences: Set<String> = [
-        // seq 1 KEWR: the oracle took its coordinate/elevation from the page-1
-        // airport box and dated it to page 1; a Main-Route-only parse leaves the
-        // stub row's coordinate blank and reads it from page 2. (Part-2 terminal
-        // resolution.)
-        "1.latitude", "1.longitude", "1.rawCoordinates", "1.sourcePage",
         // seq 1 / 2 / 39: the FL column is blank on the ground/taxi rows; the
-        // oracle wrote GND, Part 1 does not reclassify. seq 1 also carries a
-        // convention elapsed 0 against a null TTM.
+        // oracle wrote GND, Part 1 does not reclassify (that is Part 2). seq 1
+        // also carries a convention elapsed 0 against its null TTM.
         "1.flightLevel", "1.elapsedMinutes", "2.flightLevel", "39.flightLevel",
     ]
 
@@ -97,8 +97,9 @@ struct OFPParsingTests {
     }
 
     /// Compare the fields both sides carry. `inboundTrackDeg` is compared only
-    /// when the oracle has a value (the hand transcription has not yet recorded
-    /// the true tracks); it then activates automatically.
+    /// where the oracle records a value (verified true tracks on the airborne
+    /// rows; null on the stub rows) — so it is now asserted for all 36 airborne
+    /// rows and skipped on the three stub rows.
     private func fieldDifferences(parser p: OFPRawWaypointRow, oracle o: OFPRawWaypointRow)
         -> [String]
     {
@@ -208,6 +209,24 @@ struct OFPParsingTests {
         #expect(h.arrivalIcao == "LSZH")
         #expect(h.dateRaw == "18Aug26")
         #expect(h.ofpRelease == "RLS 6 / 18Aug26 01.33Z")
+    }
+
+    @Test("Departure position and field elevation are header fields; the runway row stays null")
+    func departurePositionInHeader() {
+        // Printed on page 1 (the airport box): N4041.5 W07410.1 / 18ft. This is
+        // a header field — Part 2 reads the terminal from here rather than from
+        // the Main Route table, which genuinely prints no coordinate for it.
+        let h = Self.parsed.header
+        #expect(h.departureRawCoordinates == "N4041.5 W07410.1")
+        #expect(h.departureLatitude == 40.6917)
+        #expect(h.departureLongitude == -74.1683)
+        #expect(h.departureFieldElevationFt == 18)
+        // The runway/stub rows remain faithfully null — the row data is honest.
+        let kewr = Self.parsed.waypoints[0]
+        #expect(kewr.ident == "KEWR")
+        #expect(kewr.latitude == nil)
+        #expect(kewr.longitude == nil)
+        #expect(kewr.rawCoordinates == nil)
     }
 
     @Test("All three disagreeing time bases are captured, none chosen over the others")

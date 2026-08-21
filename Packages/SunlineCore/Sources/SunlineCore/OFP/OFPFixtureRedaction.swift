@@ -60,6 +60,14 @@ public enum OFPFixtureRedaction {
                     continue
                 }
 
+                // Departure airport box (page 1, outside the identity strip):
+                // keep the position and field-elevation cells, drop the rest of
+                // the box (planned FL, ATIS labels).
+                if page.pageNumber == 1, let departure = keepingDepartureBoxCells(line) {
+                    kept.append(departure)
+                    continue
+                }
+
                 switch head {
                 case "Remarks":
                     region = .none
@@ -130,6 +138,19 @@ public enum OFPFixtureRedaction {
     private static func keepingStripCells(_ line: PositionedLine) -> PositionedLine? {
         let cells = line.cells.filter { isWhitelistedStripCell($0.text) }
         return cells.isEmpty ? nil : PositionedLine(y: line.y, cells: cells)
+    }
+
+    /// The page-1 departure airport box: keep only the position (`N4041.5
+    /// W07410.1`) and field-elevation (`18ft`) cells. Returns `nil` if neither
+    /// is on the line.
+    private static func keepingDepartureBoxCells(_ line: PositionedLine) -> PositionedLine? {
+        let cells = line.cells.filter { isDepartureBoxCell($0.text) }
+        return cells.isEmpty ? nil : PositionedLine(y: line.y, cells: cells)
+    }
+
+    private static func isDepartureBoxCell(_ text: String) -> Bool {
+        text.range(of: #"^[NS]\d{4}\.\d\s+[EW]\d{5}\.\d$"#, options: .regularExpression) != nil
+            || text.range(of: #"^\d{1,5}ft$"#, options: .regularExpression) != nil
     }
 
     private static func isWhitelistedStripCell(_ text: String) -> Bool {

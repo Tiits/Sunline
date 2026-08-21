@@ -106,6 +106,16 @@ public struct OFPRawHeader: Sendable, Codable, Equatable {
     /// OFP release string from the page header (`RLS 6 / 18Aug26 01.33Z`).
     public var ofpRelease: String?
 
+    // Departure position and field elevation, printed on page 1 of this OFP
+    // (the airport box, e.g. `N4041.5 W07410.1` / `18ft`). These are header
+    // fields, not Main Route row data: the runway row genuinely carries no
+    // coordinate, so it stays null and Part 2 reads the terminal from here
+    // rather than reaching back into the PDF.
+    public var departureRawCoordinates: String?
+    public var departureLatitude: Double?
+    public var departureLongitude: Double?
+    public var departureFieldElevationFt: Int?
+
     // The three genuinely disagreeing time bases, captured all three — none
     // chosen over the others. See ``OFPTimeBase``.
     public var scheduledBlock: OFPTimeBase?
@@ -124,6 +134,10 @@ public struct OFPRawHeader: Sendable, Codable, Equatable {
         arrivalIcao: String? = nil,
         dateRaw: String? = nil,
         ofpRelease: String? = nil,
+        departureRawCoordinates: String? = nil,
+        departureLatitude: Double? = nil,
+        departureLongitude: Double? = nil,
+        departureFieldElevationFt: Int? = nil,
         scheduledBlock: OFPTimeBase? = nil,
         estimatedBlock: OFPTimeBase? = nil,
         atcPlan: OFPTimeBase? = nil,
@@ -137,6 +151,10 @@ public struct OFPRawHeader: Sendable, Codable, Equatable {
         self.arrivalIcao = arrivalIcao
         self.dateRaw = dateRaw
         self.ofpRelease = ofpRelease
+        self.departureRawCoordinates = departureRawCoordinates
+        self.departureLatitude = departureLatitude
+        self.departureLongitude = departureLongitude
+        self.departureFieldElevationFt = departureFieldElevationFt
         self.scheduledBlock = scheduledBlock
         self.estimatedBlock = estimatedBlock
         self.atcPlan = atcPlan

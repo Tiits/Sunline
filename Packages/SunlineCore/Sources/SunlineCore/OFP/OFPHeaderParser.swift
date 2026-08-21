@@ -80,6 +80,23 @@ public enum OFPHeaderParser {
                 header.scheduledBlock = mergingBlock(header.scheduledBlock, m[1])
                 header.estimatedBlock = mergingBlock(header.estimatedBlock, m[2])
             }
+            // Departure airport box (page 1): "N4041.5 W07410.1" and "18ft".
+            // The printed form spaces lat and lon apart; the shared coordinate
+            // parser wants them adjacent, so strip whitespace before parsing.
+            if header.departureRawCoordinates == nil,
+                text.range(
+                    of: #"^[NS]\d{4}\.\d\s+[EW]\d{5}\.\d$"#, options: .regularExpression) != nil,
+                let coordinate = OFPFieldScalars.coordinate(
+                    text.replacingOccurrences(of: " ", with: ""))
+            {
+                header.departureRawCoordinates = text
+                header.departureLatitude = coordinate.latitude
+                header.departureLongitude = coordinate.longitude
+            }
+            if header.departureFieldElevationFt == nil, let m = firstMatch(text, #"^(\d{1,5})ft$"#)
+            {
+                header.departureFieldElevationFt = Int(m[1])
+            }
         }
 
         // Free-text regions and the ATC time base.
