@@ -223,6 +223,35 @@ public enum SolarEphemeris {
         2.0 * semiDiameter(on: date)
     }
 
+    // MARK: - Subsolar point
+
+    /// The **subsolar point** at `date`: the one place on Earth where the Sun is
+    /// directly overhead (elevation 90°). Its latitude is the Sun's declination; its
+    /// longitude follows from the Greenwich hour angle and the equation of time —
+    /// both already computed in ``coordinates(on:)`` — since the Sun's local hour
+    /// angle is zero on the subsolar meridian.
+    ///
+    /// It is the natural centre of the day/night terminator: elevation at any point is
+    /// `90° − (angular distance from here)`, so every point exactly 90° away sees the
+    /// Sun on the astronomical horizon, and a map can draw the terminator as a circle
+    /// about this point. That same identity means evaluating ``elevation(at:date:)``
+    /// here returns 90° to the module's numerical floor — a self-consistency check the
+    /// existing machinery could not previously make.
+    public static func subsolarPoint(on date: Date) -> Coordinate {
+        let coords = coordinates(on: date)
+        // Local hour angle H(longitude) = H_greenwich + longitude, so the meridian
+        // where H = 0 is at longitude −H_greenwich.
+        let greenwichHourAngle = hourAngleDegrees(
+            equationOfTimeMinutes: coords.equationOfTime,
+            longitudeDeg: 0.0,
+            date: date
+        )
+        return Coordinate(
+            latitude: coords.declination,
+            longitude: wrap180(-greenwichHourAngle)
+        )
+    }
+
     // MARK: - Local (observer-dependent) geometry
 
     /// The Sun's local hour angle at `coordinate` and `date`, in degrees,

@@ -25,8 +25,17 @@ final class FlightReportModel {
     /// The most recent report for `plan`.
     private(set) var report: SolarEventReport?
 
+    /// The instant the map and timeline are focused on — moved by scrubbing the
+    /// timeline band. Reset on every recompute to the first event, or takeoff when
+    /// there are none, so a fresh plan opens on the moment that matters.
+    var selectedTime: Date = .distantPast
+
     /// Wall-clock time of the last `report(for:)` call, in milliseconds.
     private(set) var computeMilliseconds: Double = 0
+
+    /// Measured cost of one scrub frame's map geometry (terminator + aircraft), in
+    /// microseconds, filled in by the map once it appears. Zero until then.
+    var mapScrubMicroseconds: Double = 0
 
     /// A load/compute failure to show instead of a report, or `nil` when healthy.
     private(set) var errorText: String?
@@ -69,6 +78,9 @@ final class FlightReportModel {
         self.report = report
         self.computeMilliseconds = elapsed.milliseconds
         self.errorText = nil
+        // Open on the first event, or takeoff when there is none (or it is
+        // indeterminable), so the map starts on the moment worth looking at.
+        self.selectedTime = report.events.first?.time ?? plan.startTime
     }
 }
 

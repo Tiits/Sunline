@@ -22,6 +22,9 @@ struct FlightTimelineView: View {
     let nearMisses: [SolarNearMiss]
     let departureID: String
     let arrivalID: String
+    /// The scrubbed instant, shared with the map: dragging the band moves it, and a
+    /// cursor marks it. Bound so the map's terminator and aircraft follow in step.
+    @Binding var selectedTime: Date
 
     @ScaledMetric(relativeTo: .body) private var bandHeight: CGFloat = 60
     @ScaledMetric(relativeTo: .body) private var markerSize: CGFloat = 22
@@ -62,7 +65,16 @@ struct FlightTimelineView: View {
                             x: markerX(for: event, at: index, width: width),
                             size: markerSize, style: AnyShapeStyle(.tint))
                     }
+                    scrubCursor(x: fraction(of: selectedTime) * width)
                 }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            let fraction = min(1, max(0, value.location.x / max(1, width)))
+                            selectedTime = startTime.addingTimeInterval(totalSeconds * fraction)
+                        }
+                )
             }
             .frame(height: bandHeight)
             .accessibilityElement()
@@ -70,6 +82,23 @@ struct FlightTimelineView: View {
 
             endpoints
         }
+    }
+
+    /// A thin cursor at the scrubbed instant, with a handle to grab. Drawn over the
+    /// shading so the current time is always locatable while dragging.
+    private func scrubCursor(x: CGFloat) -> some View {
+        ZStack {
+            Capsule()
+                .fill(.primary)
+                .frame(width: 2, height: bandHeight)
+            Circle()
+                .fill(.tint)
+                .frame(width: 11, height: 11)
+                .overlay(Circle().stroke(.background, lineWidth: 1.5))
+                .position(x: 0, y: 0)
+        }
+        .position(x: x, y: bandHeight / 2)
+        .allowsHitTesting(false)
     }
 
     // MARK: - Endpoints
@@ -151,30 +180,23 @@ struct FlightTimelineView: View {
             with: .style(.tint.opacity(0.85)))
     }
 
-    /// Hatch the stretches interpolated across an unresolved gap, so the parts of the
-    /// route we are guessing the track of are visible.
+    /// Mark the stretches interpolated across an unresolved gap with a thin dashed
+    /// line hugging the bottom edge — enough to say "the track here is guessed"
+    /// without competing with the day/night shading, which is the primary signal.
+    /// The dashes match the route's gap styling on the map. Kept deliberately light:
+    /// dead reckoning will resolve most of these gaps and erase the marks.
     private func drawGaps(_ context: inout GraphicsContext, _ size: CGSize) {
+        let y = size.height - 2.5
         for run in gapRuns {
             let x0 = fraction(of: run.start) * size.width
             let x1 = fraction(of: run.end) * size.width
             guard x1 > x0 else { continue }
-            let rect = CGRect(x: x0, y: 0, width: x1 - x0, height: size.height)
-
-            var clipped = context
-            clipped.clip(to: Path(rect))
-            var hatch = Path()
-            let spacing: CGFloat = 7
-            var x = x0 - size.height
-            while x < x1 + size.height {
-                hatch.move(to: CGPoint(x: x, y: size.height))
-                hatch.addLine(to: CGPoint(x: x + size.height, y: 0))
-                x += spacing
-            }
-            clipped.stroke(hatch, with: .style(.secondary), lineWidth: 1)
-
+            var line = Path()
+            line.move(to: CGPoint(x: x0, y: y))
+            line.addLine(to: CGPoint(x: x1, y: y))
             context.stroke(
-                Path(rect), with: .style(.secondary),
-                style: StrokeStyle(lineWidth: 1, dash: [3, 3]))
+                line, with: .style(.secondary),
+                style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [4, 3]))
         }
     }
 

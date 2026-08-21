@@ -38,6 +38,39 @@ enum TimelineFormat {
         return String(format: "+%d:%02d:%02d", hours, minutes, seconds)
     }
 
+    /// A UTC timestamp at the precision the event's uncertainty earns: `HH:MM:SSZ`
+    /// when `precision` is `.seconds`, `HH:MMZ` rounded to the nearest minute when
+    /// `.minutes`. Never shows a seconds field the ± bound can't support.
+    static func zulu(_ date: Date, precision: DisplayPrecision) -> String {
+        switch precision {
+        case .seconds:
+            return zulu(date)
+        case .minutes:
+            let c = utc.dateComponents([.hour, .minute], from: roundedToMinute(date))
+            return String(format: "%02d:%02dZ", c.hour ?? 0, c.minute ?? 0)
+        }
+    }
+
+    /// Elapsed since takeoff at the precision the event's uncertainty earns: `+H:MM:SS`
+    /// when `.seconds`, `+H:MM` rounded to the nearest minute when `.minutes`. Negative
+    /// intervals are clamped to zero.
+    static func elapsed(_ interval: TimeInterval, precision: DisplayPrecision) -> String {
+        let clamped = max(0, interval)
+        switch precision {
+        case .seconds:
+            return elapsed(clamped)
+        case .minutes:
+            let totalMinutes = Int((clamped / 60).rounded())
+            return String(format: "+%d:%02d", totalMinutes / 60, totalMinutes % 60)
+        }
+    }
+
+    /// `date` rounded to the nearest whole minute.
+    private static func roundedToMinute(_ date: Date) -> Date {
+        let t = date.timeIntervalSinceReferenceDate
+        return Date(timeIntervalSinceReferenceDate: (t / 60).rounded() * 60)
+    }
+
     /// A flight level string from a pressure altitude in metres, e.g. `FL270`.
     static func flightLevel(altitudeInMeters: Double) -> String {
         let level =
@@ -54,46 +87,71 @@ enum TimelineFormat {
     }
 }
 
+/// How precisely a time may honestly be shown for an event, given its ± bound.
+///
+/// Showing "19:46:22Z" for an event uncertain by six minutes is false precision, so
+/// the displayed resolution is capped at the uncertainty: seconds only when the bound
+/// is under a minute, whole minutes otherwise. The uncertainty already lives on the
+/// event — this just makes the display respect it.
+enum DisplayPrecision {
+    case seconds
+    case minutes
+
+    /// The precision an event's `worstCaseSeconds` earns — `.minutes` when the bound
+    /// is a minute or more, or absent (an indeterminable time has none to show).
+    init(worstCaseSeconds: Double?) {
+        self = (worstCaseSeconds ?? .infinity) < 60 ? .seconds : .minutes
+    }
+}
+
 /// The Sun's bearing relative to the aircraft track, expressed the way a crew reads
-/// it: a magnitude and a side, rather than a raw `0..<360` clock angle.
+/// it: near the nose or tail simply "ahead" or "behind", and a signed left/right
+/// magnitude only through the beam where that framing is actually useful.
 ///
 /// Relative bearing is measured clockwise from the nose (0 = dead ahead, 90 = right
-/// wing, 180 = astern, 270 = left wing). Anything past 180° is more naturally read as
-/// a turn to the left: 217.8° becomes "142° left".
+/// wing, 180 = astern, 270 = left wing). "176° left" is arithmetically right but
+/// communicatively wrong — at 176° the Sun is behind you, not off your left shoulder.
+/// So within 15° of the nose it reads "ahead", within 15° of the tail "behind", and
+/// only in between does the side framing apply: 217.8° becomes "142° left".
 struct RelativeSide {
-    enum Side { case ahead, astern, left, right }
+    enum Side { case ahead, behind, left, right }
     let side: Side
-    /// Degrees off the nose toward `side`, `0...180`.
+    /// Degrees off the nose toward `side`, `0...180`. Not shown for ahead/behind.
     let magnitude: Int
     /// The raw relative bearing, `0..<360`, for the dial.
     let bearingDegrees: Double
+
+    /// Within this many degrees of the nose (0°) or tail (180°) the left/right framing
+    /// stops describing anything a crew would say, so the label collapses to a word.
+    private static let noseTailConeDegrees = 15.0
 
     init(relativeBearing: Double) {
         let r = relativeBearing.truncatingRemainder(dividingBy: 360)
         let normalized = r < 0 ? r + 360 : r
         self.bearingDegrees = normalized
-        let rounded = normalized.rounded()
-        switch rounded {
-        case 0, 360:
+
+        if abs(normalized - 180) <= Self.noseTailConeDegrees {
+            side = .behind
+            magnitude = 180
+        } else if normalized <= Self.noseTailConeDegrees
+            || normalized >= 360 - Self.noseTailConeDegrees
+        {
             side = .ahead
             magnitude = 0
-        case 180:
-            side = .astern
-            magnitude = 180
-        case ..<180:
+        } else if normalized < 180 {
             side = .right
-            magnitude = Int(rounded)
-        default:
+            magnitude = Int(normalized.rounded())
+        } else {
             side = .left
             magnitude = Int((360 - normalized).rounded())
         }
     }
 
-    /// "142° left", "13° right", "dead ahead", "astern".
+    /// "142° left", "13° right", "ahead", "behind".
     var label: String {
         switch side {
-        case .ahead: return "dead ahead"
-        case .astern: return "astern"
+        case .ahead: return "ahead"
+        case .behind: return "behind"
         case .left: return "\(magnitude)° left"
         case .right: return "\(magnitude)° right"
         }

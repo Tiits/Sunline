@@ -12,6 +12,12 @@ struct EventCardView: View {
 
     private var side: RelativeSide { RelativeSide(relativeBearing: event.relativeBearing) }
 
+    /// The precision this event's ± bound earns, applied to every time it shows so the
+    /// displayed resolution never outruns the uncertainty.
+    private var precision: DisplayPrecision {
+        DisplayPrecision(worstCaseSeconds: event.worstCaseSeconds)
+    }
+
     var body: some View {
         GroupBox {
             VStack(alignment: .leading, spacing: 14) {
@@ -48,13 +54,15 @@ struct EventCardView: View {
         switch event.timing {
         case .determined(let time, _):
             VStack(alignment: .leading, spacing: 2) {
-                Text(TimelineFormat.zulu(time))
+                Text(TimelineFormat.zulu(time, precision: precision))
                     .font(.system(.largeTitle, design: .rounded).weight(.semibold))
                     .monospacedDigit()
-                Text("\(TimelineFormat.elapsed(time.timeIntervalSince(startTime))) since takeoff")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .monospacedDigit()
+                Text(
+                    "\(TimelineFormat.elapsed(time.timeIntervalSince(startTime), precision: precision)) since takeoff"
+                )
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+                .monospacedDigit()
             }
         case .indeterminable:
             VStack(alignment: .leading, spacing: 2) {
@@ -79,7 +87,8 @@ struct EventCardView: View {
             if let earliest = event.earliest, let latest = event.latest {
                 detail(
                     icon: "clock",
-                    "\(TimelineFormat.zulu(earliest)) – \(TimelineFormat.zulu(latest))")
+                    "\(TimelineFormat.zulu(earliest, precision: precision)) – \(TimelineFormat.zulu(latest, precision: precision))"
+                )
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
