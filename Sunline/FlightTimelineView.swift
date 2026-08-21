@@ -84,21 +84,15 @@ struct FlightTimelineView: View {
         }
     }
 
-    /// A thin cursor at the scrubbed instant, with a handle to grab. Drawn over the
-    /// shading so the current time is always locatable while dragging.
+    /// A thin vertical cursor at the scrubbed instant, drawn over the shading so the
+    /// current time is always locatable while dragging. One affordance, not two: the line
+    /// alone marks the position, so there is no separate handle dot to place.
     private func scrubCursor(x: CGFloat) -> some View {
-        ZStack {
-            Capsule()
-                .fill(.primary)
-                .frame(width: 2, height: bandHeight)
-            Circle()
-                .fill(.tint)
-                .frame(width: 11, height: 11)
-                .overlay(Circle().stroke(.background, lineWidth: 1.5))
-                .position(x: 0, y: 0)
-        }
-        .position(x: x, y: bandHeight / 2)
-        .allowsHitTesting(false)
+        Capsule()
+            .fill(.primary)
+            .frame(width: 2, height: bandHeight)
+            .position(x: x, y: bandHeight / 2)
+            .allowsHitTesting(false)
     }
 
     // MARK: - Endpoints

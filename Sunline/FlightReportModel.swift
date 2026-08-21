@@ -37,6 +37,10 @@ final class FlightReportModel {
     /// microseconds, filled in by the map once it appears. Zero until then.
     var mapScrubMicroseconds: Double = 0
 
+    /// Measured cost of one rotation frame — a full re-projection of the land, route and
+    /// markers at a new centre — in microseconds. Zero until the map appears.
+    var mapReprojectMicroseconds: Double = 0
+
     /// A load/compute failure to show instead of a report, or `nil` when healthy.
     private(set) var errorText: String?
 
