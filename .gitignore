@@ -29,3 +29,8 @@ Packages/*/.build/
 
 # Injected / tooling
 *.pyc
+
+# Classification: Internal — the reference OFP PDF and any other local operator
+# paperwork live here and must never be committed. The OFP extraction test skips
+# when this file is absent; see the README (OFP import).
+Fixtures/local/
