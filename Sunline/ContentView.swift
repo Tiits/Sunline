@@ -24,6 +24,7 @@ struct ContentView: View {
                     if let errorText = model.errorText {
                         errorView(errorText)
                     } else if let plan = model.plan, let report = model.report {
+                        RouteMapView(plan: plan, report: report, model: model)
                         timeline(plan: plan, report: report)
                         eventsSection(report: report, startTime: plan.startTime)
                         nearMissSection(report: report)
@@ -65,7 +66,8 @@ struct ContentView: View {
             events: report.events,
             nearMisses: report.nearMisses,
             departureID: plan.departure?.identifier ?? "DEP",
-            arrivalID: plan.arrival?.identifier ?? "ARR"
+            arrivalID: plan.arrival?.identifier ?? "ARR",
+            selectedTime: $model.selectedTime
         )
     }
 
@@ -135,6 +137,14 @@ struct ContentView: View {
                 )
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(.secondary)
+
+                if model.mapScrubMicroseconds > 0 {
+                    Text(
+                        "Map scrub frame \(model.mapScrubMicroseconds, format: .number.precision(.fractionLength(1))) µs (terminator + aircraft)"
+                    )
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                }
 
                 Text(diagnosticText)
                     .font(.system(.footnote, design: .monospaced))

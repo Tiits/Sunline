@@ -22,6 +22,9 @@ struct FlightTimelineView: View {
     let nearMisses: [SolarNearMiss]
     let departureID: String
     let arrivalID: String
+    /// The scrubbed instant, shared with the map: dragging the band moves it, and a
+    /// cursor marks it. Bound so the map's terminator and aircraft follow in step.
+    @Binding var selectedTime: Date
 
     @ScaledMetric(relativeTo: .body) private var bandHeight: CGFloat = 60
     @ScaledMetric(relativeTo: .body) private var markerSize: CGFloat = 22
@@ -62,7 +65,16 @@ struct FlightTimelineView: View {
                             x: markerX(for: event, at: index, width: width),
                             size: markerSize, style: AnyShapeStyle(.tint))
                     }
+                    scrubCursor(x: fraction(of: selectedTime) * width)
                 }
+                .contentShape(Rectangle())
+                .gesture(
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { value in
+                            let fraction = min(1, max(0, value.location.x / max(1, width)))
+                            selectedTime = startTime.addingTimeInterval(totalSeconds * fraction)
+                        }
+                )
             }
             .frame(height: bandHeight)
             .accessibilityElement()
@@ -70,6 +82,23 @@ struct FlightTimelineView: View {
 
             endpoints
         }
+    }
+
+    /// A thin cursor at the scrubbed instant, with a handle to grab. Drawn over the
+    /// shading so the current time is always locatable while dragging.
+    private func scrubCursor(x: CGFloat) -> some View {
+        ZStack {
+            Capsule()
+                .fill(.primary)
+                .frame(width: 2, height: bandHeight)
+            Circle()
+                .fill(.tint)
+                .frame(width: 11, height: 11)
+                .overlay(Circle().stroke(.background, lineWidth: 1.5))
+                .position(x: 0, y: 0)
+        }
+        .position(x: x, y: bandHeight / 2)
+        .allowsHitTesting(false)
     }
 
     // MARK: - Endpoints
