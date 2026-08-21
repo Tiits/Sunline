@@ -121,6 +121,20 @@ OFP_REGEN=1 swift test --package-path Packages/SunlineImport \
   --filter "reproduces the committed fixture"
 ```
 
+### iOS parity
+
+Extraction goes through PDFKit's **layout engine**, which is a different
+implementation on iOS than on macOS, and `swift test` only runs on macOS. To
+confirm the target platform reproduces the same fixture, compile the pipeline
+for the simulator and diff its output:
+
+```bash
+tools/verify_ios_extraction.sh "iPhone 16"
+```
+
+It skips cleanly without the local PDF. A first-class iOS unit-test target
+belongs with the import UI in a later part; until then this is the parity check.
+
 ## Continuous integration
 
 [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs the package build,

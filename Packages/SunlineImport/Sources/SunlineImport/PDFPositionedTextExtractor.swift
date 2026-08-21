@@ -26,6 +26,18 @@ import SunlineCore
 /// This layer stays table-agnostic: it emits *where the text is*. Which x-band
 /// is which OFP column, and how three physical lines stack into one waypoint
 /// row, is the pure parser's job in `SunlineCore`.
+///
+/// ## Layout-engine dependence — re-verify on iOS
+///
+/// This depends on PDFKit's **layout engine** (selection geometry), not on
+/// stored per-glyph metrics. That engine is a *separate implementation* on iOS
+/// and macOS, so identical output is not guaranteed across platforms the way it
+/// would be for `characterBounds`. It has been checked to reproduce the
+/// committed fixture byte-for-byte on the iOS 18.5 Simulator (see
+/// `tools/verify_ios_extraction.sh`). Re-verify that parity whenever PDFKit
+/// changes (new OS/Xcode) or a differently rendered OFP appears — a silent
+/// divergence here would break import on the target platform with nothing in
+/// the macOS `swift test` suite to catch it.
 public enum PDFPositionedTextExtractor {
 
     /// Tuning for regrouping line runs into visual lines.
