@@ -20,6 +20,8 @@ let package = Package(
                 .copy("Fixtures/geo_reference.json"),
                 .copy("Fixtures/lx19_ewr_zrh.json"),
                 .copy("Fixtures/land_110m.json"),
+                .copy("Fixtures/lx19_ofp.postext.json"),
+                .copy("Fixtures/lx19_ofp_raw_rows.json"),
             ]
         ),
     ],

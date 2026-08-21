@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		AA11AA11AA11AA11AA110003 /* SunlineCore in Frameworks */ = {isa = PBXBuildFile; productRef = AA11AA11AA11AA11AA110002 /* SunlineCore */; };
+		AA11AA11AA11AA11AA110004 /* SunlineImport in Frameworks */ = {isa = PBXBuildFile; productRef = AA11AA11AA11AA11AA110005 /* SunlineImport */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -28,6 +29,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA11AA11AA11AA11AA110003 /* SunlineCore in Frameworks */,
+				AA11AA11AA11AA11AA110004 /* SunlineImport in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -71,6 +73,7 @@
 			name = Sunline;
 			packageProductDependencies = (
 				AA11AA11AA11AA11AA110002 /* SunlineCore */,
+				AA11AA11AA11AA11AA110005 /* SunlineImport */,
 			);
 			productName = Sunline;
 			productReference = 188F818B30345CBE007B4F77 /* Sunline.app */;
@@ -102,6 +105,7 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				AA11AA11AA11AA11AA110001 /* XCLocalSwiftPackageReference "Packages/SunlineCore" */,
+				AA11AA11AA11AA11AA110006 /* XCLocalSwiftPackageReference "Packages/SunlineImport" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 188F818C30345CBE007B4F77 /* Products */;
@@ -345,12 +349,20 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = Packages/SunlineCore;
 		};
+		AA11AA11AA11AA11AA110006 /* XCLocalSwiftPackageReference "Packages/SunlineImport" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/SunlineImport;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		AA11AA11AA11AA11AA110002 /* SunlineCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = SunlineCore;
+		};
+		AA11AA11AA11AA11AA110005 /* SunlineImport */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = SunlineImport;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
