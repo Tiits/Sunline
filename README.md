@@ -30,6 +30,10 @@ Two layers, with a hard boundary between them:
 - **`Packages/SunlineCore`** — a local Swift package holding all domain logic
   (solar position, geodesy, flight-plan models and parsing). It imports **no UI
   framework** and is testable with `swift test`, no simulator required.
+- **`Packages/SunlineImport`** — a local, Apple-platforms-only Swift package for
+  ingesting operator paperwork. It holds only the PDFKit-backed extraction (PDF →
+  positioned text); the pure text-to-structure parsing lives in `SunlineCore`, so
+  it stays testable without a PDF. This split keeps PDFKit out of the domain layer.
 - **The app target (`Sunline/`)** — SwiftUI views, view models, and app
   lifecycle. It depends on `SunlineCore` and contains **no astronomy or geodesy
   code**.
@@ -64,8 +68,8 @@ then press **Run** (⌘R).
 All common tasks are in the [`Makefile`](Makefile):
 
 ```bash
-make build   # build the SunlineCore package and the app
-make test    # run the SunlineCore test suite (Swift Testing, no simulator)
+make build   # build the SunlineCore + SunlineImport packages and the app
+make test    # run both package test suites (Swift Testing, no simulator)
 make format  # format all Swift sources in place
 make lint    # check formatting without modifying files
 ```
@@ -74,6 +78,47 @@ The core package can also be driven directly:
 
 ```bash
 swift test --package-path Packages/SunlineCore
+```
+
+## OFP import
+
+Sunline can ingest an airline **Operational Flight Plan** (OFP) PDF and transcribe
+its Main Route table into faithful raw waypoint rows (Part 1: extraction only — no
+reconciliation, no `FlightPlan` yet). The pipeline is split so it is both testable
+and safe to keep in the repo:
+
+- `SunlineImport` turns the PDF into geometry-faithful **positioned text** with
+  PDFKit's selection engine (`PDFPage.string` loses column association; a
+  whitelist redactor then keeps only non-sensitive regions).
+- `SunlineCore` parses that positioned text into raw rows, header fields, and the
+  verbatim Route Summary / ATC blocks — pure Swift, no PDFKit.
+
+### The reference PDF is not committed
+
+The reference OFP (Swiss LX19, KEWR→LSZH) is marked **Classification: Internal**
+and is **never committed**. It is expected, gitignored, at:
+
+```
+Fixtures/local/LX19_OFP.pdf
+```
+
+Without it the repository still builds and every test passes: the extraction test
+in `SunlineImport` **skips cleanly** when the file is absent. What *is* committed
+is a redacted intermediate — `Packages/SunlineCore/Tests/SunlineCoreTests/Fixtures/lx19_ofp.postext.json`,
+the positioned text of the Main Route region plus the whitelisted header, Route
+Summary and ATC Items 7–16 — with the fuel columns, the ATC Item 18 trailer
+(registration, SELCAL, Mode S code, ops phone), and everything else dropped. The
+parsing tests run off that fixture and always execute; a canary test asserts the
+fixture leaks no sensitive token.
+
+### Regenerating the committed fixture
+
+With the PDF in place, regenerate the committed positioned-text fixture after an
+intentional change to the extractor or redactor:
+
+```bash
+OFP_REGEN=1 swift test --package-path Packages/SunlineImport \
+  --filter "reproduces the committed fixture"
 ```
 
 ## Continuous integration
