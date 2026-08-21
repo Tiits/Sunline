@@ -337,6 +337,34 @@ struct SolarEphemerisTests {
         #expect(maxStep < 1.0)
     }
 
+    @Test("The subsolar point sees the Sun at the zenith, across a spread of dates")
+    func subsolarPointIsAtTheZenith() {
+        // A self-consistency check the module could not previously make: the Sun's
+        // elevation, computed by the existing machinery at the computed subsolar point,
+        // must be 90°. Declination and hour angle both vary across this spread of
+        // seasons and times of day, so a sign slip or a stale term in either the
+        // subsolar longitude or the elevation would break it somewhere.
+        let stamps = [
+            "2021-03-20T00:00:00Z", "2021-06-21T06:00:00Z", "2021-09-23T12:00:00Z",
+            "2021-12-21T18:00:00Z", "2022-02-11T09:30:00Z", "2022-08-18T21:15:00Z",
+            "2023-01-04T03:45:00Z", "2023-07-04T14:20:00Z", "2024-06-20T23:05:00Z",
+            "2025-05-10T11:11:00Z", "2026-05-10T16:40:00Z", "2026-12-21T07:55:00Z",
+        ]
+        var worst = 0.0
+        for stamp in stamps {
+            let date = Self.parseUTC(stamp)
+            let subsolar = SolarEphemeris.subsolarPoint(on: date)
+            let elevation = SolarEphemeris.elevation(at: subsolar, date: date)
+            worst = max(worst, abs(90.0 - elevation))
+        }
+        print("[SolarEphemeris] subsolar zenith: worst |90° − elevation| = \(worst)°")
+        // Self-consistent, so the floor is numerical, not the ~0.016° series error:
+        // the subsolar solve zeroes the hour angle exactly and φ = δ there, leaving
+        // only the asin(≈1) rounding near the zenith. Measured worst ≈ 3e-6°; bounded
+        // just above it.
+        #expect(worst < 1e-5)
+    }
+
     @Test("Polar night and midnight Sun yield finite elevations, never NaN")
     func polarCasesAreFinite() {
         let arctic = Coordinate(latitude: 80.0, longitude: 0.0)
