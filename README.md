@@ -82,16 +82,67 @@ swift test --package-path Packages/SunlineCore
 
 ## OFP import
 
-Sunline can ingest an airline **Operational Flight Plan** (OFP) PDF and transcribe
-its Main Route table into faithful raw waypoint rows (Part 1: extraction only — no
-reconciliation, no `FlightPlan` yet). The pipeline is split so it is both testable
-and safe to keep in the repo:
+Sunline can ingest an airline **Operational Flight Plan** (OFP) PDF, transcribe
+its Main Route table into faithful raw waypoint rows (Part 1: extraction), and
+**reconcile** those rows into a `FlightPlan` (Part 2a). The pipeline is split so it
+is both testable and safe to keep in the repo:
 
 - `SunlineImport` turns the PDF into geometry-faithful **positioned text** with
   PDFKit's selection engine (`PDFPage.string` loses column association; a
   whitelist redactor then keeps only non-sensitive regions).
 - `SunlineCore` parses that positioned text into raw rows, header fields, and the
-  verbatim Route Summary / ATC blocks — pure Swift, no PDFKit.
+  verbatim Route Summary / ATC blocks — pure Swift, no PDFKit — then reconciles
+  them into a resolved document and a `FlightPlan`.
+
+### Reconciliation (Part 2a)
+
+`OFPReconciler` turns the faithful raw rows into a resolved `OFPReconciledDocument`,
+which `OFPFlightPlanBuilder` maps onto a `FlightPlan`. It does three things and
+**guesses at nothing**:
+
+- **Decodes the oceanic designators.** The Main Route table abbreviates them
+  (`H4750`, `4940N`) while the Route Summary spells them in full
+  (`4730N05000W`, `49N040W`). The two sequences are matched by order and the
+  decode is guarded three independent ways — equal counts, the shorthand's own
+  digits against the full form, and each decoded point's distance to a resolved
+  neighbour against the OFP's printed leg distance — so a bad match fails loudly
+  rather than producing a plausible wrong point. The decoder handles the general
+  ICAO form (whole and half degrees, both hemispheres), not only the four in this
+  route.
+- **Resolves the terminals.** The departure is the OFP's own page-1 airport box
+  (a header field). The destination is named by ICAO only, so its coordinate and
+  field elevation are looked up in a committed airport table — the one external
+  dependency in the whole pipeline.
+- **Reclassifies the ground rows** to `GND` at field elevation, so the climb-out
+  and descent close to the runway.
+
+There is **no dead reckoning** here: named fixes with no printed coordinate stay
+unresolved, and the plan keeps its gaps, each carrying a `√(L²−D²)/2` position
+bound (departure ≈ 17.3 nm, Europe ≈ 97.6 nm, arrival ≈ 22.0 nm on the LX19
+plan). Resolving those is Part 2b.
+
+The end-to-end check runs the solar event finder over the reconstructed plan and
+asserts the **byte-identical** LX19 acceptance string — PDF in, correct answer
+out.
+
+### The airport table
+
+The destination lookup uses a compact table baked into `SunlineCore`
+(`Resources/airports.json`, ~640 KiB, ~19 800 airports), generated from the
+public-domain [OurAirports](https://ourairports.com/data/) `airports.csv` by
+`tools/airport_table.py`. The filter — a valid four-letter ICAO ident and not
+`closed`, *not* requiring scheduled service — and the source URL are recorded in
+the file's own metadata block. Regenerate it with:
+
+```bash
+python3 tools/airport_table.py
+```
+
+OurAirports and an OFP need not agree: for LSZH, OurAirports gives
+47.458056 / 8.548056 / 1417 ft while the AIP ARP is cited as 47.4647 / 8.5492 /
+1416 ft — about 0.4 nm apart. Sunline uses OurAirports and reports the difference
+rather than silently picking; the point is on the ground at the flight's end,
+where the horizon dip is zero, so it cannot move any event time.
 
 ### The reference PDF is not committed
 

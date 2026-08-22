@@ -106,9 +106,29 @@ The route model.
 - `FlightPlanParser` (protocol) + `TextFlightPlanParser` — parse a route
   description into a `FlightPlan`. *(parsing: TODO)*
 
-Dead reckoning (resolving a coordinate-less fix from the preceding point) and OFP
-import are separate, later modules; the schema and gap bound already anticipate
-them.
+Dead reckoning (resolving a coordinate-less fix from the preceding point) is a
+separate, later module (Part 2b); the schema and gap bound already anticipate it.
+
+### `OFP/`
+Importing an airline Operational Flight Plan. The extraction half is in the
+`SunlineImport` package (PDFKit → positioned text); everything below is pure Swift
+in `SunlineCore`.
+
+- **Part 1 — extraction.** `OFPParser` transcribes the positioned text into an
+  `OFPRawDocument` (faithful `OFPRawWaypointRow`s, header, verbatim Route Summary
+  and ATC blocks). `OFPFieldScalars` isolates the trap-prone conversions (`H.MM`
+  timing, `DDMM.M` coordinates, the parenthesised true track, the `CLB`/`DSC` FL
+  states). It invents nothing: designators stay abbreviated, terminals unresolved,
+  ground rows un-reclassified.
+- **Part 2a — reconciliation.** `OFPReconciler` turns that into a resolved
+  `OFPReconciledDocument`: `OceanicDesignator` decodes the oceanic points (matched
+  against the Route Summary and triple-guarded by count, digit agreement, and leg
+  distance); the terminals are resolved (departure from the header, arrival via an
+  `AirportResolver` — `BundledAirportTable` over the committed OurAirports table);
+  and the ground rows are reclassified to `GND`. `OFPFlightPlanBuilder` maps the
+  result onto a `FlightPlan`, dropping the untimed gate stubs and carrying
+  `.imported`/`.derived` provenance. No dead reckoning — unresolved fixes stay
+  unresolved and the plan keeps its `UnresolvedGap`s.
 
 **Source precision (record, don't fix).** OFP coordinates are printed to 0.1
 arcminute (~90 m), so on legs of a few nautical miles the *derived track* carries
