@@ -11,7 +11,12 @@ let package = Package(
         .library(name: "SunlineCore", targets: ["SunlineCore"]),
     ],
     targets: [
-        .target(name: "SunlineCore"),
+        .target(
+            name: "SunlineCore",
+            resources: [
+                .copy("Resources/airports.json")
+            ]
+        ),
         .testTarget(
             name: "SunlineCoreTests",
             dependencies: ["SunlineCore"],
