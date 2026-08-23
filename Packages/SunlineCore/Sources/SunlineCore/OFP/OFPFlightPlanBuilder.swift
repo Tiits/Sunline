@@ -28,9 +28,26 @@ public enum OFPFlightPlanBuilder {
                     Double($0) * UnresolvedGap.metersPerNauticalMile
                 },
                 inboundTrackDegrees: row.inboundTrackDeg.map(Double.init),
+                inboundLegIsProcedure: OFPProcedureLeg.isProcedure(row.airwayRaw),
                 provenance: WaypointProvenance(coordinate: row.coordinateProvenance))
         }
         return try FlightPlan(name: name, anchor: takeoff, waypoints: waypoints)
+    }
+
+    /// The import path's finished plan: ``flightPlan(from:takeoff:name:)`` then
+    /// dead reckoning (Part 2b), returning the resolved plan and the per-run
+    /// ``DeadReckoningReport``. Coordinate-less fixes are filled with
+    /// ``Provenance/derived`` provenance, so a later OFP release merges against an
+    /// edited plan rather than overwriting the reckoned points; the report carries the
+    /// per-gap closure error and confidence for the UI. Callers that want the raw,
+    /// gap-carrying plan (to show the before/after, or to dead-reckon on their own
+    /// terms) use ``flightPlan(from:takeoff:name:)`` directly.
+    public static func deadReckonedFlightPlan(
+        from document: OFPReconciledDocument, takeoff: Date, name: String? = nil,
+        reckoner: DeadReckoner = DeadReckoner()
+    ) throws -> (plan: FlightPlan, report: DeadReckoningReport) {
+        let plan = try flightPlan(from: document, takeoff: takeoff, name: name)
+        return try reckoner.resolve(plan)
     }
 
     /// The takeoff instant suggested by the header: the **scheduled** off-block
