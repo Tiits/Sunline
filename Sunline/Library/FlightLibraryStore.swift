@@ -5,10 +5,11 @@ import SunlineCore
 /// The on-disk flight library: one Codable JSON file per flight in the app's
 /// `Documents/Flights` directory.
 ///
-/// **Add-only, by design.** A saved flight will eventually carry an observation made
-/// once at altitude that cannot be recreated; deletion of that is not a swipe gesture's
-/// job. If deletion is ever added it should be explicit and confirmed, so there is no
-/// `delete` here.
+/// **Deletion is explicit and confirmed, never a swipe.** A saved flight can carry an
+/// observation made once at altitude that cannot be recreated, so ``delete(_:)`` exists
+/// but the *decision* to call it belongs to a deliberate, confirmed UI action — a
+/// context menu or a detail-screen button behind a confirmation — not a gesture that
+/// fires on a bumpy aircraft.
 @MainActor
 @Observable
 final class FlightLibraryStore {
@@ -27,6 +28,11 @@ final class FlightLibraryStore {
         let reason: String
     }
 
+    /// Maps each decoded record's id to the file it came from, so ``delete(_:)`` removes
+    /// the right file regardless of the filename scheme (which depends on fields that can
+    /// change between releases of the same flight).
+    private var urlsByID: [UUID: URL] = [:]
+
     private let directory: URL
 
     init() {
@@ -42,12 +48,15 @@ final class FlightLibraryStore {
         let decoder = SavedFlight.makeDecoder()
         var loaded: [SavedFlight] = []
         var bad: [UnreadableFile] = []
+        var urls: [UUID: URL] = [:]
         let files =
             (try? FileManager.default.contentsOfDirectory(
                 at: directory, includingPropertiesForKeys: nil)) ?? []
         for url in files where url.pathExtension == "json" {
             do {
-                loaded.append(try decoder.decode(SavedFlight.self, from: try Data(contentsOf: url)))
+                let flight = try decoder.decode(SavedFlight.self, from: try Data(contentsOf: url))
+                loaded.append(flight)
+                urls[flight.id] = url
             } catch {
                 bad.append(
                     UnreadableFile(file: url.lastPathComponent, reason: Self.describe(error)))
@@ -55,19 +64,43 @@ final class FlightLibraryStore {
         }
         flights = loaded.sorted { $0.savedAt > $1.savedAt }
         unreadable = bad.sorted { $0.file < $1.file }
+        urlsByID = urls
     }
 
-    /// Persist a flight and refresh the list. Atomic write; filenames are
-    /// human-readable for debugging, but identity is the record's `id`.
+    /// Persist a flight and update the in-memory list in place. Atomic write; filenames
+    /// are human-readable for debugging, but identity is the record's `id`.
+    ///
+    /// An existing record is written back to **its own file** (from ``urlsByID``), not a
+    /// freshly derived name — re-anchoring changes `plan.startTime`, which the filename
+    /// encodes, so recomputing it would orphan the old file and duplicate the record. The
+    /// list is patched in place rather than re-read, so the frequent auto-persist of a
+    /// re-anchor does not re-decode the whole directory.
     @discardableResult
     func save(_ flight: SavedFlight) throws -> URL {
-        let url = directory.appendingPathComponent(Self.filename(for: flight))
+        let url =
+            urlsByID[flight.id] ?? directory.appendingPathComponent(Self.filename(for: flight))
         try SavedFlight.makeEncoder().encode(flight).write(to: url, options: .atomic)
-        reload()
+        urlsByID[flight.id] = url
+        if let index = flights.firstIndex(where: { $0.id == flight.id }) {
+            flights[index] = flight
+        } else {
+            flights.append(flight)
+        }
+        flights.sort { $0.savedAt > $1.savedAt }
         return url
     }
 
     func flight(id: UUID) -> SavedFlight? { flights.first { $0.id == id } }
+
+    /// Permanently remove a saved flight's file, then refresh the list. Irreversible —
+    /// the caller is responsible for the explicit confirmation this destroys (see the
+    /// type doc). A flight whose file is already gone is a no-op after the reload.
+    func delete(_ flight: SavedFlight) throws {
+        if let url = urlsByID[flight.id] {
+            try FileManager.default.removeItem(at: url)
+        }
+        reload()
+    }
 
     // MARK: - Private
 

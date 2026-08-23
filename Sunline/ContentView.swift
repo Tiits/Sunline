@@ -18,7 +18,17 @@ struct ContentView: View {
     @State private var showingImporter = false
     @State private var importing = false
     @State private var importFailure: ImportFailure?
-    @State private var saveError: String?
+    @State private var errorMessage: String?
+
+    /// A saved flight the user has asked to delete; drives the confirmation alert.
+    @State private var pendingDelete: SavedFlight?
+
+    /// Saved records the current import duplicates (same flight number + OFP date); drives
+    /// the keep-both / replace prompt. Non-empty only while that prompt is up.
+    @State private var duplicateMatches: [SavedFlight] = []
+    @State private var showingDuplicatePrompt = false
+    /// If the user chose "replace", the ids to remove once the import is saved.
+    @State private var pendingReplaceIDs: [UUID] = []
 
     /// The bundled sample, loaded once. A load failure is surfaced, not hidden.
     private let samplePlan: FlightPlan?
@@ -42,7 +52,8 @@ struct ContentView: View {
                 pendingImport: pendingImport,
                 samplePlan: samplePlan,
                 importing: importing,
-                onImport: { showingImporter = true }
+                onImport: { showingImporter = true },
+                onDelete: { pendingDelete = $0 }
             )
         } detail: {
             detail
@@ -54,13 +65,41 @@ struct ContentView: View {
             ImportErrorView(failure: failure)
         }
         .alert(
-            "Couldn’t save the flight",
+            "Something went wrong",
             isPresented: Binding(
-                get: { saveError != nil }, set: { if !$0 { saveError = nil } })
+                get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(saveError ?? "")
+            Text(errorMessage ?? "")
+        }
+        .alert(
+            "Delete this flight?",
+            isPresented: Binding(
+                get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } })
+        ) {
+            Button("Delete", role: .destructive) {
+                if let flight = pendingDelete { performDelete(flight) }
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text(deleteMessage(pendingDelete))
+        }
+        .alert(
+            "Possible duplicate", isPresented: $showingDuplicatePrompt,
+            presenting: pendingImport
+        ) { _ in
+            Button("Keep Both") {}
+            Button("Replace", role: .destructive) {
+                pendingReplaceIDs = duplicateMatches.map(\.id)
+            }
+            Button("Cancel", role: .cancel) {
+                pendingImport = nil
+                pendingReplaceIDs = []
+                selection = nil
+            }
+        } message: { imported in
+            Text(duplicateMessage(for: imported))
         }
         .task {
             #if DEBUG
@@ -104,8 +143,11 @@ struct ContentView: View {
             }
         case .saved(let id):
             if let flight = store.flight(id: id) {
-                FlightDetailView(context: FlightContext(saved: flight), onSave: handleSave)
-                    .id(id)
+                FlightDetailView(
+                    context: FlightContext(saved: flight), onSave: handleSave,
+                    onDelete: { pendingDelete = store.flight(id: $0) }
+                )
+                .id(id)
             } else {
                 placeholder
             }
@@ -140,12 +182,21 @@ struct ContentView: View {
                 detail: "could not open the selected file: \(error.localizedDescription)")
         case .success(let url):
             importing = true
+            pendingReplaceIDs = []  // a new import starts with no pending replacement
             Task {
                 do {
                     let imported = try await OFPImportService.load(
                         pdfURL: url, filename: url.lastPathComponent)
                     pendingImport = imported
                     selection = .imported
+                    // Re-importing a later release of the same flight is expected; never
+                    // let two records appear silently. Same flight number + OFP date is a
+                    // probable duplicate — surface it and let the crew decide.
+                    let matches = duplicates(of: imported)
+                    if !matches.isEmpty {
+                        duplicateMatches = matches
+                        showingDuplicatePrompt = true
+                    }
                 } catch let failure as ImportFailure {
                     importFailure = failure
                 } catch {
@@ -158,16 +209,82 @@ struct ContentView: View {
         }
     }
 
+    /// Saved records the import probably duplicates: same flight number **and** OFP date.
+    /// Both must be present to match, so a missing field never triggers a false positive.
+    private func duplicates(of imported: ImportedFlight) -> [SavedFlight] {
+        guard let number = imported.source.flightNumber, let date = imported.source.ofpDate
+        else { return [] }
+        return store.flights.filter {
+            $0.source?.flightNumber == number && $0.source?.ofpDate == date
+        }
+    }
+
+    private func duplicateMessage(for imported: ImportedFlight) -> String {
+        let number = imported.source.flightNumber ?? imported.plan.name ?? "This flight"
+        let date = imported.source.ofpDate.map { " (\($0))" } ?? ""
+        var lines = ["\(number)\(date) is already in your library."]
+        let observationCount = duplicateMatches.reduce(0) { $0 + $1.observations.count }
+        if observationCount > 0 {
+            let obs = observationCount == 1 ? "1 observation" : "\(observationCount) observations"
+            lines.append(
+                "The saved copy carries \(obs) — irreplaceable calibration data that Replace "
+                    + "would permanently destroy.")
+        }
+        lines.append("Keep both, or replace the saved copy?")
+        return lines.joined(separator: "\n\n")
+    }
+
     // MARK: - Save
 
+    /// Persist a snapshot. This serves two paths: the first save of an imported flight,
+    /// and every in-place observation edit of an already-saved one (same id → overwrites
+    /// the same file). Replacement of a duplicated record only runs on a genuinely new
+    /// record, so an observation edit can never trip it.
     private func handleSave(_ snapshot: SavedFlight) {
+        let isNewRecord = store.flight(id: snapshot.id) == nil
         do {
             try store.save(snapshot)
-            pendingImport = nil
-            selection = .saved(snapshot.id)
+            if isNewRecord {
+                // Clear the stale "Imported — unsaved" row now that it has a saved copy.
+                pendingImport = nil
+                // Honour a "replace" choice: remove the older record(s), never the new one.
+                for id in pendingReplaceIDs where id != snapshot.id {
+                    if let old = store.flight(id: id) { try? store.delete(old) }
+                }
+                pendingReplaceIDs = []
+                selection = .saved(snapshot.id)
+            }
         } catch {
-            saveError = String(describing: error)
+            errorMessage = "Couldn’t save the flight.\n\n\(error)"
         }
+    }
+
+    // MARK: - Delete
+
+    private func performDelete(_ flight: SavedFlight) {
+        pendingDelete = nil
+        do {
+            try store.delete(flight)
+            if selection == .saved(flight.id) { selection = nil }
+        } catch {
+            errorMessage = "Couldn’t delete the flight.\n\n\(error)"
+        }
+    }
+
+    /// The confirmation message. A flight carrying observations gets a *specific* warning
+    /// that irreplaceable calibration data is being destroyed — not a generic prompt.
+    private func deleteMessage(_ flight: SavedFlight?) -> String {
+        guard let flight else { return "" }
+        let title = FlightSummary.title(name: flight.plan.name, source: flight.source)
+        let route = FlightSummary.route(flight.plan)
+        let count = flight.observations.count
+        if count > 0 {
+            let obs = count == 1 ? "1 observation" : "\(count) observations"
+            return
+                "\(title) · \(route) carries \(obs) — irreplaceable calibration data recorded in "
+                + "flight. Deleting it destroys that data permanently. This can’t be undone."
+        }
+        return "\(title) · \(route) will be permanently removed. This can’t be undone."
     }
 }
 
