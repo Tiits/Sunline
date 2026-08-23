@@ -5,172 +5,169 @@
 
 import SunlineCore
 import SwiftUI
+import UniformTypeIdentifiers
 
-/// The flight timeline — the app's primary screen. A takeoff picker over the bundled
-/// sample plan, the day/night timeline band, one card per solar event, and the raw
-/// diagnostic report tucked behind a disclosure at the bottom.
+/// The app root: a library sidebar over a flight detail pane. `NavigationSplitView`
+/// is the split view on iPad and collapses to a navigation stack on iPhone — one tree
+/// serves both. Import runs off the main actor and, on success, opens the fresh flight
+/// ready to save; on failure it shows a staged, copyable error.
 struct ContentView: View {
-    @State private var model = FlightReportModel()
-    @State private var showingDiagnostics = false
+    @State private var store = FlightLibraryStore()
+    @State private var selection: LibrarySelection?
+    @State private var pendingImport: ImportedFlight?
+    @State private var showingImporter = false
+    @State private var importing = false
+    @State private var importFailure: ImportFailure?
+    @State private var saveError: String?
 
-    private static let utc = TimeZone(identifier: "UTC")!
+    /// The bundled sample, loaded once. A load failure is surfaced, not hidden.
+    private let samplePlan: FlightPlan?
+    private let sampleLoadError: String?
+
+    init() {
+        do {
+            samplePlan = try SampleFlightPlan.lx19()
+            sampleLoadError = nil
+        } catch {
+            samplePlan = nil
+            sampleLoadError = String(describing: error)
+        }
+    }
 
     var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 22) {
-                    takeoffPicker
-
-                    if let errorText = model.errorText {
-                        errorView(errorText)
-                    } else if let plan = model.plan, let report = model.report {
-                        RouteMapView(plan: plan, report: report, model: model)
-                        timeline(plan: plan, report: report)
-                        eventsSection(report: report, startTime: plan.startTime)
-                        nearMissSection(report: report)
-                    }
-
-                    diagnostics
-                }
-                .padding()
-            }
-            .navigationTitle("Sunline")
-            .navigationBarTitleDisplayMode(.inline)
-        }
-    }
-
-    // MARK: - Takeoff picker
-
-    private var takeoffPicker: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            DatePicker(
-                "Takeoff",
-                selection: $model.takeoff,
-                displayedComponents: [.date, .hourAndMinute]
+        NavigationSplitView {
+            LibraryView(
+                store: store,
+                selection: $selection,
+                pendingImport: pendingImport,
+                samplePlan: samplePlan,
+                importing: importing,
+                onImport: { showingImporter = true }
             )
-            .environment(\.timeZone, Self.utc)
-
-            Text("LX19 · KEWR → LSZH · times in UTC (Z)")
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+        } detail: {
+            detail
+        }
+        .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.pdf]) { result in
+            handlePicked(result)
+        }
+        .sheet(item: $importFailure) { failure in
+            ImportErrorView(failure: failure)
+        }
+        .alert(
+            "Couldn’t save the flight",
+            isPresented: Binding(
+                get: { saveError != nil }, set: { if !$0 { saveError = nil } })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(saveError ?? "")
+        }
+        .task {
+            #if DEBUG
+                autoImportIfRequested()
+            #endif
         }
     }
 
-    // MARK: - Timeline
+    #if DEBUG
+        /// Verification-only: import the PDF whose path is passed in the
+        /// `SUNLINE_AUTOIMPORT` environment variable, driving the real ``OFPImportService``
+        /// and detail flow without the document picker (which the Simulator's file provider
+        /// makes hard to script). Compiled out of release builds.
+        private func autoImportIfRequested() {
+            guard let path = ProcessInfo.processInfo.environment["SUNLINE_AUTOIMPORT"],
+                !path.isEmpty
+            else { return }
+            handlePicked(.success(URL(fileURLWithPath: path)))
+        }
+    #endif
 
-    private func timeline(plan: FlightPlan, report: SolarEventReport) -> some View {
-        FlightTimelineView(
-            startTime: plan.startTime,
-            endTime: plan.endTime,
-            profile: report.profile,
-            events: report.events,
-            nearMisses: report.nearMisses,
-            departureID: plan.departure?.identifier ?? "DEP",
-            arrivalID: plan.arrival?.identifier ?? "ARR",
-            selectedTime: $model.selectedTime
-        )
-    }
+    // MARK: - Detail
 
-    // MARK: - Events
-
-    @ViewBuilder private func eventsSection(report: SolarEventReport, startTime: Date) -> some View
-    {
-        if report.events.isEmpty {
-            if report.nearMisses.isEmpty {
-                ContentUnavailableView {
-                    Label("No Sunrise or Sunset", systemImage: "moon.stars")
-                } description: {
-                    Text(
-                        "The Sun neither rises nor sets along this route — a real answer, not a gap in the data."
-                    )
-                }
-                .frame(maxWidth: .infinity)
+    @ViewBuilder private var detail: some View {
+        switch selection {
+        case .sample:
+            if let samplePlan {
+                FlightDetailView(context: .sample(samplePlan), onSave: handleSave)
+                    .id(LibrarySelection.sample)
             } else {
-                Text("No sunrise or sunset crosses this route, but it grazed the horizon:")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
+                errorState(sampleLoadError ?? "The bundled sample could not be loaded.")
             }
-        } else {
-            VStack(spacing: 14) {
-                ForEach(report.events) { event in
-                    EventCardView(event: event, startTime: startTime)
-                }
+        case .imported:
+            if let pendingImport {
+                FlightDetailView(
+                    context: FlightContext(imported: pendingImport), onSave: handleSave
+                )
+                .id(pendingImport.id)
+            } else {
+                placeholder
             }
+        case .saved(let id):
+            if let flight = store.flight(id: id) {
+                FlightDetailView(context: FlightContext(saved: flight), onSave: handleSave)
+                    .id(id)
+            } else {
+                placeholder
+            }
+        case nil:
+            placeholder
         }
     }
 
-    // MARK: - Near-misses (subordinate)
-
-    @ViewBuilder private func nearMissSection(report: SolarEventReport) -> some View {
-        if !report.nearMisses.isEmpty {
-            VStack(alignment: .leading, spacing: 10) {
-                if !report.events.isEmpty {
-                    Text("Near-misses")
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(.secondary)
-                }
-                ForEach(report.nearMisses) { nearMiss in
-                    NearMissRow(nearMiss: nearMiss)
-                }
-            }
+    private var placeholder: some View {
+        ContentUnavailableView {
+            Label("No Flight Selected", systemImage: "airplane")
+        } description: {
+            Text("Pick a flight from the library, or import an OFP.")
         }
     }
 
-    // MARK: - Error
-
-    private func errorView(_ text: String) -> some View {
+    private func errorState(_ text: String) -> some View {
         ContentUnavailableView {
             Label("Couldn’t load the flight", systemImage: "exclamationmark.triangle")
         } description: {
             Text(text)
         }
-        .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Diagnostics
+    // MARK: - Import
 
-    private var diagnostics: some View {
-        DisclosureGroup("Diagnostic report", isExpanded: $showingDiagnostics) {
-            VStack(alignment: .leading, spacing: 8) {
-                Text(
-                    "Computed in \(model.computeMilliseconds, format: .number.precision(.fractionLength(2))) ms"
-                )
-                .font(.footnote.monospacedDigit())
-                .foregroundStyle(.secondary)
-
-                if model.mapScrubMicroseconds > 0 {
-                    Text(
-                        "Map scrub frame \(model.mapScrubMicroseconds, format: .number.precision(.fractionLength(1))) µs (day/night cap + aircraft)"
-                    )
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(.secondary)
+    private func handlePicked(_ result: Result<URL, Error>) {
+        switch result {
+        case .failure(let error):
+            importFailure = ImportFailure(
+                stage: .extraction,
+                detail: "could not open the selected file: \(error.localizedDescription)")
+        case .success(let url):
+            importing = true
+            Task {
+                do {
+                    let imported = try await OFPImportService.load(
+                        pdfURL: url, filename: url.lastPathComponent)
+                    pendingImport = imported
+                    selection = .imported
+                } catch let failure as ImportFailure {
+                    importFailure = failure
+                } catch {
+                    importFailure = ImportFailure(
+                        stage: .extraction, detail: String(describing: error),
+                        context: url.lastPathComponent)
                 }
-
-                if model.mapReprojectMicroseconds > 0 {
-                    Text(
-                        "Map rotation frame \(model.mapReprojectMicroseconds, format: .number.precision(.fractionLength(1))) µs (re-project land + route + markers)"
-                    )
-                    .font(.footnote.monospacedDigit())
-                    .foregroundStyle(.secondary)
-                }
-
-                Text(diagnosticText)
-                    .font(.system(.footnote, design: .monospaced))
-                    .textSelection(.enabled)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                importing = false
             }
-            .padding(.top, 4)
         }
-        .font(.subheadline)
-        .tint(.secondary)
     }
 
-    /// The raw report text — the byte-identical acceptance string — or a plain-language
-    /// stand-in when there is nothing to render.
-    private var diagnosticText: String {
-        if let errorText = model.errorText { return errorText }
-        let text = model.reportText
-        return text.isEmpty ? "No sunrise or sunset along this route." : text
+    // MARK: - Save
+
+    private func handleSave(_ snapshot: SavedFlight) {
+        do {
+            try store.save(snapshot)
+            pendingImport = nil
+            selection = .saved(snapshot.id)
+        } catch {
+            saveError = String(describing: error)
+        }
     }
 }
 
