@@ -54,10 +54,16 @@ enum SampleFlightPlan {
                 vertical: vertical,
                 legDistanceInMeters: row.legDistanceNm.map {
                     $0 * UnresolvedGap.metersPerNauticalMile
-                }
+                },
+                inboundTrackDegrees: row.inboundTrackDeg,
+                inboundLegIsProcedure: OFPProcedureLeg.isProcedure(row.airwayRaw)
             )
         }
-        return try FlightPlan(name: "LX19", anchor: takeoff, waypoints: waypoints)
+        let plan = try FlightPlan(name: "LX19", anchor: takeoff, waypoints: waypoints)
+        // Dead-reckon the coordinate-less fixes (Part 2b): the map shows resolved
+        // points and the event cards' gap warnings become magnitude-gated. Derived
+        // coordinates are marked as such, so a re-import would merge, not overwrite.
+        return try DeadReckoner().resolve(plan).plan
     }
 
     // MARK: - Fixture decoding (mirrors the test loader)
@@ -65,7 +71,9 @@ enum SampleFlightPlan {
     private struct Fixture: Decodable {
         struct Row: Decodable {
             let ident: String
+            let airwayRaw: String?
             let legDistanceNm: Double?
+            let inboundTrackDeg: Double?
             let flightLevel: String
             let fieldElevationFt: Double?
             let ttmRaw: String?

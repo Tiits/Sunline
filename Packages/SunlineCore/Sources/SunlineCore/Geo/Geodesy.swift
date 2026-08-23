@@ -30,6 +30,21 @@ public protocol Geodesy: Sendable {
         to destination: Coordinate,
         fraction: Double
     ) -> Coordinate
+
+    /// The geodesic **direct problem**: the coordinate reached by departing `origin`
+    /// on `initialBearingDegrees` (degrees true, `0..<360`) and travelling
+    /// `distanceInMeters` along the great circle. The inverse of ``initialBearing``
+    /// and ``distance`` — by contract, for the value it returns as `destination`,
+    /// `initialBearing(from: origin, to: destination) == initialBearingDegrees` and
+    /// `distance(from: origin, to: destination) == distanceInMeters` (to numerical
+    /// tolerance). This is the primitive dead reckoning is built on: a named fix
+    /// with no printed coordinate is placed by the direct problem from the preceding
+    /// resolved point, using the OFP's printed leg track and distance.
+    func destination(
+        from origin: Coordinate,
+        initialBearingDegrees: Double,
+        distanceInMeters: Double
+    ) -> Coordinate
 }
 
 /// `Geodesy` on a spherical Earth model.
@@ -134,6 +149,26 @@ public struct SphericalGeodesy: Geodesy {
         if fraction >= 1.0 { return destination }
         return Self.pointOnArc(from: Vector3(origin), to: Vector3(destination), fraction: fraction)
             .coordinate
+    }
+
+    public func destination(
+        from origin: Coordinate,
+        initialBearingDegrees: Double,
+        distanceInMeters: Double
+    ) -> Coordinate {
+        let start = Vector3(origin)
+        // Central angle subtended by the arc: distance uses the same mean radius as
+        // `distance(from:to:)`, so the round trip through `distance` is exact.
+        let centralAngle = distanceInMeters / Self.earthRadius
+        // Initial tangent in the local **geodetic** east/north frame — the same frame
+        // `azimuth(ofTangent:)` reads bearings in, so `initialBearing` inverts this.
+        let bearing = initialBearingDegrees * .pi / 180.0
+        let tangent = start.localTangent(bearingRadians: bearing)
+        // Move along the great circle: for unit `start` and unit tangent ⟂ start, the
+        // point at arc `centralAngle` is start·cos θ + tangent·sin θ.
+        let point = start.scaled(by: cos(centralAngle)).adding(
+            tangent.scaled(by: sin(centralAngle)))
+        return point.coordinate
     }
 
     // MARK: - Private
@@ -252,6 +287,26 @@ private struct Vector3 {
     /// finite (longitude resolves to 0), matching the "finite, never NaN"
     /// contract of the degenerate cases.
     func azimuth(ofTangent tangent: Vector3) -> Double {
+        let (east, north) = localGeodeticFrame()
+        let degrees = atan2(tangent.dot(east), tangent.dot(north)) * 180.0 / .pi
+        return degrees < 0.0 ? degrees + 360.0 : degrees
+    }
+
+    /// The unit forward tangent at this point for a great circle leaving on
+    /// `bearingRadians`, resolved in the local **geodetic** east/north frame — the
+    /// exact inverse of ``azimuth(ofTangent:)``. Re-orthogonalised against this
+    /// point (geodetic north is not exactly tangent to the geocentric sphere) and
+    /// renormalised, so the result is a unit vector orthogonal to `self`.
+    func localTangent(bearingRadians: Double) -> Vector3 {
+        let (east, north) = localGeodeticFrame()
+        let raw = north.scaled(by: cos(bearingRadians)).adding(east.scaled(by: sin(bearingRadians)))
+        let orthogonal = raw.adding(scaled(by: -raw.dot(self)))
+        let length = orthogonal.length
+        return length > 0 ? orthogonal.scaled(by: 1.0 / length) : raw
+    }
+
+    /// The local east/north unit vectors in the **geodetic** frame at this point.
+    private func localGeodeticFrame() -> (east: Vector3, north: Vector3) {
         let longitudeRad = atan2(y, x)
         let geodeticLatitudeRad = SphericalGeodesy.geodeticLatitude(
             fromGeocentric: atan2(z, (x * x + y * y).squareRoot()))
@@ -265,7 +320,6 @@ private struct Vector3 {
             y: -sinLatitude * sinLongitude,
             z: cosLatitude
         )
-        let degrees = atan2(tangent.dot(east), tangent.dot(north)) * 180.0 / .pi
-        return degrees < 0.0 ? degrees + 360.0 : degrees
+        return (east, north)
     }
 }

@@ -47,6 +47,21 @@ public struct Waypoint: Sendable, Hashable, Identifiable, Codable {
     /// dead-reckoning hint; unused by ``FlightPlan/state(at:)``.
     public var inboundTrackDegrees: Double?
 
+    /// Whether the leg *into* this waypoint is a published **procedure** (a SID or
+    /// STAR) rather than a straight DCT/airway leg. A procedure track is curved, so
+    /// its printed track+distance do not describe a great-circle leg: dead reckoning
+    /// across it lands its waypoint at ``DerivedConfidence/low``. Set at import from
+    /// the OFP airway column (see `OFPProcedureLeg`); `false` for DCT, airways, and
+    /// computed points.
+    public var inboundLegIsProcedure: Bool
+
+    /// Confidence in this waypoint's coordinate when it was dead-reckoned
+    /// (``Provenance/derived``). `.high` for an ordinary straight-leg reckoning that
+    /// closed within budget; `.low` when reckoned across a procedure leg or in a run
+    /// whose closure exceeded the rounding budget (see ``DerivedConfidence``). Always
+    /// `.high` for imported or user-entered coordinates.
+    public var derivedConfidence: DerivedConfidence
+
     /// Per-field provenance (imported / user-entered / derived).
     public var provenance: WaypointProvenance
 
@@ -65,6 +80,8 @@ public struct Waypoint: Sendable, Hashable, Identifiable, Codable {
         vertical: VerticalState,
         legDistanceInMeters: Double? = nil,
         inboundTrackDegrees: Double? = nil,
+        inboundLegIsProcedure: Bool = false,
+        derivedConfidence: DerivedConfidence = .high,
         provenance: WaypointProvenance = WaypointProvenance()
     ) {
         self.identifier = identifier
@@ -74,6 +91,8 @@ public struct Waypoint: Sendable, Hashable, Identifiable, Codable {
         self.vertical = vertical
         self.legDistanceInMeters = legDistanceInMeters
         self.inboundTrackDegrees = inboundTrackDegrees
+        self.inboundLegIsProcedure = inboundLegIsProcedure
+        self.derivedConfidence = derivedConfidence
         self.provenance = provenance
     }
 }

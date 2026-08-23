@@ -17,6 +17,27 @@ public enum Provenance: String, Sendable, Hashable, Codable {
     case derived
 }
 
+/// Confidence in a **dead-reckoned** (`.derived`) coordinate, distinct from
+/// provenance: two derived points can be reckoned to very different accuracy.
+///
+/// `.high` is the ordinary case — a straight (DCT/airway) leg dead-reckoned inside a
+/// run that closed onto its known endpoint within the rounding error budget. `.low`
+/// flags a point the model reckoned but trusts less, for a reason the UI should
+/// surface rather than hide (see [[surface-uncertainty-no-silent-drops]]):
+///
+/// - its inbound leg is a **procedure** (SID/STAR), which is a curved published
+///   track, so the printed track+distance do not describe a straight leg; or
+/// - it sits in a run whose closure **exceeded the error budget** (a curved leg or a
+///   bad datum somewhere in the run), so the run was placed by forward dead
+///   reckoning without distributing the misclosure; or
+/// - it sits in an **open** run with no closing anchor to check against.
+///
+/// Only meaningful when the coordinate's provenance is `.derived`; `.high` otherwise.
+public enum DerivedConfidence: String, Sendable, Hashable, Codable {
+    case high
+    case low
+}
+
 /// Per-field provenance for a ``Waypoint``'s user-editable fields.
 public struct WaypointProvenance: Sendable, Hashable, Codable {
     public var identifier: Provenance

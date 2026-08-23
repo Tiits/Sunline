@@ -150,6 +150,22 @@ public struct SolarEvent: Sendable, Hashable, Codable, Identifiable {
     /// runs directly between two resolved waypoints.
     public var unresolvedGapID: UnresolvedGap.ID?
 
+    /// Whether an unresolved-gap position error is a **material** contributor to this
+    /// event's uncertainty — the gap term is the single largest elevation source in
+    /// the budget (``EventUncertainty/dominantSource``).
+    ///
+    /// This gates the "position uncertain on this leg" warning by *magnitude*, not by
+    /// the mere presence of an ``unresolvedGapID``. After dead reckoning a route may
+    /// still interpolate across a sub-nautical-mile residual gap (e.g. the ~1 nm MANAG
+    /// gap the OFP's minute-quantised timing leaves unresolvable): that contributes a
+    /// couple of seconds and is dwarfed by the depression term, so warning on it would
+    /// be a false alarm that teaches the crew to ignore the warning that matters. The
+    /// threshold is the model's own — the gap must outweigh the depression and solar
+    /// floor terms — rather than an arbitrary distance.
+    public var positionGapIsMaterial: Bool {
+        unresolvedGapID != nil && uncertainty.dominantSource == .positionGap
+    }
+
     /// The best-estimate crossing time, or `nil` when the time is indeterminable.
     public var time: Date? {
         if case .determined(let time, _) = timing { return time }

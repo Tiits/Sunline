@@ -117,7 +117,11 @@ struct EventCardView: View {
         case .determined:
             break
         }
-        if event.unresolvedGapID != nil, event.reliabilityCause != .unresolvedGap {
+        // Magnitude-gated, not presence-gated: only warn when the gap is the dominant
+        // uncertainty (see `SolarEvent.positionGapIsMaterial`). A tiny residual gap
+        // left after dead reckoning contributes a couple of seconds and must not fire
+        // this — a false alarm trains the crew to ignore the warning that matters.
+        if event.positionGapIsMaterial, event.reliabilityCause != .unresolvedGap {
             result.append(
                 "Position uncertain on this leg — the route is interpolated across waypoints without coordinates."
             )
