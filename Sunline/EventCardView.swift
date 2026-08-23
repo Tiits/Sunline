@@ -112,6 +112,11 @@ struct EventCardView: View {
                 Text(delta != nil ? "vs computed" : "no computed time to compare")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if let suspect = suspectAnchorLabel(observation) {
+                    Label(suspect, systemImage: "exclamationmark.triangle")
+                        .font(.caption2)
+                        .foregroundStyle(.orange)
+                }
                 if observationRebound {
                     Label(
                         "Re-bound after takeoff change", systemImage: "arrow.triangle.2.circlepath"
@@ -138,6 +143,14 @@ struct EventCardView: View {
     private var delta: TimeInterval? {
         guard let observation, let computed = event.time else { return nil }
         return observation.observedTime.timeIntervalSince(computed)
+    }
+
+    /// A flag when the observation was taken against a placeholder anchor rather than the
+    /// actual takeoff — the datum measures the delay, not the depression residual, so it
+    /// should read as suspect. `nil` for a trustworthy (`.manual`) or unknown anchor.
+    private func suspectAnchorLabel(_ observation: FlightObservation) -> String? {
+        guard let source = observation.anchorSource, source != .manual else { return nil }
+        return "Anchored to \(FlightSummary.takeoffSourceName(source)) takeoff"
     }
 
     // MARK: - Time
@@ -285,6 +298,14 @@ struct UnmatchedObservationRow: View {
                 .monospacedDigit()
                 Text("No matching event on this route")
                     .font(.caption)
+                if let source = observation.anchorSource, source != .manual {
+                    Label(
+                        "Anchored to \(FlightSummary.takeoffSourceName(source)) takeoff",
+                        systemImage: "exclamationmark.triangle"
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(.orange)
+                }
                 if let note = observation.note, !note.isEmpty {
                     Text(note).font(.footnote)
                 }

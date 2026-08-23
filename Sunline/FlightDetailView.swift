@@ -76,10 +76,15 @@ struct FlightDetailView: View {
                 computedTime: event.time,
                 startTime: model.plan?.startTime ?? event.time ?? .now,
                 existing: existing,
-                onCommit: { observedTime, note in
+                anchorSource: model.takeoffSource,
+                currentTakeoff: model.takeoff,
+                projectedComputedTime: { takeoff, near in
+                    model.projectedEventTime(kind: event.kind, near: near, ifAnchoredAt: takeoff)
+                },
+                onCommit: { observedTime, note, newTakeoff in
                     model.recordObservation(
                         for: event, observedTime: observedTime, note: note,
-                        existingObservationID: existing?.id)
+                        existingObservationID: existing?.id, settingTakeoff: newTakeoff)
                 },
                 onDelete: existing.map { existing in { model.deleteObservation(id: existing.id) } }
             )
@@ -135,7 +140,7 @@ struct FlightDetailView: View {
 
     private var baseChips: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("OFP time base — \(sourceLabel(model.takeoffSource))")
+            Text("OFP time base — \(FlightSummary.takeoffSourceDescription(model.takeoffSource))")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack(spacing: 8) {
@@ -171,16 +176,6 @@ struct FlightDetailView: View {
         case .scheduled: return "Scheduled"
         case .estimated: return "Estimated"
         case .atc: return "ATC"
-        }
-    }
-
-    private func sourceLabel(_ source: TakeoffSource) -> String {
-        switch source {
-        case .scheduled: return "scheduled off-block + taxi"
-        case .estimated: return "estimated off-block + taxi"
-        case .atc: return "ATC EOBT + taxi"
-        case .manual: return "manual time"
-        case .sample: return "sample"
         }
     }
 

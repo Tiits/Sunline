@@ -93,10 +93,17 @@ final class FlightReportModel {
     /// the DatePicker passes `.manual`. For a saved flight the re-anchor is persisted
     /// immediately — adjusting for a slip should stick without a Save step.
     func setTakeoff(_ date: Date, source: TakeoffSource) {
+        applyTakeoff(date, source: source)
+        autoPersistIfSaved()
+    }
+
+    /// Re-anchor and recompute **without** persisting — the shared body of
+    /// ``setTakeoff(_:source:)`` and the combined record-with-takeoff path, so setting
+    /// the actual takeoff while recording an observation writes the library only once.
+    private func applyTakeoff(_ date: Date, source: TakeoffSource) {
         takeoff = date
         takeoffSource = source
         recompute()
-        autoPersistIfSaved()
     }
 
     /// Persist the current state — the initial save of an imported flight (the Save
@@ -150,26 +157,64 @@ final class FlightReportModel {
 
     /// Record — or replace — the crew's observation of one event, and persist. Binds to
     /// `event` (re-homing a previously rebound observation to the current crossing), stores
-    /// the event's computed time as the delta reference, and restamps `recordedAt` to now.
-    /// `existingObservationID` identifies the observation being edited, if any.
+    /// the event's computed time as the delta reference plus the anchor source it was taken
+    /// against, and restamps `recordedAt` to now. `existingObservationID` identifies the
+    /// observation being edited, if any.
+    ///
+    /// If `settingTakeoff` is non-nil the flight is first re-anchored to that manual time
+    /// (the crew supplying the actual takeoff as they log the crossing) — the captured
+    /// `event` is then stale, so the observation binds to the recomputed same-kind event
+    /// nearest the observed time, and the recorded `anchorSource` becomes `.manual`.
     func recordObservation(
         for event: SolarEvent, observedTime: Date, note: String?,
-        existingObservationID: FlightObservation.ID?
+        existingObservationID: FlightObservation.ID?, settingTakeoff: Date? = nil
     ) {
         guard canRecordObservations else { return }
+        var target = event
+        if let settingTakeoff {
+            applyTakeoff(settingTakeoff, source: .manual)  // recompute now; persist once, below
+            target = nearestEvent(kind: event.kind, to: observedTime) ?? event
+        }
         let trimmed = note?.trimmingCharacters(in: .whitespacesAndNewlines)
         let observation = FlightObservation(
             id: existingObservationID ?? UUID(),
-            kind: ObservationKind(event.kind),
+            kind: ObservationKind(target.kind),
             observedTime: observedTime,
-            eventID: event.id,
-            computedTime: event.time,
+            eventID: target.id,
+            computedTime: target.time,
+            anchorSource: takeoffSource,
             note: (trimmed?.isEmpty ?? true) ? nil : trimmed,
             recordedAt: Date())
         // Drop the one being edited and any other already bound to this event (one per event).
-        observations.removeAll { $0.id == existingObservationID || $0.eventID == event.id }
+        observations.removeAll { $0.id == existingObservationID || $0.eventID == target.id }
         observations.append(observation)
         autoPersistIfSaved()
+    }
+
+    /// The computed time of the `kind` event nearest `observedTime` **if** the flight were
+    /// anchored at `takeoff` — a throwaway recompute for previewing "set actual takeoff" in
+    /// the entry sheet, so the delta shown is honest before anything is committed. No state
+    /// change, no persistence.
+    func projectedEventTime(
+        kind: SolarEventKind, near observedTime: Date, ifAnchoredAt takeoff: Date
+    )
+        -> Date?
+    {
+        finder.report(for: basePlan.reAnchored(to: takeoff)).events
+            .filter { $0.kind == kind }
+            .min { closeness($0, observedTime) < closeness($1, observedTime) }?
+            .time
+    }
+
+    /// The `kind` event of the current report nearest `time`.
+    private func nearestEvent(kind: SolarEventKind, to time: Date) -> SolarEvent? {
+        (report?.events ?? [])
+            .filter { $0.kind == kind }
+            .min { closeness($0, time) < closeness($1, time) }
+    }
+
+    private func closeness(_ event: SolarEvent, _ time: Date) -> TimeInterval {
+        abs((event.time ?? time).timeIntervalSince(time))
     }
 
     /// Remove an observation by its own id and persist.

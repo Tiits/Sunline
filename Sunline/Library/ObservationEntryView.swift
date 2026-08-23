@@ -5,24 +5,39 @@ import SwiftUI
 /// time. Built for a cockpit: the time is set by large stepper buttons (no keyboard),
 /// one-handed, and the running delta against the computed time — the whole point of the
 /// exercise — is the screen's centrepiece. Only the optional note needs the keyboard.
+///
+/// A delta is only meaningful against the *actual* takeoff. When the flight is still on an
+/// OFP-base placeholder anchor, the sheet says so and offers to set the real takeoff right
+/// here — the crew knows the number at the moment they log the crossing — recomputing the
+/// delta live as they do.
 struct ObservationEntryView: View {
     let kind: ObservationKind
-    /// The computed event time, or `nil` when the event's timing is indeterminable
-    /// (nothing to measure a delta against).
-    let computedTime: Date?
     /// Takeoff — retained for context; the default now comes from ``defaultObservedTime``.
     let startTime: Date
     /// An observation already recorded against this event, if editing one.
     let existing: FlightObservation?
-    /// Commit the observed time and note (trimmed, `nil` when blank).
-    let onCommit: (Date, String?) -> Void
+    /// The takeoff source the flight is currently anchored to. When not `.manual`, the
+    /// sheet flags the anchor and offers to set the actual takeoff.
+    let anchorSource: TakeoffSource
+    /// The flight's current takeoff, the starting point for "set actual takeoff".
+    let currentTakeoff: Date
+    /// Preview of the event's computed time at a hypothetical takeoff, so the delta stays
+    /// honest before anything is committed: `(candidateTakeoff, observedTime) -> time?`.
+    let projectedComputedTime: (Date, Date) -> Date?
+    /// Commit the observed time, note (trimmed, `nil` when blank), and — if the crew set
+    /// the actual takeoff here — the takeoff to re-anchor to (`.manual`), else `nil`.
+    let onCommit: (Date, String?, Date?) -> Void
     /// Remove the existing observation, present only when editing one.
     let onDelete: (() -> Void)?
 
     @State private var observedTime: Date
+    @State private var computedTime: Date?
     @State private var note: String
+    @State private var settingTakeoff = false
+    @State private var actualTakeoff: Date
     @Environment(\.dismiss) private var dismiss
 
+    private static let utc = TimeZone(identifier: "UTC")!
     /// Within this of the computed time, "now" is assumed to be a live observation.
     private static let nearEventWindow: TimeInterval = 3600  // one hour either side
 
@@ -31,19 +46,26 @@ struct ObservationEntryView: View {
         computedTime: Date?,
         startTime: Date,
         existing: FlightObservation?,
-        onCommit: @escaping (Date, String?) -> Void,
+        anchorSource: TakeoffSource,
+        currentTakeoff: Date,
+        projectedComputedTime: @escaping (Date, Date) -> Date?,
+        onCommit: @escaping (Date, String?, Date?) -> Void,
         onDelete: (() -> Void)?
     ) {
         self.kind = kind
-        self.computedTime = computedTime
         self.startTime = startTime
         self.existing = existing
+        self.anchorSource = anchorSource
+        self.currentTakeoff = currentTakeoff
+        self.projectedComputedTime = projectedComputedTime
         self.onCommit = onCommit
         self.onDelete = onDelete
         _observedTime = State(
             initialValue: Self.defaultObservedTime(
                 existing: existing, computedTime: computedTime, now: Date()))
+        _computedTime = State(initialValue: computedTime)
         _note = State(initialValue: existing?.note ?? "")
+        _actualTakeoff = State(initialValue: currentTakeoff)
     }
 
     /// The observed time to start from.
@@ -78,6 +100,7 @@ struct ObservationEntryView: View {
                     computedHeader
                     observedBlock
                     deltaBlock
+                    anchorSection
                     steppers
                     resetButton
                     noteField
@@ -95,7 +118,7 @@ struct ObservationEntryView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
-                        onCommit(observedTime, note)
+                        onCommit(observedTime, note, settingTakeoff ? actualTakeoff : nil)
                         dismiss()
                     }
                     .fontWeight(.semibold)
@@ -175,6 +198,48 @@ struct ObservationEntryView: View {
         if abs(delta) < 0.5 { return "none, exactly as computed" }
         let magnitude = TimelineFormat.signedDelta(abs(delta)).dropFirst()  // strip the "+"
         return delta > 0 ? "\(magnitude) later" : "\(magnitude) earlier"
+    }
+
+    // MARK: - Anchor (only when not the actual takeoff)
+
+    @ViewBuilder private var anchorSection: some View {
+        if anchorSource != .manual {
+            VStack(alignment: .leading, spacing: 10) {
+                Label {
+                    Text(
+                        "Anchored to the \(FlightSummary.takeoffSourceName(anchorSource)) takeoff, "
+                            + "not the actual one — set it for a usable data point."
+                    )
+                } icon: {
+                    Image(systemName: "exclamationmark.triangle")
+                }
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+                if settingTakeoff {
+                    DatePicker(
+                        "Actual takeoff", selection: $actualTakeoff,
+                        displayedComponents: [.date, .hourAndMinute]
+                    )
+                    .environment(\.timeZone, Self.utc)
+                    .onChange(of: actualTakeoff) { _, newValue in
+                        computedTime = projectedComputedTime(newValue, observedTime)
+                    }
+                } else {
+                    Button {
+                        settingTakeoff = true
+                        computedTime = projectedComputedTime(actualTakeoff, observedTime)
+                    } label: {
+                        Label("Set actual takeoff", systemImage: "airplane.departure")
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                    }
+                    .buttonStyle(.bordered)
+                }
+            }
+            .padding(12)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 12))
+        }
     }
 
     // MARK: - Steppers (no keyboard)
