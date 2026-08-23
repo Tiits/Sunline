@@ -168,6 +168,7 @@ struct SavedFlightTests {
                 observedTime: observedTime,
                 eventID: event.id,
                 computedTime: computed,
+                anchorSource: .scheduled,
                 note: "first light, off the right wing",
                 recordedAt: saved.savedAt)
         ]
@@ -181,6 +182,7 @@ struct SavedFlightTests {
         let reloadedObs = try #require(reloaded.observations.first)
         #expect(reloadedObs.eventID == event.id)
         #expect(reloadedObs.note == "first light, off the right wing")
+        #expect(reloadedObs.anchorSource == .scheduled)  // the trust flag survives
         #expect(abs(reloadedObs.observedTime.timeIntervalSince(observedTime)) < 0.001)
 
         // Recompute from the reloaded plan, exactly as the detail screen does. With the

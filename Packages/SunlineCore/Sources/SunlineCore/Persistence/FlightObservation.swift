@@ -50,6 +50,15 @@ public struct FlightObservation: Sendable, Hashable, Codable, Identifiable {
     /// the model predicted when the crew logged the crossing. `nil` when the event's
     /// timing was indeterminable at recording.
     public var computedTime: Date?
+    /// The takeoff source the flight was anchored to when this was recorded — the datum's
+    /// **trust flag**. An observation is only usable calibration against the *actual*
+    /// takeoff (`.manual`, dialled in by the crew): a wrong anchor of an hour produces a
+    /// half-hour delta that measures the delay, not the depression residual. Recorded
+    /// against a `.scheduled` / `.estimated` / `.atc` placeholder, the datum must be
+    /// excluded or corrected when the empirical model is fitted, and after the fact there
+    /// is no other way to tell which were which. `nil` on records written before this
+    /// field existed.
+    public var anchorSource: TakeoffSource?
     /// Free-text note from the observer.
     public var note: String?
     /// When the observation was entered.
@@ -61,6 +70,7 @@ public struct FlightObservation: Sendable, Hashable, Codable, Identifiable {
         observedTime: Date,
         eventID: SolarEvent.ID? = nil,
         computedTime: Date? = nil,
+        anchorSource: TakeoffSource? = nil,
         note: String? = nil,
         recordedAt: Date
     ) {
@@ -69,6 +79,7 @@ public struct FlightObservation: Sendable, Hashable, Codable, Identifiable {
         self.observedTime = observedTime
         self.eventID = eventID
         self.computedTime = computedTime
+        self.anchorSource = anchorSource
         self.note = note
         self.recordedAt = recordedAt
     }
