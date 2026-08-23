@@ -1,0 +1,5054 @@
+{
+  "candidateTakeoffs" : [
+    {
+      "base" : "scheduled",
+      "offBlockRaw" : "01.45z",
+      "takeoff" : "2026-08-18T02:04:00.000Z"
+    },
+    {
+      "base" : "estimated",
+      "offBlockRaw" : "02.50z",
+      "takeoff" : "2026-08-18T03:09:00.000Z"
+    },
+    {
+      "base" : "atc",
+      "offBlockRaw" : "0225",
+      "takeoff" : "2026-08-18T02:44:00.000Z"
+    }
+  ],
+  "id" : "00000000-0000-0000-0000-0000000000A1",
+  "observations" : [
+
+  ],
+  "plan" : {
+    "anchor" : "2026-08-18T02:04:00.000Z",
+    "name" : "LX19",
+    "waypoints" : [
+      {
+        "coordinate" : {
+          "latitude" : 40.6917,
+          "longitude" : -74.1683
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 0,
+        "identifier" : "KEWR22R",
+        "inboundLegIsProcedure" : false,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "ground" : {
+            "elevationInMeters" : 5.486400000000001
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 41.3760482809955,
+          "longitude" : -73.12407793188288
+        },
+        "derivedConfidence" : "low",
+        "elapsed" : 720,
+        "identifier" : "MERIT",
+        "inboundLegIsProcedure" : true,
+        "inboundTrackDegrees" : 49,
+        "legDistanceInMeters" : 116676,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "climbing" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 41.6407122168995,
+          "longitude" : -72.53761858310646
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 1020,
+        "identifier" : "HFD",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 59,
+        "legDistanceInMeters" : 57412,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "climbing" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 41.95620958695811,
+          "longitude" : -71.83424097103314
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 1260,
+        "identifier" : "PUT",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 59,
+        "legDistanceInMeters" : 68524,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "climbing" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 42.3567,
+          "longitude" : -70.3233
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 1740,
+        "identifier" : "TOC",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 70,
+        "legDistanceInMeters" : 133344,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "climbing" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 43.15004198863981,
+          "longitude" : -67.00227786821391
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 2760,
+        "identifier" : "BRADD",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 71,
+        "legDistanceInMeters" : 285208,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 370
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 43.3467,
+          "longitude" : -66.4217
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 2940,
+        "identifier" : "TOC",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 65,
+        "legDistanceInMeters" : 51856,
+        "occurrence" : 1,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "climbing" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 45.3417,
+          "longitude" : -59.675
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 5040,
+        "identifier" : "FUEL CHECK",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 65,
+        "legDistanceInMeters" : 581528,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 46.8333,
+          "longitude" : -52.9217
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 7080,
+        "identifier" : "TOD",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 70,
+        "legDistanceInMeters" : 546340,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 47.0006747872345,
+          "longitude" : -51.985805820244444
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 7380,
+        "identifier" : "OMSAT",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 75,
+        "legDistanceInMeters" : 74080,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "descending" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 47.5,
+          "longitude" : -50
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 7980,
+        "identifier" : "H4750",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 69,
+        "legDistanceInMeters" : 161124,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 48.6983,
+          "longitude" : -42.6283
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 10140,
+        "identifier" : "ENTRY1",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 74,
+        "legDistanceInMeters" : 564860,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 49,
+          "longitude" : -40
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 10860,
+        "identifier" : "4940N",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 79,
+        "legDistanceInMeters" : 196312,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 50.1783,
+          "longitude" : -34.75
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 12360,
+        "identifier" : "ETP3",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 69,
+        "legDistanceInMeters" : 400032,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 50.9717,
+          "longitude" : -30.1867
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 13560,
+        "identifier" : "ETP4",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 73,
+        "legDistanceInMeters" : 335212,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 51,
+          "longitude" : -30
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 13620,
+        "identifier" : "5130N",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 76,
+        "legDistanceInMeters" : 14816,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 52.4817,
+          "longitude" : -20.1783
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 16020,
+        "identifier" : "EXIT1",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 72,
+        "legDistanceInMeters" : 696352,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 52.5,
+          "longitude" : -20
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 16080,
+        "identifier" : "H5220",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 80,
+        "legDistanceInMeters" : 12964,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 52.503794392037726,
+          "longitude" : -15.008807428522735
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 17280,
+        "identifier" : "TOBOR",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 88,
+        "legDistanceInMeters" : 338916,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 270
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 52.49999622056165,
+          "longitude" : -13.99990809541775
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 17520,
+        "identifier" : "RILED",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 90,
+        "legDistanceInMeters" : 68524,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "climbing" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 52.3833,
+          "longitude" : -12.35
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 17940,
+        "identifier" : "TOC",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 96,
+        "legDistanceInMeters" : 112972,
+        "occurrence" : 2,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "climbing" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 51.786239709415355,
+          "longitude" : -6.565252304671283
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 19320,
+        "identifier" : "EVRIN",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 97,
+        "legDistanceInMeters" : 401884,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 51.51230639775686,
+          "longitude" : -3.87045488008405
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 19980,
+        "identifier" : "JETZI",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 98,
+        "legDistanceInMeters" : 188904,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 51.48289915081136,
+          "longitude" : -3.6349535687472514
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 20040,
+        "identifier" : "AMFUL",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 101,
+        "legDistanceInMeters" : 16668,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 51.3773262759747,
+          "longitude" : -1.992036747969482
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 20460,
+        "identifier" : "CAWZE",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 95,
+        "legDistanceInMeters" : 114824,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 51.343050762982905,
+          "longitude" : -1.5699486189096452
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 20520,
+        "identifier" : "SIRIC",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 97,
+        "legDistanceInMeters" : 29632,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 50.700677120220185,
+          "longitude" : -0.2507755003824447
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 20940,
+        "identifier" : "BOGNA",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 127,
+        "legDistanceInMeters" : 116676,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 49.851914456281996,
+          "longitude" : 0.6279749205294687
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 21360,
+        "identifier" : "VEULE",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 146,
+        "legDistanceInMeters" : 112972,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 48.543522864124995,
+          "longitude" : 2.7726042229180576
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 22140,
+        "identifier" : "TEPRI",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 132,
+        "legDistanceInMeters" : 212980,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 48.53746272245137,
+          "longitude" : 2.998270560960542
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 22200,
+        "identifier" : "POGZI",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 92,
+        "legDistanceInMeters" : 16668,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 48.49323617523176,
+          "longitude" : 4.049752725597499
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 22500,
+        "identifier" : "GELTA",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 93,
+        "legDistanceInMeters" : 77784,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 48.1067,
+          "longitude" : 5.1583
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 22800,
+        "identifier" : "TOD",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 117,
+        "legDistanceInMeters" : 92600,
+        "occurrence" : 1,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "level" : {
+            "_0" : 390
+          }
+        }
+      },
+      {
+        "derivedConfidence" : "high",
+        "elapsed" : 22800,
+        "identifier" : "MANAG",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 121,
+        "legDistanceInMeters" : 1852,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "descending" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 48.095,
+          "longitude" : 5.215
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 22860,
+        "identifier" : "ETP6",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 106,
+        "legDistanceInMeters" : 3704,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "imported",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "descending" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 47.692331736341956,
+          "longitude" : 7.205871255567635
+        },
+        "derivedConfidence" : "low",
+        "elapsed" : 23460,
+        "identifier" : "PEVIT",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 106,
+        "legDistanceInMeters" : 155568,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "descending" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 47.62865819445194,
+          "longitude" : 7.511991669755209
+        },
+        "derivedConfidence" : "low",
+        "elapsed" : 23580,
+        "identifier" : "BLM",
+        "inboundLegIsProcedure" : false,
+        "inboundTrackDegrees" : 107,
+        "legDistanceInMeters" : 24076,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "descending" : {
+
+          }
+        }
+      },
+      {
+        "coordinate" : {
+          "latitude" : 47.458056,
+          "longitude" : 8.548056
+        },
+        "derivedConfidence" : "high",
+        "elapsed" : 24300,
+        "identifier" : "LSZH14",
+        "inboundLegIsProcedure" : true,
+        "inboundTrackDegrees" : 110,
+        "legDistanceInMeters" : 92600,
+        "occurrence" : 0,
+        "provenance" : {
+          "coordinate" : "derived",
+          "elapsed" : "imported",
+          "identifier" : "imported",
+          "legDistance" : "imported",
+          "vertical" : "imported"
+        },
+        "vertical" : {
+          "ground" : {
+            "elevationInMeters" : 431.90160000000003
+          }
+        }
+      }
+    ]
+  },
+  "report" : {
+    "events" : [
+      {
+        "altitudeInMeters" : 8229.6,
+        "coordinate" : {
+          "latitude" : 51.839773185261826,
+          "longitude" : -25.19274891204363
+        },
+        "discCrossingSeconds" : 108.70945239176541,
+        "id" : "ECCC4753-A5E6-8710-A786-79C5AFB4B9F4",
+        "isReliable" : true,
+        "kind" : "sunrise",
+        "relativeBearing" : 347.2802065621131,
+        "solarAzimuth" : 63.5537330704862,
+        "timing" : {
+          "determined" : {
+            "time" : "2026-08-18T06:10:54.314Z",
+            "worstCaseSeconds" : 29.06424886679424
+          }
+        },
+        "trackDegrees" : 76.27352650837307,
+        "uncertainty" : {
+          "crossingRateDegreesPerSecond" : 0.004844595593887613,
+          "depressionModelHalfWidthDegrees" : 0.12480453199972441,
+          "dominantSource" : "depressionModel",
+          "positionGapDegrees" : 0,
+          "solarFloorDegrees" : 0.016,
+          "totalElevationDegrees" : 0.14080453199972442
+        }
+      }
+    ],
+    "nearMisses" : [
+
+    ],
+    "profile" : [
+      {
+        "altitudeInMeters" : 5.486400000000001,
+        "elevationMinusThresholdDegrees" : -21.617941530502613,
+        "time" : "2026-08-18T02:04:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 128.00937391304348,
+        "elevationMinusThresholdDegrees" : -21.416334939031152,
+        "time" : "2026-08-18T02:04:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 250.53234782608698,
+        "elevationMinusThresholdDegrees" : -21.351361795575823,
+        "time" : "2026-08-18T02:05:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 373.0553217391304,
+        "elevationMinusThresholdDegrees" : -21.317657129631133,
+        "time" : "2026-08-18T02:05:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 495.57829565217395,
+        "elevationMinusThresholdDegrees" : -21.300223895785706,
+        "time" : "2026-08-18T02:06:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 618.1012695652174,
+        "elevationMinusThresholdDegrees" : -21.29314527877025,
+        "time" : "2026-08-18T02:06:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 740.6242434782608,
+        "elevationMinusThresholdDegrees" : -21.29336053261918,
+        "time" : "2026-08-18T02:07:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 863.1472173913045,
+        "elevationMinusThresholdDegrees" : -21.29904189772883,
+        "time" : "2026-08-18T02:07:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 985.6701913043479,
+        "elevationMinusThresholdDegrees" : -21.308994152894794,
+        "time" : "2026-08-18T02:08:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 1108.1931652173914,
+        "elevationMinusThresholdDegrees" : -21.32238479946504,
+        "time" : "2026-08-18T02:08:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 1230.7161391304348,
+        "elevationMinusThresholdDegrees" : -21.338606337170063,
+        "time" : "2026-08-18T02:09:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 1353.2391130434785,
+        "elevationMinusThresholdDegrees" : -21.357199356125996,
+        "time" : "2026-08-18T02:09:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 1475.7620869565217,
+        "elevationMinusThresholdDegrees" : -21.377806068298934,
+        "time" : "2026-08-18T02:10:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 1598.285060869565,
+        "elevationMinusThresholdDegrees" : -21.400141716251955,
+        "time" : "2026-08-18T02:10:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 1720.808034782609,
+        "elevationMinusThresholdDegrees" : -21.42397498508126,
+        "time" : "2026-08-18T02:11:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 1843.3310086956524,
+        "elevationMinusThresholdDegrees" : -21.449114944325313,
+        "time" : "2026-08-18T02:11:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 1965.8539826086958,
+        "elevationMinusThresholdDegrees" : -21.47540178138274,
+        "time" : "2026-08-18T02:12:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 2088.376956521739,
+        "elevationMinusThresholdDegrees" : -21.502700101816977,
+        "time" : "2026-08-18T02:12:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 2210.8999304347826,
+        "elevationMinusThresholdDegrees" : -21.53089397755646,
+        "time" : "2026-08-18T02:13:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 2333.422904347826,
+        "elevationMinusThresholdDegrees" : -21.559883215991402,
+        "time" : "2026-08-18T02:13:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 2455.9458782608694,
+        "elevationMinusThresholdDegrees" : -21.589580501051216,
+        "time" : "2026-08-18T02:14:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 2578.4688521739126,
+        "elevationMinusThresholdDegrees" : -21.619909169399886,
+        "time" : "2026-08-18T02:14:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 2700.9918260869567,
+        "elevationMinusThresholdDegrees" : -21.6508014573843,
+        "time" : "2026-08-18T02:15:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 2823.5148,
+        "elevationMinusThresholdDegrees" : -21.682197102368818,
+        "time" : "2026-08-18T02:15:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 2946.037773913043,
+        "elevationMinusThresholdDegrees" : -21.71404221464812,
+        "time" : "2026-08-18T02:16:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 3068.5607478260868,
+        "elevationMinusThresholdDegrees" : -21.7549599608218,
+        "time" : "2026-08-18T02:16:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 3191.08372173913,
+        "elevationMinusThresholdDegrees" : -21.796203328545996,
+        "time" : "2026-08-18T02:17:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 3313.606695652174,
+        "elevationMinusThresholdDegrees" : -21.83773240205663,
+        "time" : "2026-08-18T02:17:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 3436.1296695652177,
+        "elevationMinusThresholdDegrees" : -21.87951081547314,
+        "time" : "2026-08-18T02:18:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 3558.652643478261,
+        "elevationMinusThresholdDegrees" : -21.92150531348223,
+        "time" : "2026-08-18T02:18:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 3681.1756173913045,
+        "elevationMinusThresholdDegrees" : -21.96368537958223,
+        "time" : "2026-08-18T02:19:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 3803.6985913043477,
+        "elevationMinusThresholdDegrees" : -22.006022919597925,
+        "time" : "2026-08-18T02:19:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 3926.2215652173913,
+        "elevationMinusThresholdDegrees" : -22.048491990748143,
+        "time" : "2026-08-18T02:20:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 4048.7445391304345,
+        "elevationMinusThresholdDegrees" : -22.091068568508767,
+        "time" : "2026-08-18T02:20:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 4171.267513043478,
+        "elevationMinusThresholdDegrees" : -22.133730428447343,
+        "time" : "2026-08-18T02:21:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 4293.790486956522,
+        "elevationMinusThresholdDegrees" : -22.1806085301226,
+        "time" : "2026-08-18T02:21:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 4416.3134608695655,
+        "elevationMinusThresholdDegrees" : -22.227405665452647,
+        "time" : "2026-08-18T02:22:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 4538.836434782609,
+        "elevationMinusThresholdDegrees" : -22.27410317476641,
+        "time" : "2026-08-18T02:22:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 4661.359408695652,
+        "elevationMinusThresholdDegrees" : -22.32068353806603,
+        "time" : "2026-08-18T02:23:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 4783.8823826086955,
+        "elevationMinusThresholdDegrees" : -22.36713027129608,
+        "time" : "2026-08-18T02:23:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 4906.405356521739,
+        "elevationMinusThresholdDegrees" : -22.413427834521627,
+        "time" : "2026-08-18T02:24:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 5028.928330434783,
+        "elevationMinusThresholdDegrees" : -22.45956155037285,
+        "time" : "2026-08-18T02:24:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 5151.4513043478255,
+        "elevationMinusThresholdDegrees" : -22.50551753140887,
+        "time" : "2026-08-18T02:25:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 5273.97427826087,
+        "elevationMinusThresholdDegrees" : -22.564275914077776,
+        "time" : "2026-08-18T02:25:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 5396.497252173914,
+        "elevationMinusThresholdDegrees" : -22.62286020330359,
+        "time" : "2026-08-18T02:26:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 5519.020226086956,
+        "elevationMinusThresholdDegrees" : -22.681258331641043,
+        "time" : "2026-08-18T02:26:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 5641.5432,
+        "elevationMinusThresholdDegrees" : -22.739458795502607,
+        "time" : "2026-08-18T02:27:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 5764.066173913044,
+        "elevationMinusThresholdDegrees" : -22.797450612733492,
+        "time" : "2026-08-18T02:27:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 5886.589147826086,
+        "elevationMinusThresholdDegrees" : -22.85522328424229,
+        "time" : "2026-08-18T02:28:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 6009.112121739131,
+        "elevationMinusThresholdDegrees" : -22.91276675921561,
+        "time" : "2026-08-18T02:28:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 6131.635095652174,
+        "elevationMinusThresholdDegrees" : -22.970071403529676,
+        "time" : "2026-08-18T02:29:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 6254.158069565217,
+        "elevationMinusThresholdDegrees" : -23.027127971002653,
+        "time" : "2026-08-18T02:29:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 6376.68104347826,
+        "elevationMinusThresholdDegrees" : -23.083927577186145,
+        "time" : "2026-08-18T02:30:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 6499.204017391305,
+        "elevationMinusThresholdDegrees" : -23.140461675421477,
+        "time" : "2026-08-18T02:30:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 6621.726991304348,
+        "elevationMinusThresholdDegrees" : -23.196722034942056,
+        "time" : "2026-08-18T02:31:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 6744.249965217391,
+        "elevationMinusThresholdDegrees" : -23.252700720795815,
+        "time" : "2026-08-18T02:31:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 6866.772939130436,
+        "elevationMinusThresholdDegrees" : -23.3083901500949,
+        "time" : "2026-08-18T02:32:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 6989.295913043478,
+        "elevationMinusThresholdDegrees" : -23.363782775969913,
+        "time" : "2026-08-18T02:32:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 7111.818886956522,
+        "elevationMinusThresholdDegrees" : -23.418871521257415,
+        "time" : "2026-08-18T02:33:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 7234.341860869565,
+        "elevationMinusThresholdDegrees" : -23.47399795786367,
+        "time" : "2026-08-18T02:33:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 7356.864834782609,
+        "elevationMinusThresholdDegrees" : -23.528801215936888,
+        "time" : "2026-08-18T02:34:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 7479.387808695652,
+        "elevationMinusThresholdDegrees" : -23.58327476607949,
+        "time" : "2026-08-18T02:34:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 7601.910782608696,
+        "elevationMinusThresholdDegrees" : -23.637412272727424,
+        "time" : "2026-08-18T02:35:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 7724.43375652174,
+        "elevationMinusThresholdDegrees" : -23.69120758305788,
+        "time" : "2026-08-18T02:35:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 7846.956730434783,
+        "elevationMinusThresholdDegrees" : -23.74465471811112,
+        "time" : "2026-08-18T02:36:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 7969.479704347827,
+        "elevationMinusThresholdDegrees" : -23.797747863149496,
+        "time" : "2026-08-18T02:36:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8092.002678260869,
+        "elevationMinusThresholdDegrees" : -23.850481359385196,
+        "time" : "2026-08-18T02:37:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8214.525652173914,
+        "elevationMinusThresholdDegrees" : -23.90284969615075,
+        "time" : "2026-08-18T02:37:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8337.048626086957,
+        "elevationMinusThresholdDegrees" : -23.954847503597744,
+        "time" : "2026-08-18T02:38:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8459.571600000001,
+        "elevationMinusThresholdDegrees" : -24.00646954589545,
+        "time" : "2026-08-18T02:38:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8582.094573913044,
+        "elevationMinusThresholdDegrees" : -24.057710714884784,
+        "time" : "2026-08-18T02:39:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8704.617547826087,
+        "elevationMinusThresholdDegrees" : -24.108566024148182,
+        "time" : "2026-08-18T02:39:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8827.140521739131,
+        "elevationMinusThresholdDegrees" : -24.15903060347014,
+        "time" : "2026-08-18T02:40:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8949.663495652174,
+        "elevationMinusThresholdDegrees" : -24.209099693651787,
+        "time" : "2026-08-18T02:40:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9072.186469565218,
+        "elevationMinusThresholdDegrees" : -24.25876864165903,
+        "time" : "2026-08-18T02:41:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9194.709443478261,
+        "elevationMinusThresholdDegrees" : -24.308032896073374,
+        "time" : "2026-08-18T02:41:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9317.232417391304,
+        "elevationMinusThresholdDegrees" : -24.356888002833365,
+        "time" : "2026-08-18T02:42:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9439.755391304348,
+        "elevationMinusThresholdDegrees" : -24.40532960123145,
+        "time" : "2026-08-18T02:42:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9562.278365217391,
+        "elevationMinusThresholdDegrees" : -24.45335342016326,
+        "time" : "2026-08-18T02:43:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9684.801339130436,
+        "elevationMinusThresholdDegrees" : -24.500955339366552,
+        "time" : "2026-08-18T02:43:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9807.324313043478,
+        "elevationMinusThresholdDegrees" : -24.54813112658881,
+        "time" : "2026-08-18T02:44:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9929.847286956523,
+        "elevationMinusThresholdDegrees" : -24.594876824420027,
+        "time" : "2026-08-18T02:44:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10052.370260869566,
+        "elevationMinusThresholdDegrees" : -24.641188486946046,
+        "time" : "2026-08-18T02:45:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10174.893234782608,
+        "elevationMinusThresholdDegrees" : -24.68706224220179,
+        "time" : "2026-08-18T02:45:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10297.416208695651,
+        "elevationMinusThresholdDegrees" : -24.732494289572973,
+        "time" : "2026-08-18T02:46:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10419.939182608696,
+        "elevationMinusThresholdDegrees" : -24.77748089734292,
+        "time" : "2026-08-18T02:46:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10542.46215652174,
+        "elevationMinusThresholdDegrees" : -24.822018400383875,
+        "time" : "2026-08-18T02:47:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10664.985130434783,
+        "elevationMinusThresholdDegrees" : -24.866103197976177,
+        "time" : "2026-08-18T02:47:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10787.508104347828,
+        "elevationMinusThresholdDegrees" : -24.909731751756194,
+        "time" : "2026-08-18T02:48:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10910.03107826087,
+        "elevationMinusThresholdDegrees" : -24.952900583771708,
+        "time" : "2026-08-18T02:48:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11032.554052173913,
+        "elevationMinusThresholdDegrees" : -24.99560627465413,
+        "time" : "2026-08-18T02:49:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11155.077026086956,
+        "elevationMinusThresholdDegrees" : -25.03784546188703,
+        "time" : "2026-08-18T02:49:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11277.6,
+        "elevationMinusThresholdDegrees" : -25.079614838167025,
+        "time" : "2026-08-18T02:50:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11285.621052631579,
+        "elevationMinusThresholdDegrees" : -25.126783683843726,
+        "time" : "2026-08-18T02:50:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11293.642105263158,
+        "elevationMinusThresholdDegrees" : -25.173359547365692,
+        "time" : "2026-08-18T02:51:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11301.663157894738,
+        "elevationMinusThresholdDegrees" : -25.219341032585874,
+        "time" : "2026-08-18T02:51:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11309.684210526317,
+        "elevationMinusThresholdDegrees" : -25.264726756664565,
+        "time" : "2026-08-18T02:52:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11317.705263157895,
+        "elevationMinusThresholdDegrees" : -25.309515350249292,
+        "time" : "2026-08-18T02:52:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11325.726315789474,
+        "elevationMinusThresholdDegrees" : -25.353705457668543,
+        "time" : "2026-08-18T02:53:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11333.747368421053,
+        "elevationMinusThresholdDegrees" : -25.39709343094293,
+        "time" : "2026-08-18T02:53:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11341.768421052631,
+        "elevationMinusThresholdDegrees" : -25.43989942465213,
+        "time" : "2026-08-18T02:54:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11349.789473684212,
+        "elevationMinusThresholdDegrees" : -25.482122231999554,
+        "time" : "2026-08-18T02:54:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11357.81052631579,
+        "elevationMinusThresholdDegrees" : -25.523760495727526,
+        "time" : "2026-08-18T02:55:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11365.831578947369,
+        "elevationMinusThresholdDegrees" : -25.564813036556984,
+        "time" : "2026-08-18T02:55:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11373.852631578948,
+        "elevationMinusThresholdDegrees" : -25.605278634024685,
+        "time" : "2026-08-18T02:56:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11381.873684210526,
+        "elevationMinusThresholdDegrees" : -25.645156081607983,
+        "time" : "2026-08-18T02:56:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11389.894736842105,
+        "elevationMinusThresholdDegrees" : -25.684444186888815,
+        "time" : "2026-08-18T02:57:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11397.915789473685,
+        "elevationMinusThresholdDegrees" : -25.723141771713507,
+        "time" : "2026-08-18T02:57:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11405.936842105264,
+        "elevationMinusThresholdDegrees" : -25.761247672362344,
+        "time" : "2026-08-18T02:58:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11413.957894736843,
+        "elevationMinusThresholdDegrees" : -25.798760739709735,
+        "time" : "2026-08-18T02:58:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11421.978947368421,
+        "elevationMinusThresholdDegrees" : -25.83567983938144,
+        "time" : "2026-08-18T02:59:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11430,
+        "elevationMinusThresholdDegrees" : -25.872003851920727,
+        "time" : "2026-08-18T02:59:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11438.021052631579,
+        "elevationMinusThresholdDegrees" : -25.907731672942393,
+        "time" : "2026-08-18T03:00:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11446.04210526316,
+        "elevationMinusThresholdDegrees" : -25.942862213290304,
+        "time" : "2026-08-18T03:00:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11454.063157894738,
+        "elevationMinusThresholdDegrees" : -25.977394399194154,
+        "time" : "2026-08-18T03:01:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11462.084210526316,
+        "elevationMinusThresholdDegrees" : -26.01132717241831,
+        "time" : "2026-08-18T03:01:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11470.105263157895,
+        "elevationMinusThresholdDegrees" : -26.044659490421182,
+        "time" : "2026-08-18T03:02:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11478.126315789474,
+        "elevationMinusThresholdDegrees" : -26.077390326501206,
+        "time" : "2026-08-18T03:02:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11486.147368421052,
+        "elevationMinusThresholdDegrees" : -26.10951866994659,
+        "time" : "2026-08-18T03:03:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11494.168421052633,
+        "elevationMinusThresholdDegrees" : -26.141043526183292,
+        "time" : "2026-08-18T03:03:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11502.189473684211,
+        "elevationMinusThresholdDegrees" : -26.171963916918624,
+        "time" : "2026-08-18T03:04:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11510.21052631579,
+        "elevationMinusThresholdDegrees" : -26.20227888028587,
+        "time" : "2026-08-18T03:04:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11518.231578947369,
+        "elevationMinusThresholdDegrees" : -26.231987470988052,
+        "time" : "2026-08-18T03:05:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11526.252631578947,
+        "elevationMinusThresholdDegrees" : -26.261088760433175,
+        "time" : "2026-08-18T03:05:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11534.273684210526,
+        "elevationMinusThresholdDegrees" : -26.28958188000853,
+        "time" : "2026-08-18T03:06:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11542.294736842106,
+        "elevationMinusThresholdDegrees" : -26.31746584818206,
+        "time" : "2026-08-18T03:06:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11550.315789473685,
+        "elevationMinusThresholdDegrees" : -26.344739830939858,
+        "time" : "2026-08-18T03:07:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11558.336842105264,
+        "elevationMinusThresholdDegrees" : -26.371402967878947,
+        "time" : "2026-08-18T03:07:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11566.357894736842,
+        "elevationMinusThresholdDegrees" : -26.39745441597409,
+        "time" : "2026-08-18T03:08:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11574.378947368421,
+        "elevationMinusThresholdDegrees" : -26.422893349703312,
+        "time" : "2026-08-18T03:08:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11582.400000000001,
+        "elevationMinusThresholdDegrees" : -26.44771896132358,
+        "time" : "2026-08-18T03:09:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11590.42105263158,
+        "elevationMinusThresholdDegrees" : -26.471930460390404,
+        "time" : "2026-08-18T03:09:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11598.442105263159,
+        "elevationMinusThresholdDegrees" : -26.495527074786267,
+        "time" : "2026-08-18T03:10:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11606.463157894737,
+        "elevationMinusThresholdDegrees" : -26.518508050231475,
+        "time" : "2026-08-18T03:10:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11614.484210526316,
+        "elevationMinusThresholdDegrees" : -26.540872650552494,
+        "time" : "2026-08-18T03:11:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11622.505263157895,
+        "elevationMinusThresholdDegrees" : -26.562620157797383,
+        "time" : "2026-08-18T03:11:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11630.526315789475,
+        "elevationMinusThresholdDegrees" : -26.583749872342526,
+        "time" : "2026-08-18T03:12:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11638.547368421054,
+        "elevationMinusThresholdDegrees" : -26.604261113004885,
+        "time" : "2026-08-18T03:12:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11646.568421052632,
+        "elevationMinusThresholdDegrees" : -26.624153217146635,
+        "time" : "2026-08-18T03:13:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11654.589473684211,
+        "elevationMinusThresholdDegrees" : -26.643425540776107,
+        "time" : "2026-08-18T03:13:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11662.61052631579,
+        "elevationMinusThresholdDegrees" : -26.66207745865237,
+        "time" : "2026-08-18T03:14:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11670.631578947368,
+        "elevationMinusThresholdDegrees" : -26.680108364381372,
+        "time" : "2026-08-18T03:14:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11678.652631578949,
+        "elevationMinusThresholdDegrees" : -26.697517670510095,
+        "time" : "2026-08-18T03:15:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11686.673684210527,
+        "elevationMinusThresholdDegrees" : -26.714304808619406,
+        "time" : "2026-08-18T03:15:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11694.694736842106,
+        "elevationMinusThresholdDegrees" : -26.730469229418638,
+        "time" : "2026-08-18T03:16:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11702.715789473685,
+        "elevationMinusThresholdDegrees" : -26.74601040282429,
+        "time" : "2026-08-18T03:16:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11710.736842105263,
+        "elevationMinusThresholdDegrees" : -26.760927849907823,
+        "time" : "2026-08-18T03:17:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11718.757894736842,
+        "elevationMinusThresholdDegrees" : -26.775221015027142,
+        "time" : "2026-08-18T03:17:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11726.778947368422,
+        "elevationMinusThresholdDegrees" : -26.788889458606032,
+        "time" : "2026-08-18T03:18:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11734.800000000001,
+        "elevationMinusThresholdDegrees" : -26.80193272822137,
+        "time" : "2026-08-18T03:18:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11742.82105263158,
+        "elevationMinusThresholdDegrees" : -26.81435039105626,
+        "time" : "2026-08-18T03:19:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11750.842105263158,
+        "elevationMinusThresholdDegrees" : -26.82614203396485,
+        "time" : "2026-08-18T03:19:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11758.863157894737,
+        "elevationMinusThresholdDegrees" : -26.837307263543146,
+        "time" : "2026-08-18T03:20:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11766.884210526316,
+        "elevationMinusThresholdDegrees" : -26.847845706190867,
+        "time" : "2026-08-18T03:20:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11774.905263157896,
+        "elevationMinusThresholdDegrees" : -26.857757008171003,
+        "time" : "2026-08-18T03:21:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11782.926315789475,
+        "elevationMinusThresholdDegrees" : -26.867040835668192,
+        "time" : "2026-08-18T03:21:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11790.947368421053,
+        "elevationMinusThresholdDegrees" : -26.875696874844735,
+        "time" : "2026-08-18T03:22:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11798.968421052632,
+        "elevationMinusThresholdDegrees" : -26.883724831890085,
+        "time" : "2026-08-18T03:22:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11806.98947368421,
+        "elevationMinusThresholdDegrees" : -26.891124433069496,
+        "time" : "2026-08-18T03:23:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11815.01052631579,
+        "elevationMinusThresholdDegrees" : -26.897895424770333,
+        "time" : "2026-08-18T03:23:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11823.03157894737,
+        "elevationMinusThresholdDegrees" : -26.904037573539597,
+        "time" : "2026-08-18T03:24:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11831.052631578948,
+        "elevationMinusThresholdDegrees" : -26.909550666129423,
+        "time" : "2026-08-18T03:24:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11839.073684210527,
+        "elevationMinusThresholdDegrees" : -26.914434509527908,
+        "time" : "2026-08-18T03:25:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11847.094736842106,
+        "elevationMinusThresholdDegrees" : -26.918688930993007,
+        "time" : "2026-08-18T03:25:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11855.115789473684,
+        "elevationMinusThresholdDegrees" : -26.922313778082653,
+        "time" : "2026-08-18T03:26:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11863.136842105265,
+        "elevationMinusThresholdDegrees" : -26.925308918675775,
+        "time" : "2026-08-18T03:26:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11871.157894736843,
+        "elevationMinusThresholdDegrees" : -26.92767424100261,
+        "time" : "2026-08-18T03:27:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11879.178947368422,
+        "elevationMinusThresholdDegrees" : -26.929409653659537,
+        "time" : "2026-08-18T03:27:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.9305150856244,
+        "time" : "2026-08-18T03:28:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.932529615356685,
+        "time" : "2026-08-18T03:28:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.933928025579164,
+        "time" : "2026-08-18T03:29:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.934710317538812,
+        "time" : "2026-08-18T03:29:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.93487649166069,
+        "time" : "2026-08-18T03:30:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.934426567875953,
+        "time" : "2026-08-18T03:30:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.93336058561629,
+        "time" : "2026-08-18T03:31:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.931678603807732,
+        "time" : "2026-08-18T03:31:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.929380700870865,
+        "time" : "2026-08-18T03:32:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.92646697469927,
+        "time" : "2026-08-18T03:32:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.922937542656474,
+        "time" : "2026-08-18T03:33:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.918792541554758,
+        "time" : "2026-08-18T03:33:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.914032127634353,
+        "time" : "2026-08-18T03:34:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.908656476543996,
+        "time" : "2026-08-18T03:34:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.902665783316614,
+        "time" : "2026-08-18T03:35:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.896060262332934,
+        "time" : "2026-08-18T03:35:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.888840147299604,
+        "time" : "2026-08-18T03:36:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.88100569120993,
+        "time" : "2026-08-18T03:36:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.87255716630517,
+        "time" : "2026-08-18T03:37:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.863494864038174,
+        "time" : "2026-08-18T03:37:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.853819095025415,
+        "time" : "2026-08-18T03:38:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.843530189004795,
+        "time" : "2026-08-18T03:38:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.832628494784636,
+        "time" : "2026-08-18T03:39:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.821114388526546,
+        "time" : "2026-08-18T03:39:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.808988239826736,
+        "time" : "2026-08-18T03:40:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.7962504632372,
+        "time" : "2026-08-18T03:40:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.78290148329819,
+        "time" : "2026-08-18T03:41:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.76894174332967,
+        "time" : "2026-08-18T03:41:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.754371705368367,
+        "time" : "2026-08-18T03:42:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.739191850097164,
+        "time" : "2026-08-18T03:42:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.723402676922817,
+        "time" : "2026-08-18T03:43:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.707004703299614,
+        "time" : "2026-08-18T03:43:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.689998465558155,
+        "time" : "2026-08-18T03:44:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.672384518220934,
+        "time" : "2026-08-18T03:44:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.65416343406916,
+        "time" : "2026-08-18T03:45:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.635335804061782,
+        "time" : "2026-08-18T03:45:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.61590223724297,
+        "time" : "2026-08-18T03:46:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.59586336065637,
+        "time" : "2026-08-18T03:46:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.575219819250915,
+        "time" : "2026-08-18T03:47:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.55397227578119,
+        "time" : "2026-08-18T03:47:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.532121410719046,
+        "time" : "2026-08-18T03:48:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.509667922146242,
+        "time" : "2026-08-18T03:48:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.48661252565285,
+        "time" : "2026-08-18T03:49:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.46295595423628,
+        "time" : "2026-08-18T03:49:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.438698958190106,
+        "time" : "2026-08-18T03:50:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.413842304995796,
+        "time" : "2026-08-18T03:50:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.388386775674245,
+        "time" : "2026-08-18T03:51:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.362333178318117,
+        "time" : "2026-08-18T03:51:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.335682328269407,
+        "time" : "2026-08-18T03:52:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.30843506062677,
+        "time" : "2026-08-18T03:52:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.280592227101085,
+        "time" : "2026-08-18T03:53:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.25215469588624,
+        "time" : "2026-08-18T03:53:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.223123351542178,
+        "time" : "2026-08-18T03:54:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.193499094866965,
+        "time" : "2026-08-18T03:54:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.16328284276416,
+        "time" : "2026-08-18T03:55:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.132475528119258,
+        "time" : "2026-08-18T03:55:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.101078099663482,
+        "time" : "2026-08-18T03:56:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.069091521841894,
+        "time" : "2026-08-18T03:56:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.03651677467892,
+        "time" : "2026-08-18T03:57:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -26.00335485364239,
+        "time" : "2026-08-18T03:57:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.969606769500416,
+        "time" : "2026-08-18T03:58:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.935273548185275,
+        "time" : "2026-08-18T03:58:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.900356230649585,
+        "time" : "2026-08-18T03:59:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.864855872725336,
+        "time" : "2026-08-18T03:59:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.828773544977253,
+        "time" : "2026-08-18T04:00:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.792110332555374,
+        "time" : "2026-08-18T04:00:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.75486733505055,
+        "time" : "2026-08-18T04:01:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.717045666343992,
+        "time" : "2026-08-18T04:01:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : -25.67864643982721,
+        "time" : "2026-08-18T04:02:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11765.28,
+        "elevationMinusThresholdDegrees" : -25.6594674179366,
+        "time" : "2026-08-18T04:02:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11643.36,
+        "elevationMinusThresholdDegrees" : -25.639837041345857,
+        "time" : "2026-08-18T04:03:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11521.44,
+        "elevationMinusThresholdDegrees" : -25.619757756562645,
+        "time" : "2026-08-18T04:03:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11399.52,
+        "elevationMinusThresholdDegrees" : -25.599232059632676,
+        "time" : "2026-08-18T04:04:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11277.6,
+        "elevationMinusThresholdDegrees" : -25.578262497415796,
+        "time" : "2026-08-18T04:04:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11155.68,
+        "elevationMinusThresholdDegrees" : -25.55685166892468,
+        "time" : "2026-08-18T04:05:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11033.76,
+        "elevationMinusThresholdDegrees" : -25.53500222673483,
+        "time" : "2026-08-18T04:05:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10911.84,
+        "elevationMinusThresholdDegrees" : -25.512716878477203,
+        "time" : "2026-08-18T04:06:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10789.92,
+        "elevationMinusThresholdDegrees" : -25.48999838839946,
+        "time" : "2026-08-18T04:06:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10668,
+        "elevationMinusThresholdDegrees" : -25.466849579031233,
+        "time" : "2026-08-18T04:07:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10546.08,
+        "elevationMinusThresholdDegrees" : -25.433421924762683,
+        "time" : "2026-08-18T04:07:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10424.16,
+        "elevationMinusThresholdDegrees" : -25.399561774476958,
+        "time" : "2026-08-18T04:08:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10302.24,
+        "elevationMinusThresholdDegrees" : -25.365272432536823,
+        "time" : "2026-08-18T04:08:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10180.32,
+        "elevationMinusThresholdDegrees" : -25.330557267981156,
+        "time" : "2026-08-18T04:09:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10058.400000000001,
+        "elevationMinusThresholdDegrees" : -25.29541971666705,
+        "time" : "2026-08-18T04:09:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9936.48,
+        "elevationMinusThresholdDegrees" : -25.25986328354959,
+        "time" : "2026-08-18T04:10:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9814.560000000001,
+        "elevationMinusThresholdDegrees" : -25.22389154508803,
+        "time" : "2026-08-18T04:10:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9692.640000000001,
+        "elevationMinusThresholdDegrees" : -25.1875081517941,
+        "time" : "2026-08-18T04:11:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9570.720000000001,
+        "elevationMinusThresholdDegrees" : -25.150716830945978,
+        "time" : "2026-08-18T04:11:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9448.800000000001,
+        "elevationMinusThresholdDegrees" : -25.1135213894565,
+        "time" : "2026-08-18T04:12:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9326.880000000001,
+        "elevationMinusThresholdDegrees" : -25.075925716925166,
+        "time" : "2026-08-18T04:12:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9204.960000000001,
+        "elevationMinusThresholdDegrees" : -25.03793378887972,
+        "time" : "2026-08-18T04:13:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9083.04,
+        "elevationMinusThresholdDegrees" : -24.99954964480532,
+        "time" : "2026-08-18T04:13:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8961.12,
+        "elevationMinusThresholdDegrees" : -24.960777493006574,
+        "time" : "2026-08-18T04:14:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8839.2,
+        "elevationMinusThresholdDegrees" : -24.921621563397466,
+        "time" : "2026-08-18T04:14:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8717.28,
+        "elevationMinusThresholdDegrees" : -24.88208621193609,
+        "time" : "2026-08-18T04:15:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8595.36,
+        "elevationMinusThresholdDegrees" : -24.842175900090943,
+        "time" : "2026-08-18T04:15:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8473.44,
+        "elevationMinusThresholdDegrees" : -24.80189519956904,
+        "time" : "2026-08-18T04:16:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8351.52,
+        "elevationMinusThresholdDegrees" : -24.76124879734983,
+        "time" : "2026-08-18T04:16:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.7202415010689,
+        "time" : "2026-08-18T04:17:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.662321494734776,
+        "time" : "2026-08-18T04:17:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.60388885964364,
+        "time" : "2026-08-18T04:18:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.544945107227026,
+        "time" : "2026-08-18T04:18:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.485491756044294,
+        "time" : "2026-08-18T04:19:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.425530331775725,
+        "time" : "2026-08-18T04:19:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.365062367060954,
+        "time" : "2026-08-18T04:20:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.304089401342747,
+        "time" : "2026-08-18T04:20:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.242612980712458,
+        "time" : "2026-08-18T04:21:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.180634657749085,
+        "time" : "2026-08-18T04:21:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.118155991371196,
+        "time" : "2026-08-18T04:22:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -24.055178546677396,
+        "time" : "2026-08-18T04:22:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.991703894793577,
+        "time" : "2026-08-18T04:23:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.927733612719535,
+        "time" : "2026-08-18T04:23:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.863269283174816,
+        "time" : "2026-08-18T04:24:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.79831245921241,
+        "time" : "2026-08-18T04:24:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.7328648045755,
+        "time" : "2026-08-18T04:25:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.666927883435417,
+        "time" : "2026-08-18T04:25:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.600503299878078,
+        "time" : "2026-08-18T04:26:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.53359266295979,
+        "time" : "2026-08-18T04:26:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.46619758655374,
+        "time" : "2026-08-18T04:27:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.398319689201077,
+        "time" : "2026-08-18T04:27:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.32996059396987,
+        "time" : "2026-08-18T04:28:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.261121928305496,
+        "time" : "2026-08-18T04:28:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.191805323883607,
+        "time" : "2026-08-18T04:29:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.122012416472217,
+        "time" : "2026-08-18T04:29:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -23.051744845780902,
+        "time" : "2026-08-18T04:30:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.98100425532259,
+        "time" : "2026-08-18T04:30:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.909792292272655,
+        "time" : "2026-08-18T04:31:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.83811060732724,
+        "time" : "2026-08-18T04:31:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.765960854562874,
+        "time" : "2026-08-18T04:32:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.693344691298893,
+        "time" : "2026-08-18T04:32:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.620263777961597,
+        "time" : "2026-08-18T04:33:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.54671977794567,
+        "time" : "2026-08-18T04:33:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.4727143574804,
+        "time" : "2026-08-18T04:34:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.398249185493572,
+        "time" : "2026-08-18T04:34:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.323325933479495,
+        "time" : "2026-08-18T04:35:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.2479462753681,
+        "time" : "2026-08-18T04:35:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.172111842541916,
+        "time" : "2026-08-18T04:36:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.095824402706818,
+        "time" : "2026-08-18T04:36:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -22.01908559186714,
+        "time" : "2026-08-18T04:37:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.941897092392704,
+        "time" : "2026-08-18T04:37:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.86426058844356,
+        "time" : "2026-08-18T04:38:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.786177765846233,
+        "time" : "2026-08-18T04:38:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.707650311968195,
+        "time" : "2026-08-18T04:39:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.628679915599047,
+        "time" : "2026-08-18T04:39:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.5492682668242,
+        "time" : "2026-08-18T04:40:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.46941705690599,
+        "time" : "2026-08-18T04:40:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.389127978164588,
+        "time" : "2026-08-18T04:41:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.308402723862038,
+        "time" : "2026-08-18T04:41:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.227242988081247,
+        "time" : "2026-08-18T04:42:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.14565046561622,
+        "time" : "2026-08-18T04:42:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -21.063626851853442,
+        "time" : "2026-08-18T04:43:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.981173842657704,
+        "time" : "2026-08-18T04:43:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.898293134266098,
+        "time" : "2026-08-18T04:44:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.814986423173558,
+        "time" : "2026-08-18T04:44:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.731255406022505,
+        "time" : "2026-08-18T04:45:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.647101779501046,
+        "time" : "2026-08-18T04:45:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.562527240226885,
+        "time" : "2026-08-18T04:46:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.477533484650905,
+        "time" : "2026-08-18T04:46:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.392122155589107,
+        "time" : "2026-08-18T04:47:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.306295055188286,
+        "time" : "2026-08-18T04:47:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.220053825778884,
+        "time" : "2026-08-18T04:48:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.133400162101005,
+        "time" : "2026-08-18T04:48:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -20.046335758218728,
+        "time" : "2026-08-18T04:49:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.958862307415835,
+        "time" : "2026-08-18T04:49:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.870981502107703,
+        "time" : "2026-08-18T04:50:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.7826950337422,
+        "time" : "2026-08-18T04:50:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.694004592704758,
+        "time" : "2026-08-18T04:51:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.60491186836105,
+        "time" : "2026-08-18T04:51:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.515418548436074,
+        "time" : "2026-08-18T04:52:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.425526319715765,
+        "time" : "2026-08-18T04:52:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.335236867430712,
+        "time" : "2026-08-18T04:53:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.242676480857003,
+        "time" : "2026-08-18T04:53:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.149711579270242,
+        "time" : "2026-08-18T04:54:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -19.05634391708272,
+        "time" : "2026-08-18T04:54:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.962575246721592,
+        "time" : "2026-08-18T04:55:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.86840731854059,
+        "time" : "2026-08-18T04:55:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.773841880736498,
+        "time" : "2026-08-18T04:56:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.67888067926349,
+        "time" : "2026-08-18T04:56:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.583525457747605,
+        "time" : "2026-08-18T04:57:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.4877779574091,
+        "time" : "2026-08-18T04:57:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.39163991697732,
+        "time" : "2026-08-18T04:58:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.2951130110367,
+        "time" : "2026-08-18T04:58:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.198199095918568,
+        "time" : "2026-08-18T04:59:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.100899841183704,
+        "time" : "2026-08-18T04:59:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -18.003216974828522,
+        "time" : "2026-08-18T05:00:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.90515222197963,
+        "time" : "2026-08-18T05:00:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.806707304820222,
+        "time" : "2026-08-18T05:01:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.70788394251725,
+        "time" : "2026-08-18T05:01:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.608683851154453,
+        "time" : "2026-08-18T05:02:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.509108743662694,
+        "time" : "2026-08-18T05:02:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.40916032975099,
+        "time" : "2026-08-18T05:03:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.308840315844332,
+        "time" : "2026-08-18T05:03:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.208150405015047,
+        "time" : "2026-08-18T05:04:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.10709229692109,
+        "time" : "2026-08-18T05:04:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -17.00566768774672,
+        "time" : "2026-08-18T05:05:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.89528552473849,
+        "time" : "2026-08-18T05:05:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.784601066832042,
+        "time" : "2026-08-18T05:06:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.67361593359512,
+        "time" : "2026-08-18T05:06:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.5623317393245,
+        "time" : "2026-08-18T05:07:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.45075009302663,
+        "time" : "2026-08-18T05:07:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.33887259839937,
+        "time" : "2026-08-18T05:08:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.22670085380975,
+        "time" : "2026-08-18T05:08:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.11423645227912,
+        "time" : "2026-08-18T05:09:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -16.00148091300256,
+        "time" : "2026-08-18T05:09:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -15.88843595491774,
+        "time" : "2026-08-18T05:10:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -15.775103086724407,
+        "time" : "2026-08-18T05:10:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -15.661483879905568,
+        "time" : "2026-08-18T05:11:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -15.547579900526495,
+        "time" : "2026-08-18T05:11:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -15.433392709218761,
+        "time" : "2026-08-18T05:12:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -15.318923861172157,
+        "time" : "2026-08-18T05:12:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -15.204174906123567,
+        "time" : "2026-08-18T05:13:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -15.089147388348119,
+        "time" : "2026-08-18T05:13:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.97384284664967,
+        "time" : "2026-08-18T05:14:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.858262814353472,
+        "time" : "2026-08-18T05:14:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.742408819297076,
+        "time" : "2026-08-18T05:15:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.626282383827746,
+        "time" : "2026-08-18T05:15:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.509885024792554,
+        "time" : "2026-08-18T05:16:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.393218253537452,
+        "time" : "2026-08-18T05:16:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.276283575901104,
+        "time" : "2026-08-18T05:17:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.159082492210828,
+        "time" : "2026-08-18T05:17:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -14.041616497282066,
+        "time" : "2026-08-18T05:18:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -13.92388708041579,
+        "time" : "2026-08-18T05:18:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -13.805895725395375,
+        "time" : "2026-08-18T05:19:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -13.687643910490017,
+        "time" : "2026-08-18T05:19:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -13.569133108449051,
+        "time" : "2026-08-18T05:20:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -13.450364786508661,
+        "time" : "2026-08-18T05:20:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -13.33134033194305,
+        "time" : "2026-08-18T05:21:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -13.212061349614666,
+        "time" : "2026-08-18T05:21:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -13.09252921601964,
+        "time" : "2026-08-18T05:22:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.972745376352691,
+        "time" : "2026-08-18T05:22:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.85271127030717,
+        "time" : "2026-08-18T05:23:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.732428332075672,
+        "time" : "2026-08-18T05:23:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.611897990362909,
+        "time" : "2026-08-18T05:24:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.491121668385246,
+        "time" : "2026-08-18T05:24:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.37010078387809,
+        "time" : "2026-08-18T05:25:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.248836749226033,
+        "time" : "2026-08-18T05:25:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.127330970984403,
+        "time" : "2026-08-18T05:26:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -12.005584850613417,
+        "time" : "2026-08-18T05:26:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -11.883599784002326,
+        "time" : "2026-08-18T05:27:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -11.761377161603013,
+        "time" : "2026-08-18T05:27:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -11.63891836843332,
+        "time" : "2026-08-18T05:28:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -11.516224784092413,
+        "time" : "2026-08-18T05:28:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -11.393297782769746,
+        "time" : "2026-08-18T05:29:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -11.270138733252994,
+        "time" : "2026-08-18T05:29:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -11.146748998944652,
+        "time" : "2026-08-18T05:30:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -11.02033954414273,
+        "time" : "2026-08-18T05:30:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -10.893696521850924,
+        "time" : "2026-08-18T05:31:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -10.766821333724907,
+        "time" : "2026-08-18T05:31:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -10.63971529614611,
+        "time" : "2026-08-18T05:32:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -10.51237995813497,
+        "time" : "2026-08-18T05:32:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -10.384816624851558,
+        "time" : "2026-08-18T05:33:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -10.257026675073655,
+        "time" : "2026-08-18T05:33:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -10.129011481897686,
+        "time" : "2026-08-18T05:34:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -10.000772412762396,
+        "time" : "2026-08-18T05:34:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -9.87231082946548,
+        "time" : "2026-08-18T05:35:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -9.743628088179163,
+        "time" : "2026-08-18T05:35:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -9.614725539474613,
+        "time" : "2026-08-18T05:36:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -9.485604528337888,
+        "time" : "2026-08-18T05:36:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -9.356266394190445,
+        "time" : "2026-08-18T05:37:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -9.226712470909948,
+        "time" : "2026-08-18T05:37:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -9.09694408684923,
+        "time" : "2026-08-18T05:38:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -8.966962564858417,
+        "time" : "2026-08-18T05:38:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -8.836769222307517,
+        "time" : "2026-08-18T05:39:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -8.706365371103859,
+        "time" : "2026-08-18T05:39:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -8.575752317720614,
+        "time" : "2026-08-18T05:40:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -8.444931363211749,
+        "time" : "2026-08-18T05:40:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -8.313903803238928,
+        "time" : "2026-08-18T05:41:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -8.182670928094305,
+        "time" : "2026-08-18T05:41:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -8.05123402272304,
+        "time" : "2026-08-18T05:42:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -7.919594366746026,
+        "time" : "2026-08-18T05:42:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -7.787753234483565,
+        "time" : "2026-08-18T05:43:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -7.655711810732127,
+        "time" : "2026-08-18T05:43:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -7.5234715275973,
+        "time" : "2026-08-18T05:44:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -7.39103355958737,
+        "time" : "2026-08-18T05:44:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -7.2583991600690965,
+        "time" : "2026-08-18T05:45:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -7.125569577232982,
+        "time" : "2026-08-18T05:45:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -6.99254605411701,
+        "time" : "2026-08-18T05:46:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -6.859329828635624,
+        "time" : "2026-08-18T05:46:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -6.725922133602299,
+        "time" : "2026-08-18T05:47:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -6.592324196758399,
+        "time" : "2026-08-18T05:47:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -6.458537240798701,
+        "time" : "2026-08-18T05:48:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -6.324562483396767,
+        "time" : "2026-08-18T05:48:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -6.190401137232588,
+        "time" : "2026-08-18T05:49:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -6.056054410022593,
+        "time" : "2026-08-18T05:49:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -5.9215235045411205,
+        "time" : "2026-08-18T05:50:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -5.800452968896801,
+        "time" : "2026-08-18T05:50:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -5.679220708909062,
+        "time" : "2026-08-18T05:51:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -5.539456212680948,
+        "time" : "2026-08-18T05:51:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -5.399528251990441,
+        "time" : "2026-08-18T05:52:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -5.2594380146620185,
+        "time" : "2026-08-18T05:52:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -5.119186683671238,
+        "time" : "2026-08-18T05:53:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -4.978775437181581,
+        "time" : "2026-08-18T05:53:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -4.838205448577773,
+        "time" : "2026-08-18T05:54:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -4.697477798421212,
+        "time" : "2026-08-18T05:54:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -4.556593826672454,
+        "time" : "2026-08-18T05:55:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -4.415554604679519,
+        "time" : "2026-08-18T05:55:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -4.2743612870905086,
+        "time" : "2026-08-18T05:56:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -4.1330150239613035,
+        "time" : "2026-08-18T05:56:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -3.9915169607930028,
+        "time" : "2026-08-18T05:57:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -3.8498682385661462,
+        "time" : "2026-08-18T05:57:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -3.708069993782605,
+        "time" : "2026-08-18T05:58:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -3.5661233585005276,
+        "time" : "2026-08-18T05:58:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -3.4240294603696704,
+        "time" : "2026-08-18T05:59:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -3.2817894227860736,
+        "time" : "2026-08-18T05:59:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -3.1394043644764817,
+        "time" : "2026-08-18T06:00:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -2.996875400210257,
+        "time" : "2026-08-18T06:00:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -2.854203640388466,
+        "time" : "2026-08-18T06:01:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -2.7113901911953278,
+        "time" : "2026-08-18T06:01:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -2.5684361546325722,
+        "time" : "2026-08-18T06:02:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -2.4253426285620305,
+        "time" : "2026-08-18T06:02:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -2.282110706740069,
+        "time" : "2026-08-18T06:03:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -2.1387414788544494,
+        "time" : "2026-08-18T06:03:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -1.9952360305668195,
+        "time" : "2026-08-18T06:04:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -1.8515954435484696,
+        "time" : "2026-08-18T06:04:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -1.7078207955163727,
+        "time" : "2026-08-18T06:05:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -1.5639131602766323,
+        "time" : "2026-08-18T06:05:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -1.4198735163691754,
+        "time" : "2026-08-18T06:06:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -1.275703112532216,
+        "time" : "2026-08-18T06:06:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -1.1314029198011255,
+        "time" : "2026-08-18T06:07:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -0.9869739967090183,
+        "time" : "2026-08-18T06:07:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -0.8424173980654808,
+        "time" : "2026-08-18T06:08:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -0.6977341749974424,
+        "time" : "2026-08-18T06:08:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -0.5529253749888134,
+        "time" : "2026-08-18T06:09:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -0.40799204191323923,
+        "time" : "2026-08-18T06:09:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -0.2629352160798013,
+        "time" : "2026-08-18T06:10:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : -0.11775593426868891,
+        "time" : "2026-08-18T06:10:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 0.02754477023174884,
+        "time" : "2026-08-18T06:11:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 0.17296586758328614,
+        "time" : "2026-08-18T06:11:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 0.31850633135850437,
+        "time" : "2026-08-18T06:12:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 0.4641651385074388,
+        "time" : "2026-08-18T06:12:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 0.6099412693113786,
+        "time" : "2026-08-18T06:13:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 0.7558337073493182,
+        "time" : "2026-08-18T06:13:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 0.901841439455715,
+        "time" : "2026-08-18T06:14:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 1.0479634556822632,
+        "time" : "2026-08-18T06:14:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 1.1941987492623025,
+        "time" : "2026-08-18T06:15:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 1.3405463165645903,
+        "time" : "2026-08-18T06:15:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 1.4870051570599974,
+        "time" : "2026-08-18T06:16:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 1.6335742732813572,
+        "time" : "2026-08-18T06:16:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 1.7802527648154964,
+        "time" : "2026-08-18T06:17:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 1.9270394522407326,
+        "time" : "2026-08-18T06:17:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 2.0739334409600314,
+        "time" : "2026-08-18T06:18:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 2.2209337453578795,
+        "time" : "2026-08-18T06:18:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 2.3680393826816175,
+        "time" : "2026-08-18T06:19:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 2.515249373005255,
+        "time" : "2026-08-18T06:19:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 2.6625627391873916,
+        "time" : "2026-08-18T06:20:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 2.809978506832166,
+        "time" : "2026-08-18T06:20:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 2.957495704253335,
+        "time" : "2026-08-18T06:21:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 3.105113362427648,
+        "time" : "2026-08-18T06:21:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 3.252830514961028,
+        "time" : "2026-08-18T06:22:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 3.4006461980477534,
+        "time" : "2026-08-18T06:22:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 3.5485594504284563,
+        "time" : "2026-08-18T06:23:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 3.696569313353171,
+        "time" : "2026-08-18T06:23:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 3.844674830540174,
+        "time" : "2026-08-18T06:24:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 3.9928750481357165,
+        "time" : "2026-08-18T06:24:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 4.141169014673491,
+        "time" : "2026-08-18T06:25:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 4.289555781037699,
+        "time" : "2026-08-18T06:25:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 4.438034400420516,
+        "time" : "2026-08-18T06:26:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 4.586603928282772,
+        "time" : "2026-08-18T06:26:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 4.735263422313107,
+        "time" : "2026-08-18T06:27:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 4.884011942388634,
+        "time" : "2026-08-18T06:27:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 5.032848550534033,
+        "time" : "2026-08-18T06:28:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 5.181772407175322,
+        "time" : "2026-08-18T06:28:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 5.330782386014858,
+        "time" : "2026-08-18T06:29:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 5.479877651484093,
+        "time" : "2026-08-18T06:29:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 5.6290572737975815,
+        "time" : "2026-08-18T06:30:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 5.77832032511499,
+        "time" : "2026-08-18T06:30:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 5.927665879501317,
+        "time" : "2026-08-18T06:31:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 6.054211343802001,
+        "time" : "2026-08-18T06:31:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 6.180826388532112,
+        "time" : "2026-08-18T06:32:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 6.3260751076720085,
+        "time" : "2026-08-18T06:32:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 6.471435320517669,
+        "time" : "2026-08-18T06:33:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 6.616906114850584,
+        "time" : "2026-08-18T06:33:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 6.762486580731207,
+        "time" : "2026-08-18T06:34:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 6.908175810879531,
+        "time" : "2026-08-18T06:34:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 7.053972900015608,
+        "time" : "2026-08-18T06:35:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 7.199876945242749,
+        "time" : "2026-08-18T06:35:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 7.345887045910888,
+        "time" : "2026-08-18T06:36:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 7.492002303580266,
+        "time" : "2026-08-18T06:36:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 7.638221821987557,
+        "time" : "2026-08-18T06:37:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 7.784544707015524,
+        "time" : "2026-08-18T06:37:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 7.930970066650891,
+        "time" : "2026-08-18T06:38:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 8.077497010956384,
+        "time" : "2026-08-18T06:38:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 8.224124652034575,
+        "time" : "2026-08-18T06:39:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 8.370852202300032,
+        "time" : "2026-08-18T06:39:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 8.517678581300471,
+        "time" : "2026-08-18T06:40:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 8.664603005266414,
+        "time" : "2026-08-18T06:40:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 8.811624594108448,
+        "time" : "2026-08-18T06:41:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 8.95874246960218,
+        "time" : "2026-08-18T06:41:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 9.105955755353902,
+        "time" : "2026-08-18T06:42:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 9.25326357676341,
+        "time" : "2026-08-18T06:42:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 9.400665060988642,
+        "time" : "2026-08-18T06:43:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 9.548159336914736,
+        "time" : "2026-08-18T06:43:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 9.695745535110216,
+        "time" : "2026-08-18T06:44:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 9.843422787798279,
+        "time" : "2026-08-18T06:44:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 9.991190228818926,
+        "time" : "2026-08-18T06:45:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 10.139046993591688,
+        "time" : "2026-08-18T06:45:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 10.286992219080066,
+        "time" : "2026-08-18T06:46:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 10.43502504375855,
+        "time" : "2026-08-18T06:46:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 10.58314460757136,
+        "time" : "2026-08-18T06:47:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 10.731350051899014,
+        "time" : "2026-08-18T06:47:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 10.879640519521342,
+        "time" : "2026-08-18T06:48:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 11.02801515458004,
+        "time" : "2026-08-18T06:48:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 11.176473102545152,
+        "time" : "2026-08-18T06:49:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 11.325013510173433,
+        "time" : "2026-08-18T06:49:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 11.473635525474009,
+        "time" : "2026-08-18T06:50:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 11.622338297671352,
+        "time" : "2026-08-18T06:50:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 11.771121077304906,
+        "time" : "2026-08-18T06:51:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 11.919982815710783,
+        "time" : "2026-08-18T06:51:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8229.6,
+        "elevationMinusThresholdDegrees" : 12.068922765600698,
+        "time" : "2026-08-18T06:52:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8283.388235294118,
+        "elevationMinusThresholdDegrees" : 12.228341028349366,
+        "time" : "2026-08-18T06:52:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8337.176470588236,
+        "elevationMinusThresholdDegrees" : 12.387798331075741,
+        "time" : "2026-08-18T06:53:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8390.964705882354,
+        "elevationMinusThresholdDegrees" : 12.547294104944145,
+        "time" : "2026-08-18T06:53:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8444.752941176472,
+        "elevationMinusThresholdDegrees" : 12.706827777295857,
+        "time" : "2026-08-18T06:54:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8498.54117647059,
+        "elevationMinusThresholdDegrees" : 12.866398771714227,
+        "time" : "2026-08-18T06:54:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8552.329411764706,
+        "elevationMinusThresholdDegrees" : 13.026006508082755,
+        "time" : "2026-08-18T06:55:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8606.117647058823,
+        "elevationMinusThresholdDegrees" : 13.185650402636428,
+        "time" : "2026-08-18T06:55:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8659.905882352941,
+        "elevationMinusThresholdDegrees" : 13.345329868015563,
+        "time" : "2026-08-18T06:56:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8713.69411764706,
+        "elevationMinusThresholdDegrees" : 13.499278483556122,
+        "time" : "2026-08-18T06:56:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8767.482352941177,
+        "elevationMinusThresholdDegrees" : 13.65328040540068,
+        "time" : "2026-08-18T06:57:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8821.270588235295,
+        "elevationMinusThresholdDegrees" : 13.807335081470319,
+        "time" : "2026-08-18T06:57:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8875.058823529413,
+        "elevationMinusThresholdDegrees" : 13.961441956766233,
+        "time" : "2026-08-18T06:58:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8928.84705882353,
+        "elevationMinusThresholdDegrees" : 14.115600473416109,
+        "time" : "2026-08-18T06:58:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8982.635294117648,
+        "elevationMinusThresholdDegrees" : 14.26981007072014,
+        "time" : "2026-08-18T06:59:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9036.423529411764,
+        "elevationMinusThresholdDegrees" : 14.42407018519408,
+        "time" : "2026-08-18T06:59:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9090.211764705882,
+        "elevationMinusThresholdDegrees" : 14.578380250607339,
+        "time" : "2026-08-18T07:00:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9144,
+        "elevationMinusThresholdDegrees" : 14.73273969802356,
+        "time" : "2026-08-18T07:00:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9197.788235294118,
+        "elevationMinusThresholdDegrees" : 14.887147955834504,
+        "time" : "2026-08-18T07:01:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9251.576470588236,
+        "elevationMinusThresholdDegrees" : 15.04160444979517,
+        "time" : "2026-08-18T07:01:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9305.364705882354,
+        "elevationMinusThresholdDegrees" : 15.19610870456646,
+        "time" : "2026-08-18T07:02:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9359.152941176471,
+        "elevationMinusThresholdDegrees" : 15.350659937761735,
+        "time" : "2026-08-18T07:02:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9412.94117647059,
+        "elevationMinusThresholdDegrees" : 15.505257668860812,
+        "time" : "2026-08-18T07:03:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9466.729411764707,
+        "elevationMinusThresholdDegrees" : 15.665759577246174,
+        "time" : "2026-08-18T07:03:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9520.517647058825,
+        "elevationMinusThresholdDegrees" : 15.826311243491565,
+        "time" : "2026-08-18T07:04:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9574.305882352943,
+        "elevationMinusThresholdDegrees" : 15.98691203149636,
+        "time" : "2026-08-18T07:04:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9628.094117647059,
+        "elevationMinusThresholdDegrees" : 16.147561302852296,
+        "time" : "2026-08-18T07:05:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9681.882352941177,
+        "elevationMinusThresholdDegrees" : 16.308258416859918,
+        "time" : "2026-08-18T07:05:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9735.670588235294,
+        "elevationMinusThresholdDegrees" : 16.46900273054094,
+        "time" : "2026-08-18T07:06:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9789.458823529412,
+        "elevationMinusThresholdDegrees" : 16.629793598647538,
+        "time" : "2026-08-18T07:06:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9843.24705882353,
+        "elevationMinusThresholdDegrees" : 16.790630373675185,
+        "time" : "2026-08-18T07:07:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9897.035294117648,
+        "elevationMinusThresholdDegrees" : 16.95151240586912,
+        "time" : "2026-08-18T07:07:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9950.823529411766,
+        "elevationMinusThresholdDegrees" : 17.112439043131722,
+        "time" : "2026-08-18T07:08:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10004.611764705884,
+        "elevationMinusThresholdDegrees" : 17.273409631432337,
+        "time" : "2026-08-18T07:08:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10058.400000000001,
+        "elevationMinusThresholdDegrees" : 17.434423514202233,
+        "time" : "2026-08-18T07:09:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10112.188235294117,
+        "elevationMinusThresholdDegrees" : 17.595480032745613,
+        "time" : "2026-08-18T07:09:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10165.976470588235,
+        "elevationMinusThresholdDegrees" : 17.756578526136863,
+        "time" : "2026-08-18T07:10:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10219.764705882353,
+        "elevationMinusThresholdDegrees" : 17.917718331222254,
+        "time" : "2026-08-18T07:10:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10273.552941176471,
+        "elevationMinusThresholdDegrees" : 18.078898782617905,
+        "time" : "2026-08-18T07:11:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10327.341176470589,
+        "elevationMinusThresholdDegrees" : 18.240119212708585,
+        "time" : "2026-08-18T07:11:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10381.129411764707,
+        "elevationMinusThresholdDegrees" : 18.401378951643373,
+        "time" : "2026-08-18T07:12:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10434.917647058825,
+        "elevationMinusThresholdDegrees" : 18.56267732732987,
+        "time" : "2026-08-18T07:12:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10488.705882352942,
+        "elevationMinusThresholdDegrees" : 18.72401366542914,
+        "time" : "2026-08-18T07:13:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10542.49411764706,
+        "elevationMinusThresholdDegrees" : 18.885387392049243,
+        "time" : "2026-08-18T07:13:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10596.282352941176,
+        "elevationMinusThresholdDegrees" : 19.04679762297476,
+        "time" : "2026-08-18T07:14:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10650.070588235294,
+        "elevationMinusThresholdDegrees" : 19.2082437797376,
+        "time" : "2026-08-18T07:14:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10703.858823529412,
+        "elevationMinusThresholdDegrees" : 19.369725178927446,
+        "time" : "2026-08-18T07:15:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10757.64705882353,
+        "elevationMinusThresholdDegrees" : 19.531241134841135,
+        "time" : "2026-08-18T07:15:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10811.435294117648,
+        "elevationMinusThresholdDegrees" : 19.69279095946738,
+        "time" : "2026-08-18T07:16:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10865.223529411765,
+        "elevationMinusThresholdDegrees" : 19.854373962474284,
+        "time" : "2026-08-18T07:16:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10919.011764705883,
+        "elevationMinusThresholdDegrees" : 20.015989451194052,
+        "time" : "2026-08-18T07:17:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10972.800000000001,
+        "elevationMinusThresholdDegrees" : 20.17763673060731,
+        "time" : "2026-08-18T07:17:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11026.588235294119,
+        "elevationMinusThresholdDegrees" : 20.339315103326676,
+        "time" : "2026-08-18T07:18:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11080.376470588235,
+        "elevationMinusThresholdDegrees" : 20.501023869576407,
+        "time" : "2026-08-18T07:18:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11134.164705882353,
+        "elevationMinusThresholdDegrees" : 20.66276232717756,
+        "time" : "2026-08-18T07:19:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11187.95294117647,
+        "elevationMinusThresholdDegrees" : 20.824529771522325,
+        "time" : "2026-08-18T07:19:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11241.741176470588,
+        "elevationMinusThresholdDegrees" : 20.986325495559484,
+        "time" : "2026-08-18T07:20:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11295.529411764706,
+        "elevationMinusThresholdDegrees" : 21.148148789768875,
+        "time" : "2026-08-18T07:20:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11349.317647058824,
+        "elevationMinusThresholdDegrees" : 21.309998942138115,
+        "time" : "2026-08-18T07:21:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11403.105882352942,
+        "elevationMinusThresholdDegrees" : 21.471875238141646,
+        "time" : "2026-08-18T07:21:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11456.89411764706,
+        "elevationMinusThresholdDegrees" : 21.6337769607138,
+        "time" : "2026-08-18T07:22:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11510.682352941178,
+        "elevationMinusThresholdDegrees" : 21.795703390222116,
+        "time" : "2026-08-18T07:22:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11564.470588235294,
+        "elevationMinusThresholdDegrees" : 21.95765380444636,
+        "time" : "2026-08-18T07:23:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11618.258823529413,
+        "elevationMinusThresholdDegrees" : 22.11962747854477,
+        "time" : "2026-08-18T07:23:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11672.04705882353,
+        "elevationMinusThresholdDegrees" : 22.281623685028542,
+        "time" : "2026-08-18T07:24:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11725.835294117649,
+        "elevationMinusThresholdDegrees" : 22.443641797152345,
+        "time" : "2026-08-18T07:24:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11779.623529411765,
+        "elevationMinusThresholdDegrees" : 22.60568087523065,
+        "time" : "2026-08-18T07:25:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11833.411764705883,
+        "elevationMinusThresholdDegrees" : 22.76774028705058,
+        "time" : "2026-08-18T07:25:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 22.929819294232914,
+        "time" : "2026-08-18T07:26:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 23.08364198696285,
+        "time" : "2026-08-18T07:26:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 23.23748307345304,
+        "time" : "2026-08-18T07:27:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 23.391341671068577,
+        "time" : "2026-08-18T07:27:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 23.545216894941966,
+        "time" : "2026-08-18T07:28:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 23.699107857914527,
+        "time" : "2026-08-18T07:28:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 23.853013670478845,
+        "time" : "2026-08-18T07:29:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 24.006933440715976,
+        "time" : "2026-08-18T07:29:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 24.160866274236323,
+        "time" : "2026-08-18T07:30:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 24.314811274120235,
+        "time" : "2026-08-18T07:30:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 24.468767540853246,
+        "time" : "2026-08-18T07:31:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 24.62273417226787,
+        "time" : "2026-08-18T07:31:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 24.77671026347766,
+        "time" : "2026-08-18T07:32:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 24.93069490681653,
+        "time" : "2026-08-18T07:32:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 25.08468719177381,
+        "time" : "2026-08-18T07:33:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 25.23868620493154,
+        "time" : "2026-08-18T07:33:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 25.39269102989895,
+        "time" : "2026-08-18T07:34:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 25.546700747247204,
+        "time" : "2026-08-18T07:34:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 25.70071443444381,
+        "time" : "2026-08-18T07:35:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 25.854731165784365,
+        "time" : "2026-08-18T07:35:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 26.008750115803632,
+        "time" : "2026-08-18T07:36:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 26.16277014529888,
+        "time" : "2026-08-18T07:36:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 26.316790422134755,
+        "time" : "2026-08-18T07:37:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 26.468490284539172,
+        "time" : "2026-08-18T07:37:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 26.620192125369538,
+        "time" : "2026-08-18T07:38:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 26.77080105254964,
+        "time" : "2026-08-18T07:38:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 26.921381463807165,
+        "time" : "2026-08-18T07:39:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 27.071932370264584,
+        "time" : "2026-08-18T07:39:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 27.222452778471542,
+        "time" : "2026-08-18T07:40:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 27.372941690332194,
+        "time" : "2026-08-18T07:40:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 27.523398103030736,
+        "time" : "2026-08-18T07:41:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 27.673821008958015,
+        "time" : "2026-08-18T07:41:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 27.82420939553525,
+        "time" : "2026-08-18T07:42:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 27.974562245541815,
+        "time" : "2026-08-18T07:42:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 28.12487853643325,
+        "time" : "2026-08-18T07:43:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 28.275157240669127,
+        "time" : "2026-08-18T07:43:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 28.425397325533027,
+        "time" : "2026-08-18T07:44:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 28.57559775305451,
+        "time" : "2026-08-18T07:44:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 28.72575747992818,
+        "time" : "2026-08-18T07:45:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 28.93518663073732,
+        "time" : "2026-08-18T07:45:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 29.14456502005673,
+        "time" : "2026-08-18T07:46:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 29.28830440920527,
+        "time" : "2026-08-18T07:46:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 29.432130521145442,
+        "time" : "2026-08-18T07:47:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 29.576042429150004,
+        "time" : "2026-08-18T07:47:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 29.72003951470387,
+        "time" : "2026-08-18T07:48:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 29.86412105602701,
+        "time" : "2026-08-18T07:48:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 30.008286330882278,
+        "time" : "2026-08-18T07:49:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 30.152534616541736,
+        "time" : "2026-08-18T07:49:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 30.296865189746818,
+        "time" : "2026-08-18T07:50:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 30.441277326669987,
+        "time" : "2026-08-18T07:50:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 30.585770302876657,
+        "time" : "2026-08-18T07:51:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 30.730343393285736,
+        "time" : "2026-08-18T07:51:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 30.87499587213165,
+        "time" : "2026-08-18T07:52:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 31.019727012921454,
+        "time" : "2026-08-18T07:52:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 31.1645360883976,
+        "time" : "2026-08-18T07:53:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 31.294650912333573,
+        "time" : "2026-08-18T07:53:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 31.424894964231108,
+        "time" : "2026-08-18T07:54:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 31.555267648258624,
+        "time" : "2026-08-18T07:54:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 31.68576836931296,
+        "time" : "2026-08-18T07:55:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 31.816396533006724,
+        "time" : "2026-08-18T07:55:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 31.94715154565119,
+        "time" : "2026-08-18T07:56:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 32.07803281424259,
+        "time" : "2026-08-18T07:56:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 32.20903974644982,
+        "time" : "2026-08-18T07:57:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 32.3401717505953,
+        "time" : "2026-08-18T07:57:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 32.47142823564041,
+        "time" : "2026-08-18T07:58:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 32.602808715387134,
+        "time" : "2026-08-18T07:58:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 32.73431239167741,
+        "time" : "2026-08-18T07:59:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 32.865938779440974,
+        "time" : "2026-08-18T07:59:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 32.9976872900451,
+        "time" : "2026-08-18T08:00:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 33.141003167035635,
+        "time" : "2026-08-18T08:00:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 33.28439661168757,
+        "time" : "2026-08-18T08:01:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 33.42786692435083,
+        "time" : "2026-08-18T08:01:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 33.571413404394136,
+        "time" : "2026-08-18T08:02:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 33.71503535016444,
+        "time" : "2026-08-18T08:02:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 33.858732058948284,
+        "time" : "2026-08-18T08:03:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 34.00250282692439,
+        "time" : "2026-08-18T08:03:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 34.146346949122595,
+        "time" : "2026-08-18T08:04:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 34.29026371938309,
+        "time" : "2026-08-18T08:04:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 34.43425243030809,
+        "time" : "2026-08-18T08:05:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 34.57831237322104,
+        "time" : "2026-08-18T08:05:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 34.72244283811979,
+        "time" : "2026-08-18T08:06:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 34.86664311363005,
+        "time" : "2026-08-18T08:06:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 35.01091248696238,
+        "time" : "2026-08-18T08:07:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 35.15525024386084,
+        "time" : "2026-08-18T08:07:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 35.29965566856063,
+        "time" : "2026-08-18T08:08:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 35.44412804373759,
+        "time" : "2026-08-18T08:08:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 35.588666650459196,
+        "time" : "2026-08-18T08:09:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 35.733270873061294,
+        "time" : "2026-08-18T08:09:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 35.87793977941786,
+        "time" : "2026-08-18T08:10:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 36.022672750382775,
+        "time" : "2026-08-18T08:10:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 36.167469060096316,
+        "time" : "2026-08-18T08:11:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 36.31232798084024,
+        "time" : "2026-08-18T08:11:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 36.45724878298448,
+        "time" : "2026-08-18T08:12:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 36.60223073493377,
+        "time" : "2026-08-18T08:12:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 36.747273103074484,
+        "time" : "2026-08-18T08:13:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 36.89722731988276,
+        "time" : "2026-08-18T08:13:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 37.0470417556619,
+        "time" : "2026-08-18T08:14:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 37.19223855081135,
+        "time" : "2026-08-18T08:14:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 37.33730289772943,
+        "time" : "2026-08-18T08:15:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 37.482233278743784,
+        "time" : "2026-08-18T08:15:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 37.627028164191536,
+        "time" : "2026-08-18T08:16:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 37.771686012185995,
+        "time" : "2026-08-18T08:16:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 37.916205268877455,
+        "time" : "2026-08-18T08:17:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 38.0605843677252,
+        "time" : "2026-08-18T08:17:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 38.20482172975647,
+        "time" : "2026-08-18T08:18:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 38.348915763327724,
+        "time" : "2026-08-18T08:18:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 38.49286486398769,
+        "time" : "2026-08-18T08:19:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 38.65281783464361,
+        "time" : "2026-08-18T08:19:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 38.81274495884542,
+        "time" : "2026-08-18T08:20:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 38.97264501429981,
+        "time" : "2026-08-18T08:20:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 39.13251687291991,
+        "time" : "2026-08-18T08:21:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 39.29235908752956,
+        "time" : "2026-08-18T08:21:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 39.45217051151222,
+        "time" : "2026-08-18T08:22:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 39.611949885388334,
+        "time" : "2026-08-18T08:22:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 39.77169593998309,
+        "time" : "2026-08-18T08:23:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 39.93140739626384,
+        "time" : "2026-08-18T08:23:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 11887.2,
+        "elevationMinusThresholdDegrees" : 40.09108296517569,
+        "time" : "2026-08-18T08:24:00.000Z",
+        "unresolvedGapID" : "TOD#1→ETP6"
+      },
+      {
+        "altitudeInMeters" : 11658.094032,
+        "elevationMinusThresholdDegrees" : 40.15507281547455,
+        "time" : "2026-08-18T08:24:30.000Z",
+        "unresolvedGapID" : "TOD#1→ETP6"
+      },
+      {
+        "altitudeInMeters" : 11428.988064000001,
+        "elevationMinusThresholdDegrees" : 40.218666085596425,
+        "time" : "2026-08-18T08:25:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 11199.882096000001,
+        "elevationMinusThresholdDegrees" : 40.33127895639588,
+        "time" : "2026-08-18T08:25:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10970.776128000001,
+        "elevationMinusThresholdDegrees" : 40.443444872793954,
+        "time" : "2026-08-18T08:26:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10741.670160000001,
+        "elevationMinusThresholdDegrees" : 40.55515160951283,
+        "time" : "2026-08-18T08:26:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10512.564192,
+        "elevationMinusThresholdDegrees" : 40.66638635413689,
+        "time" : "2026-08-18T08:27:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 10283.458224,
+        "elevationMinusThresholdDegrees" : 40.77713566288094,
+        "time" : "2026-08-18T08:27:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 10054.352256,
+        "elevationMinusThresholdDegrees" : 40.88738541191838,
+        "time" : "2026-08-18T08:28:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9825.246288,
+        "elevationMinusThresholdDegrees" : 40.997120743700535,
+        "time" : "2026-08-18T08:28:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9596.14032,
+        "elevationMinusThresholdDegrees" : 41.106326007622954,
+        "time" : "2026-08-18T08:29:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 9367.034352,
+        "elevationMinusThresholdDegrees" : 41.21498469429739,
+        "time" : "2026-08-18T08:29:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 9137.928384,
+        "elevationMinusThresholdDegrees" : 41.3230793625522,
+        "time" : "2026-08-18T08:30:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8908.822416,
+        "elevationMinusThresholdDegrees" : 41.43059155816488,
+        "time" : "2026-08-18T08:30:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8679.716448,
+        "elevationMinusThresholdDegrees" : 41.5375017231441,
+        "time" : "2026-08-18T08:31:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 8450.61048,
+        "elevationMinusThresholdDegrees" : 41.643789094169435,
+        "time" : "2026-08-18T08:31:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 8221.504512,
+        "elevationMinusThresholdDegrees" : 41.749431689499346,
+        "time" : "2026-08-18T08:32:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 7992.398544,
+        "elevationMinusThresholdDegrees" : 41.85440577676141,
+        "time" : "2026-08-18T08:32:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 7763.292576000001,
+        "elevationMinusThresholdDegrees" : 41.95868633380457,
+        "time" : "2026-08-18T08:33:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 7534.186608,
+        "elevationMinusThresholdDegrees" : 42.06224648015145,
+        "time" : "2026-08-18T08:33:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 7305.08064,
+        "elevationMinusThresholdDegrees" : 42.16505739092164,
+        "time" : "2026-08-18T08:34:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 7075.974672,
+        "elevationMinusThresholdDegrees" : 42.26708808308645,
+        "time" : "2026-08-18T08:34:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 6846.868704,
+        "elevationMinusThresholdDegrees" : 42.36830517033237,
+        "time" : "2026-08-18T08:35:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 6617.762736,
+        "elevationMinusThresholdDegrees" : 42.45306381589817,
+        "time" : "2026-08-18T08:35:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 6388.656768,
+        "elevationMinusThresholdDegrees" : 42.53694439453391,
+        "time" : "2026-08-18T08:36:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 6159.5508,
+        "elevationMinusThresholdDegrees" : 42.61990474722657,
+        "time" : "2026-08-18T08:36:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 5930.444832,
+        "elevationMinusThresholdDegrees" : 42.7018988830101,
+        "time" : "2026-08-18T08:37:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 5701.338863999999,
+        "elevationMinusThresholdDegrees" : 42.75890084904475,
+        "time" : "2026-08-18T08:37:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 5472.2328959999995,
+        "elevationMinusThresholdDegrees" : 42.81484287167951,
+        "time" : "2026-08-18T08:38:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 5243.126928000001,
+        "elevationMinusThresholdDegrees" : 42.86966437737832,
+        "time" : "2026-08-18T08:38:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 5014.02096,
+        "elevationMinusThresholdDegrees" : 42.92329820967507,
+        "time" : "2026-08-18T08:39:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 4784.914992,
+        "elevationMinusThresholdDegrees" : 42.97566956410099,
+        "time" : "2026-08-18T08:39:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 4555.809023999999,
+        "elevationMinusThresholdDegrees" : 43.02669469053046,
+        "time" : "2026-08-18T08:40:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 4326.703055999999,
+        "elevationMinusThresholdDegrees" : 43.07627929764996,
+        "time" : "2026-08-18T08:40:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 4097.5970879999995,
+        "elevationMinusThresholdDegrees" : 43.1243165714874,
+        "time" : "2026-08-18T08:41:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 3868.4911200000006,
+        "elevationMinusThresholdDegrees" : 43.17068468733762,
+        "time" : "2026-08-18T08:41:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 3639.3851520000007,
+        "elevationMinusThresholdDegrees" : 43.215243647175114,
+        "time" : "2026-08-18T08:42:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 3410.279183999999,
+        "elevationMinusThresholdDegrees" : 43.25783120460203,
+        "time" : "2026-08-18T08:42:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 3181.1732159999992,
+        "elevationMinusThresholdDegrees" : 43.29825753330569,
+        "time" : "2026-08-18T08:43:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 2952.0672479999994,
+        "elevationMinusThresholdDegrees" : 43.33629822791569,
+        "time" : "2026-08-18T08:43:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 2722.9612799999995,
+        "elevationMinusThresholdDegrees" : 43.37168427999405,
+        "time" : "2026-08-18T08:44:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 2493.8553119999997,
+        "elevationMinusThresholdDegrees" : 43.40408928850801,
+        "time" : "2026-08-18T08:44:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 2264.749344,
+        "elevationMinusThresholdDegrees" : 43.433110005210544,
+        "time" : "2026-08-18T08:45:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 2035.643376,
+        "elevationMinusThresholdDegrees" : 43.45823841034616,
+        "time" : "2026-08-18T08:45:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 1806.5374080000001,
+        "elevationMinusThresholdDegrees" : 43.47881897788047,
+        "time" : "2026-08-18T08:46:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 1577.4314399999985,
+        "elevationMinusThresholdDegrees" : 43.49398051636925,
+        "time" : "2026-08-18T08:46:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 1348.3254719999986,
+        "elevationMinusThresholdDegrees" : 43.502521220786264,
+        "time" : "2026-08-18T08:47:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 1119.2195040000006,
+        "elevationMinusThresholdDegrees" : 43.502700427415455,
+        "time" : "2026-08-18T08:47:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 890.1135359999989,
+        "elevationMinusThresholdDegrees" : 43.491823484969764,
+        "time" : "2026-08-18T08:48:00.000Z"
+      },
+      {
+        "altitudeInMeters" : 661.0075679999991,
+        "elevationMinusThresholdDegrees" : 43.465294221098056,
+        "time" : "2026-08-18T08:48:30.000Z"
+      },
+      {
+        "altitudeInMeters" : 431.90160000000003,
+        "elevationMinusThresholdDegrees" : 43.41394543646904,
+        "time" : "2026-08-18T08:49:00.000Z"
+      }
+    ]
+  },
+  "savedAt" : "2026-08-18T00:00:00.000Z",
+  "schemaVersion" : 1,
+  "source" : {
+    "aircraftType" : "A333",
+    "destinationICAO" : "LSZH",
+    "flightNumber" : "LX19",
+    "ofpDate" : "18Aug26",
+    "ofpRelease" : "RLS 6 / 18Aug26 01.33Z",
+    "originICAO" : "KEWR",
+    "sourceFilename" : "LX19_OFP.pdf"
+  },
+  "takeoffSource" : "scheduled"
+}

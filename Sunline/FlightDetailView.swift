@@ -1,0 +1,257 @@
+import SunlineCore
+import SwiftUI
+
+/// The flight screen: takeoff picker (with OFP time-base chips), the day/night
+/// timeline band, the route map, one card per solar event, and the diagnostic report.
+///
+/// Owns its ``FlightReportModel``, rebuilt when the parent re-selects (via `.id`). Save
+/// hands a snapshot up to the parent, which persists it and re-selects the saved record.
+struct FlightDetailView: View {
+    @State private var model: FlightReportModel
+    @State private var showingDiagnostics = false
+    let onSave: (SavedFlight) -> Void
+
+    private static let utc = TimeZone(identifier: "UTC")!
+
+    init(context: FlightContext, onSave: @escaping (SavedFlight) -> Void) {
+        _model = State(initialValue: FlightReportModel(context: context))
+        self.onSave = onSave
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 22) {
+                takeoffSection
+
+                if let plan = model.plan, let report = model.report {
+                    RouteMapView(plan: plan, report: report, model: model)
+                    timeline(plan: plan, report: report)
+                    eventsSection(report: report, startTime: plan.startTime)
+                    nearMissSection(report: report)
+                }
+
+                diagnostics
+            }
+            .padding()
+        }
+        .navigationTitle(FlightSummary.title(name: model.plan?.name, source: model.source))
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if model.canSave {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        if let snapshot = model.snapshot() { onSave(snapshot) }
+                    } label: {
+                        Label("Save", systemImage: "square.and.arrow.down")
+                    }
+                }
+            }
+        }
+    }
+
+    // MARK: - Takeoff picker
+
+    private var takeoffBinding: Binding<Date> {
+        Binding(get: { model.takeoff }, set: { model.setTakeoff($0, source: .manual) })
+    }
+
+    private var takeoffSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            DatePicker(
+                "Takeoff",
+                selection: takeoffBinding,
+                displayedComponents: [.date, .hourAndMinute]
+            )
+            .environment(\.timeZone, Self.utc)
+
+            if !model.candidateTakeoffs.isEmpty {
+                baseChips
+            }
+
+            Text(subtitle)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+
+            if model.isSample {
+                Label("Sample data", systemImage: "flask")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var baseChips: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("OFP time base — \(sourceLabel(model.takeoffSource))")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            HStack(spacing: 8) {
+                ForEach(model.candidateTakeoffs) { candidate in
+                    let source = TakeoffSource(base: candidate.base)
+                    let selected = model.takeoffSource == source
+                    Button {
+                        model.setTakeoff(candidate.takeoff, source: source)
+                    } label: {
+                        VStack(spacing: 2) {
+                            Text(baseName(candidate.base))
+                                .font(.caption.weight(.semibold))
+                            Text(FlightSummary.clock(candidate.takeoff))
+                                .font(.caption2.monospacedDigit())
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .tint(selected ? .accentColor : .secondary)
+                    .accessibilityAddTraits(selected ? [.isSelected] : [])
+                }
+            }
+        }
+    }
+
+    private var subtitle: String {
+        let route = model.plan.map(FlightSummary.route) ?? ""
+        return "\(route) · times in UTC (Z)"
+    }
+
+    private func baseName(_ base: OFPTimeBaseKind) -> String {
+        switch base {
+        case .scheduled: return "Scheduled"
+        case .estimated: return "Estimated"
+        case .atc: return "ATC"
+        }
+    }
+
+    private func sourceLabel(_ source: TakeoffSource) -> String {
+        switch source {
+        case .scheduled: return "scheduled off-block + taxi"
+        case .estimated: return "estimated off-block + taxi"
+        case .atc: return "ATC EOBT + taxi"
+        case .manual: return "manual time"
+        case .sample: return "sample"
+        }
+    }
+
+    // MARK: - Timeline
+
+    private func timeline(plan: FlightPlan, report: SolarEventReport) -> some View {
+        FlightTimelineView(
+            startTime: plan.startTime,
+            endTime: plan.endTime,
+            profile: report.profile,
+            events: report.events,
+            nearMisses: report.nearMisses,
+            departureID: plan.departure?.identifier ?? "DEP",
+            arrivalID: plan.arrival?.identifier ?? "ARR",
+            selectedTime: $model.selectedTime
+        )
+    }
+
+    // MARK: - Events
+
+    @ViewBuilder private func eventsSection(report: SolarEventReport, startTime: Date) -> some View
+    {
+        if report.events.isEmpty {
+            if report.nearMisses.isEmpty {
+                ContentUnavailableView {
+                    Label("No Sunrise or Sunset", systemImage: "moon.stars")
+                } description: {
+                    Text(
+                        "The Sun neither rises nor sets along this route — a real answer, not a gap in the data."
+                    )
+                }
+                .frame(maxWidth: .infinity)
+            } else {
+                Text("No sunrise or sunset crosses this route, but it grazed the horizon:")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+        } else {
+            VStack(spacing: 14) {
+                ForEach(report.events) { event in
+                    EventCardView(event: event, startTime: startTime)
+                }
+            }
+        }
+    }
+
+    // MARK: - Near-misses (subordinate)
+
+    @ViewBuilder private func nearMissSection(report: SolarEventReport) -> some View {
+        if !report.nearMisses.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                if !report.events.isEmpty {
+                    Text("Near-misses")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
+                ForEach(report.nearMisses) { nearMiss in
+                    NearMissRow(nearMiss: nearMiss)
+                }
+            }
+        }
+    }
+
+    // MARK: - Diagnostics
+
+    private var diagnostics: some View {
+        DisclosureGroup("Diagnostic report", isExpanded: $showingDiagnostics) {
+            VStack(alignment: .leading, spacing: 8) {
+                if let importMilliseconds = model.importMilliseconds {
+                    Text(
+                        "Imported in \(importMilliseconds, format: .number.precision(.fractionLength(1))) ms"
+                    )
+                    .font(.footnote.monospacedDigit())
+                    .foregroundStyle(.secondary)
+                }
+
+                Text(
+                    "Computed in \(model.computeMilliseconds, format: .number.precision(.fractionLength(2))) ms"
+                )
+                .font(.footnote.monospacedDigit())
+                .foregroundStyle(.secondary)
+
+                if let matches = model.reloadMatchesStored() {
+                    Label(
+                        matches
+                            ? "Recompute reproduces the saved report, byte for byte"
+                            : "Recompute DIFFERS from the saved report — investigate",
+                        systemImage: matches ? "checkmark.seal" : "exclamationmark.triangle"
+                    )
+                    .font(.footnote)
+                    .foregroundStyle(matches ? Color.secondary : Color.red)
+                }
+
+                if let source = model.source {
+                    sourceSummary(source)
+                }
+
+                Text(diagnosticText)
+                    .font(.system(.footnote, design: .monospaced))
+                    .textSelection(.enabled)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.top, 4)
+        }
+        .font(.subheadline)
+        .tint(.secondary)
+    }
+
+    private func sourceSummary(_ source: FlightPlanSource) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            if let release = source.ofpRelease {
+                Text("Source: \(release)")
+            }
+            Text("File: \(source.sourceFilename)")
+        }
+        .font(.footnote)
+        .foregroundStyle(.secondary)
+        .textSelection(.enabled)
+    }
+
+    /// The raw report text — the byte-identical acceptance string — or a plain-language
+    /// stand-in when there is nothing to render.
+    private var diagnosticText: String {
+        let text = model.reportText
+        return text.isEmpty ? "No sunrise or sunset along this route." : text
+    }
+}

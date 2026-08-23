@@ -27,6 +27,7 @@ let package = Package(
                 .copy("Fixtures/land_110m.json"),
                 .copy("Fixtures/lx19_ofp.postext.json"),
                 .copy("Fixtures/lx19_ofp_raw_rows.json"),
+                .copy("Fixtures/saved_flight_v1.json"),
             ]
         ),
     ],

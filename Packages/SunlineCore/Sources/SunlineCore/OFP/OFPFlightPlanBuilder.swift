@@ -51,23 +51,56 @@ public enum OFPFlightPlanBuilder {
     }
 
     /// The takeoff instant suggested by the header: the **scheduled** off-block
-    /// clock plus the planned taxi-out, on the flight-plan date. The OFP carries
-    /// three disagreeing time bases (scheduled, estimated, ATC); this uses the
-    /// scheduled one and leaves the others visible on the header rather than hiding
-    /// the disagreement. The plan's anchor is otherwise a caller input — a
-    /// departure delay is a re-anchor, not a re-import.
+    /// clock plus the planned taxi-out, on the flight-plan date. The default the app
+    /// prefills. See ``suggestedTakeoffs(from:)`` for all three bases.
     ///
     /// - Returns: the takeoff `Date` (UTC), or `nil` if the header lacks the date,
     ///   the scheduled off-block, or the taxi-out, or any is malformed.
     public static func suggestedTakeoff(from header: OFPRawHeader) -> Date? {
+        suggestedTakeoffs(from: header).first { $0.base == .scheduled }?.takeoff
+    }
+
+    /// Every takeoff the header can offer, one per OFP time base that parses:
+    /// off-block (or EOBT) plus the planned taxi-out, on the flight-plan date. The
+    /// OFP carries three disagreeing bases (scheduled, estimated, ATC) and none is
+    /// authoritative, so all three are surfaced rather than one chosen silently — the
+    /// crew picks, and a saved flight keeps every candidate as evidence.
+    ///
+    /// A base is included only when its off-block string is present and parses;
+    /// scheduled/estimated print `HH.MMz`, the ATC plan prints an `HHMM` EOBT. The
+    /// result is in `scheduled, estimated, atc` order; empty if the date or taxi-out
+    /// is missing.
+    public static func suggestedTakeoffs(from header: OFPRawHeader) -> [SuggestedTakeoff] {
         guard
             let dateRaw = header.dateRaw,
             let (year, month, day) = parseDate(dateRaw),
-            let offBlock = header.scheduledBlock?.off,
-            let (hour, minute) = parseClock(offBlock),
             let taxiRaw = header.taxiOutRaw,
             let taxiMinutes = OFPFieldScalars.ttmMinutes(taxiRaw)
-        else { return nil }
+        else { return [] }
+
+        var result: [SuggestedTakeoff] = []
+        let bases: [(OFPTimeBaseKind, String?, (String) -> (Int, Int)?)] = [
+            (.scheduled, header.scheduledBlock?.off, parseClock),
+            (.estimated, header.estimatedBlock?.off, parseClock),
+            (.atc, header.atcPlan?.off, parseHHMM),
+        ]
+        for (base, offBlock, parse) in bases {
+            guard let offBlock, let (hour, minute) = parse(offBlock),
+                let takeoff = takeoff(
+                    year: year, month: month, day: day, hour: hour, minute: minute,
+                    taxiMinutes: taxiMinutes)
+            else { continue }
+            result.append(SuggestedTakeoff(base: base, takeoff: takeoff, offBlockRaw: offBlock))
+        }
+        return result
+    }
+
+    // MARK: - Private
+
+    /// Assemble an off-block instant (UTC) from date + clock, then add the taxi-out.
+    private static func takeoff(
+        year: Int, month: Int, day: Int, hour: Int, minute: Int, taxiMinutes: Int
+    ) -> Date? {
         var components = DateComponents()
         components.year = year
         components.month = month
@@ -79,8 +112,6 @@ public enum OFPFlightPlanBuilder {
         guard let offBlockDate = calendar.date(from: components) else { return nil }
         return offBlockDate.addingTimeInterval(Double(taxiMinutes) * 60.0)
     }
-
-    // MARK: - Private
 
     private static func verticalState(_ row: OFPReconciledWaypointRow) -> VerticalState {
         switch row.flightLevel {
@@ -113,6 +144,16 @@ public enum OFPFlightPlanBuilder {
     private static func parseClock(_ raw: String) -> (hour: Int, minute: Int)? {
         guard
             let match = firstMatch(raw.uppercased(), #"^(\d{2})\.(\d{2})Z?$"#),
+            let hour = Int(match[1]), let minute = Int(match[2]),
+            (0..<24).contains(hour), (0..<60).contains(minute)
+        else { return nil }
+        return (hour, minute)
+    }
+
+    /// Parse an ATC EOBT like `0225` (`HHMM`, no separator) into (hour, minute).
+    private static func parseHHMM(_ raw: String) -> (hour: Int, minute: Int)? {
+        guard
+            let match = firstMatch(raw, #"^(\d{2})(\d{2})$"#),
             let hour = Int(match[1]), let minute = Int(match[2]),
             (0..<24).contains(hour), (0..<60).contains(minute)
         else { return nil }
