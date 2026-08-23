@@ -7,6 +7,16 @@ import Foundation
 public enum ObservationKind: String, Sendable, Hashable, Codable, CaseIterable {
     case sunrise
     case sunset
+
+    /// The finder's matching event kind — kept in sync by identical raw values.
+    public var solarEventKind: SolarEventKind {
+        self == .sunrise ? .sunrise : .sunset
+    }
+
+    /// The observation kind for a finder event kind.
+    public init(_ eventKind: SolarEventKind) {
+        self = eventKind == .sunrise ? .sunrise : .sunset
+    }
 }
 
 /// A crew observation of an actual horizon event — the ground truth the empirical
@@ -16,20 +26,30 @@ public enum ObservationKind: String, Sendable, Hashable, Codable, CaseIterable {
 /// migrating the day entry is added (an empty `observations` array today).
 ///
 /// ``eventID`` binds the observation to the computed ``SolarEvent`` it was made
-/// against — the reason that event id must be **deterministic**: the report is
-/// recomputed on every load, and a per-run random id would orphan this reference the
-/// first time the flight was reopened. It is optional because the observation may not
-/// match any predicted event (the crew saw a crossing the model missed), which is
-/// itself signal worth keeping rather than discarding.
+/// against. That id is deterministic (see ``StableIdentifier``) but derives from the
+/// crossing **time**, so re-anchoring the flight — the normal case of adjusting for a
+/// departure slip — changes it and the exact reference no longer resolves. That is not
+/// a reason to lock the anchor: the observation stores an observed *time*, a fact that
+/// does not move; only the computed time shifts. So ``kind`` and ``computedTime`` are
+/// kept alongside ``eventID`` precisely so a re-anchored observation can be **rebound**
+/// to the nearest event of the same kind rather than orphaned (see ``ObservationMatcher``).
+/// ``eventID`` is optional because the observation may match no predicted event at all —
+/// the crew saw a crossing the model missed — which is itself signal worth keeping.
 public struct FlightObservation: Sendable, Hashable, Codable, Identifiable {
     /// Stable identity of the observation record itself.
     public var id: UUID
     /// What was observed.
     public var kind: ObservationKind
-    /// The observed instant, UTC.
+    /// The observed instant, UTC — the fact that does not change when the flight is
+    /// re-anchored. The whole point of the record.
     public var observedTime: Date
     /// The computed event this observation is paired with, or `nil` if unmatched.
     public var eventID: SolarEvent.ID?
+    /// The event's computed time at the moment of recording. Kept so a re-anchored
+    /// observation can rebind to the nearest same-kind event, and as provenance of what
+    /// the model predicted when the crew logged the crossing. `nil` when the event's
+    /// timing was indeterminable at recording.
+    public var computedTime: Date?
     /// Free-text note from the observer.
     public var note: String?
     /// When the observation was entered.
@@ -40,6 +60,7 @@ public struct FlightObservation: Sendable, Hashable, Codable, Identifiable {
         kind: ObservationKind,
         observedTime: Date,
         eventID: SolarEvent.ID? = nil,
+        computedTime: Date? = nil,
         note: String? = nil,
         recordedAt: Date
     ) {
@@ -47,6 +68,7 @@ public struct FlightObservation: Sendable, Hashable, Codable, Identifiable {
         self.kind = kind
         self.observedTime = observedTime
         self.eventID = eventID
+        self.computedTime = computedTime
         self.note = note
         self.recordedAt = recordedAt
     }
