@@ -9,9 +9,19 @@ enum LibrarySelection: Hashable {
     case saved(UUID)
 }
 
+/// How the saved-flight list is ordered. The library holds tens of flights, so this
+/// stays deliberately small.
+enum FlightSortField: String, CaseIterable, Identifiable {
+    case flightDate = "Flight date"
+    case flightNumber = "Flight number"
+    case saved = "When saved"
+    var id: String { rawValue }
+}
+
 /// The library sidebar: a list of saved flights, the current unsaved import if any, and
 /// the bundled sample — each row a flight number, route, date, and one-line event
-/// summary. Selection drives the detail pane (a push on iPhone).
+/// summary. Selection drives the detail pane (a push on iPhone). Saved flights can be
+/// sorted, searched, and deleted (via a deliberate long-press menu, never a swipe).
 struct LibraryView: View {
     let store: FlightLibraryStore
     @Binding var selection: LibrarySelection?
@@ -19,10 +29,27 @@ struct LibraryView: View {
     let samplePlan: FlightPlan?
     let importing: Bool
     let onImport: () -> Void
+    /// Request deletion of a saved flight — the parent runs the confirmation.
+    let onDelete: (SavedFlight) -> Void
+
+    @State private var searchText = ""
+    @State private var sortField: FlightSortField = .flightDate
+    @State private var sortAscending = false  // flight date, newest first
+
+    private var isSearching: Bool {
+        !searchText.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// Saved flights after search filtering and the chosen sort.
+    private var visibleFlights: [SavedFlight] {
+        store.flights.filter(matchesSearch).sorted(by: ordering)
+    }
 
     var body: some View {
         List(selection: $selection) {
-            if let pendingImport {
+            // Search collapses the view to just the matching saved flights; the pinned
+            // sample / import / unreadable sections would only be noise then.
+            if !isSearching, let pendingImport {
                 Section("Imported — unsaved") {
                     row(
                         title: FlightSummary.title(
@@ -36,23 +63,30 @@ struct LibraryView: View {
                 }
             }
 
-            if !store.flights.isEmpty {
-                Section("Flights") {
-                    ForEach(store.flights) { flight in
+            if !visibleFlights.isEmpty {
+                Section(isSearching ? "Results" : "Flights") {
+                    ForEach(visibleFlights) { flight in
                         row(
                             title: FlightSummary.title(
                                 name: flight.plan.name, source: flight.source),
                             route: FlightSummary.route(flight.plan),
                             date: FlightSummary.dateLine(flight.plan),
                             detail: FlightSummary.events(flight.report),
-                            badge: nil
+                            badge: observationBadge(flight)
                         )
                         .tag(LibrarySelection.saved(flight.id))
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                onDelete(flight)
+                            } label: {
+                                Label("Delete…", systemImage: "trash")
+                            }
+                        }
                     }
                 }
             }
 
-            if let samplePlan {
+            if !isSearching, let samplePlan {
                 Section("Sample") {
                     row(
                         title: FlightSummary.title(name: samplePlan.name, source: nil),
@@ -65,7 +99,7 @@ struct LibraryView: View {
                 }
             }
 
-            if !store.unreadable.isEmpty {
+            if !isSearching, !store.unreadable.isEmpty {
                 Section("Unreadable files") {
                     ForEach(store.unreadable) { file in
                         VStack(alignment: .leading, spacing: 2) {
@@ -80,7 +114,19 @@ struct LibraryView: View {
             }
         }
         .navigationTitle("Library")
+        .searchable(
+            text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic),
+            prompt: "Flight number, origin, destination"
+        )
+        .overlay {
+            if isSearching && visibleFlights.isEmpty {
+                ContentUnavailableView.search(text: searchText)
+            }
+        }
         .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                sortMenu
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button(action: onImport) {
                     Label("Import OFP", systemImage: "square.and.arrow.down")
@@ -95,6 +141,62 @@ struct LibraryView: View {
                     .background(.regularMaterial, in: .rect(cornerRadius: 12))
             }
         }
+    }
+
+    private var sortMenu: some View {
+        Menu {
+            Picker("Sort by", selection: $sortField) {
+                ForEach(FlightSortField.allCases) { field in
+                    Text(field.rawValue).tag(field)
+                }
+            }
+            Divider()
+            Picker("Order", selection: $sortAscending) {
+                Text("Ascending").tag(true)
+                Text("Descending").tag(false)
+            }
+        } label: {
+            Label("Sort", systemImage: "arrow.up.arrow.down")
+        }
+    }
+
+    // MARK: - Search & sort
+
+    private func matchesSearch(_ flight: SavedFlight) -> Bool {
+        let query = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !query.isEmpty else { return true }
+        let haystack = [
+            flight.source?.flightNumber,
+            flight.plan.name,
+            flight.plan.departure?.identifier,
+            flight.plan.arrival?.identifier,
+        ]
+        .compactMap { $0?.lowercased() }
+        return haystack.contains { $0.contains(query) }
+    }
+
+    /// A proper comparator: operands are swapped to reverse, so it stays a strict weak
+    /// ordering rather than negating a `<` (which mishandles ties).
+    private func ordering(_ a: SavedFlight, _ b: SavedFlight) -> Bool {
+        let (lhs, rhs) = sortAscending ? (a, b) : (b, a)
+        switch sortField {
+        case .flightDate:
+            return lhs.plan.startTime < rhs.plan.startTime
+        case .saved:
+            return lhs.savedAt < rhs.savedAt
+        case .flightNumber:
+            let l = FlightSummary.title(name: lhs.plan.name, source: lhs.source)
+            let r = FlightSummary.title(name: rhs.plan.name, source: rhs.source)
+            return l.localizedCaseInsensitiveCompare(r) == .orderedAscending
+        }
+    }
+
+    /// A count badge when a flight carries observations — the thing that makes it a
+    /// calibration datum, and what a delete must warn about.
+    private func observationBadge(_ flight: SavedFlight) -> String? {
+        let count = flight.observations.count
+        guard count > 0 else { return nil }
+        return count == 1 ? "1 obs" : "\(count) obs"
     }
 
     private func row(title: String, route: String, date: String, detail: String, badge: String?)

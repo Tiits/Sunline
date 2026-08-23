@@ -65,6 +65,22 @@ enum TimelineFormat {
         }
     }
 
+    /// A signed observed-minus-computed delta, `+M:SS` / `−M:SS` (or `±H:MM:SS` past an
+    /// hour) — the number the whole observation exercise exists to produce. Positive
+    /// means the crew saw the event *later* than computed. Uses a true minus sign so it
+    /// reads cleanly and VoiceOver speaks "minus".
+    static func signedDelta(_ interval: TimeInterval) -> String {
+        let sign = interval < 0 ? "\u{2212}" : "+"
+        let total = Int(abs(interval).rounded())
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        if hours > 0 {
+            return String(format: "%@%d:%02d:%02d", sign, hours, minutes, seconds)
+        }
+        return String(format: "%@%d:%02d", sign, minutes, seconds)
+    }
+
     /// `date` rounded to the nearest whole minute.
     private static func roundedToMinute(_ date: Date) -> Date {
         let t = date.timeIntervalSinceReferenceDate

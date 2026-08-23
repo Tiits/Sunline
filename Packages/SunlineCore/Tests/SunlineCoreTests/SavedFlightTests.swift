@@ -145,4 +145,60 @@ struct SavedFlightTests {
             SavedFlight.makeDecoder().decode(SavedFlight.self, from: once))
         #expect(once == twice)
     }
+
+    // MARK: - Observation binding (the calibration round trip)
+
+    /// The whole point of the record: a crew observation, entered against a computed
+    /// event, must still be bound to *that* event after the flight is saved, reloaded,
+    /// and its report recomputed. The binding is the deterministic ``SolarEvent/id`` —
+    /// if it drifted across recompute, every observation would orphan the first time a
+    /// flight was reopened and the calibration set would rot silently.
+    @Test("An observation survives save, reload, and recompute still bound to its event")
+    func observationSurvivesRoundTrip() throws {
+        var saved = try Self.lx19SavedFlight()
+        let event = try #require(saved.report.events.first)
+        let computed = try #require(event.time)
+
+        // The crew logged the crossing 1:03 later than computed — the delta the whole
+        // exercise exists to capture.
+        let observedTime = computed.addingTimeInterval(63)
+        saved.observations = [
+            FlightObservation(
+                kind: ObservationKind(event.kind),
+                observedTime: observedTime,
+                eventID: event.id,
+                computedTime: computed,
+                anchorSource: .scheduled,
+                note: "first light, off the right wing",
+                recordedAt: saved.savedAt)
+        ]
+
+        // Save → reload.
+        let data = try SavedFlight.makeEncoder().encode(saved)
+        let reloaded = try SavedFlight.makeDecoder().decode(SavedFlight.self, from: data)
+
+        // The observation itself survived intact (ISO-8601 keeps whole milliseconds).
+        #expect(reloaded.observations.count == 1)
+        let reloadedObs = try #require(reloaded.observations.first)
+        #expect(reloadedObs.eventID == event.id)
+        #expect(reloadedObs.note == "first light, off the right wing")
+        #expect(reloadedObs.anchorSource == .scheduled)  // the trust flag survives
+        #expect(abs(reloadedObs.observedTime.timeIntervalSince(observedTime)) < 0.001)
+
+        // Recompute from the reloaded plan, exactly as the detail screen does. With the
+        // anchor unchanged the deterministic id matches exactly, so the matcher binds it
+        // as `.exact` (not a rebind) onto the same kind at the same instant.
+        let recomputed = SolarEventFinder().report(for: reloaded.plan)
+        let resolved = try #require(
+            ObservationMatcher.resolve(reloaded.observations, against: recomputed.events).first)
+        #expect(resolved.binding == .exact)
+        #expect(resolved.eventID == event.id)
+        let boundEvent = try #require(recomputed.events.first { $0.id == resolved.eventID })
+        #expect(boundEvent.kind == event.kind)
+
+        // And the delta is recovered exactly (to within the millisecond the encoding keeps).
+        let recoveredDelta = reloadedObs.observedTime.timeIntervalSince(
+            try #require(boundEvent.time))
+        #expect(abs(recoveredDelta - 63) < 0.002)
+    }
 }

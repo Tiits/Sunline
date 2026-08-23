@@ -35,6 +35,28 @@ enum FlightSummary {
             .joined(separator: " · ")
     }
 
+    /// Full description of where a takeoff anchor came from (the picker subtitle).
+    static func takeoffSourceDescription(_ source: TakeoffSource) -> String {
+        switch source {
+        case .scheduled: return "scheduled off-block + taxi"
+        case .estimated: return "estimated off-block + taxi"
+        case .atc: return "ATC EOBT + taxi"
+        case .manual: return "manual time"
+        case .sample: return "sample"
+        }
+    }
+
+    /// Short name of a takeoff source — for a compact flag on an observation.
+    static func takeoffSourceName(_ source: TakeoffSource) -> String {
+        switch source {
+        case .scheduled: return "scheduled"
+        case .estimated: return "estimated"
+        case .atc: return "ATC"
+        case .manual: return "manual"
+        case .sample: return "sample"
+        }
+    }
+
     /// `HH:mmZ`, or `—:—Z` for an indeterminable time.
     static func clock(_ date: Date?) -> String {
         guard let date else { return "—:—Z" }
