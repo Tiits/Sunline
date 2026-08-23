@@ -16,13 +16,19 @@ struct FlightContext {
     var storedReport: SolarEventReport?
     var isSample: Bool
     var savedID: UUID?
+    /// When the record was first written (saved flights only) — preserved across
+    /// observation edits so the flight's save time is stable.
+    var savedAt: Date?
+    /// Crew observations already recorded against this flight (saved flights only).
+    var observations: [FlightObservation]
     var importMilliseconds: Double?
 
     /// The bundled LX19 sample — a starting point, clearly not imported.
     static func sample(_ plan: FlightPlan) -> FlightContext {
         FlightContext(
             basePlan: plan, takeoffSource: .sample, candidateTakeoffs: [], source: nil,
-            storedReport: nil, isSample: true, savedID: nil, importMilliseconds: nil)
+            storedReport: nil, isSample: true, savedID: nil, savedAt: nil,
+            observations: [], importMilliseconds: nil)
     }
 
     /// A freshly imported, not-yet-saved flight.
@@ -34,6 +40,8 @@ struct FlightContext {
         self.storedReport = nil
         self.isSample = false
         self.savedID = nil
+        self.savedAt = nil
+        self.observations = []
         self.importMilliseconds = imported.importMilliseconds
     }
 
@@ -46,6 +54,8 @@ struct FlightContext {
         self.storedReport = saved.report
         self.isSample = false
         self.savedID = saved.id
+        self.savedAt = saved.savedAt
+        self.observations = saved.observations
         self.importMilliseconds = nil
     }
 
@@ -53,6 +63,7 @@ struct FlightContext {
         basePlan: FlightPlan, takeoffSource: TakeoffSource,
         candidateTakeoffs: [SuggestedTakeoff], source: FlightPlanSource?,
         storedReport: SolarEventReport?, isSample: Bool, savedID: UUID?,
+        savedAt: Date?, observations: [FlightObservation],
         importMilliseconds: Double?
     ) {
         self.basePlan = basePlan
@@ -62,6 +73,8 @@ struct FlightContext {
         self.storedReport = storedReport
         self.isSample = isSample
         self.savedID = savedID
+        self.savedAt = savedAt
+        self.observations = observations
         self.importMilliseconds = importMilliseconds
     }
 }

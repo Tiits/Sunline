@@ -9,13 +9,21 @@ import SwiftUI
 struct FlightDetailView: View {
     @State private var model: FlightReportModel
     @State private var showingDiagnostics = false
+    @State private var observingEvent: SolarEvent?
     let onSave: (SavedFlight) -> Void
+    /// Request deletion of this saved flight by id — the parent runs the confirmation.
+    var onDelete: ((UUID) -> Void)? = nil
 
     private static let utc = TimeZone(identifier: "UTC")!
 
-    init(context: FlightContext, onSave: @escaping (SavedFlight) -> Void) {
-        _model = State(initialValue: FlightReportModel(context: context))
+    init(
+        context: FlightContext,
+        onSave: @escaping (SavedFlight) -> Void,
+        onDelete: ((UUID) -> Void)? = nil
+    ) {
+        _model = State(initialValue: FlightReportModel(context: context, persist: onSave))
         self.onSave = onSave
+        self.onDelete = onDelete
     }
 
     var body: some View {
@@ -28,6 +36,7 @@ struct FlightDetailView: View {
                     timeline(plan: plan, report: report)
                     eventsSection(report: report, startTime: plan.startTime)
                     nearMissSection(report: report)
+                    unmatchedObservationsSection
                 }
 
                 diagnostics
@@ -40,12 +49,41 @@ struct FlightDetailView: View {
             if model.canSave {
                 ToolbarItem(placement: .primaryAction) {
                     Button {
-                        if let snapshot = model.snapshot() { onSave(snapshot) }
+                        model.save()
                     } label: {
                         Label("Save", systemImage: "square.and.arrow.down")
                     }
                 }
             }
+            if model.isSaved, let savedID = model.savedID, let onDelete {
+                ToolbarItem(placement: .primaryAction) {
+                    Menu {
+                        Button(role: .destructive) {
+                            onDelete(savedID)
+                        } label: {
+                            Label("Delete Flight…", systemImage: "trash")
+                        }
+                    } label: {
+                        Label("More", systemImage: "ellipsis.circle")
+                    }
+                }
+            }
+        }
+        .sheet(item: $observingEvent) { event in
+            let existing = model.resolvedObservation(for: event.id)?.observation
+            ObservationEntryView(
+                kind: ObservationKind(event.kind),
+                computedTime: event.time,
+                startTime: model.plan?.startTime ?? event.time ?? .now,
+                existing: existing,
+                onCommit: { observedTime, note in
+                    model.recordObservation(
+                        for: event, observedTime: observedTime, note: note,
+                        existingObservationID: existing?.id)
+                },
+                onDelete: existing.map { existing in { model.deleteObservation(id: existing.id) } }
+            )
+            .presentationDetents([.large])
         }
     }
 
@@ -55,6 +93,9 @@ struct FlightDetailView: View {
         Binding(get: { model.takeoff }, set: { model.setTakeoff($0, source: .manual) })
     }
 
+    /// The takeoff is always adjustable — including on a saved flight, where correcting
+    /// for a departure slip is the point. On a saved flight the change persists
+    /// immediately (see ``FlightReportModel/setTakeoff(_:source:)``).
     private var takeoffSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             DatePicker(
@@ -76,6 +117,18 @@ struct FlightDetailView: View {
                 Label("Sample data", systemImage: "flask")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            // Re-anchoring a flight that already carries observations is allowed, but say
+            // what it does: the computed times and deltas recalculate; observed times don't.
+            if model.isSaved, !model.observations.isEmpty {
+                Label(
+                    "Adjusting the takeoff recomputes the event times and re-measures your "
+                        + "observations against them. Your recorded observation times don't change.",
+                    systemImage: "info.circle"
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
             }
         }
     }
@@ -168,7 +221,42 @@ struct FlightDetailView: View {
         } else {
             VStack(spacing: 14) {
                 ForEach(report.events) { event in
-                    EventCardView(event: event, startTime: startTime)
+                    let resolved = model.resolvedObservation(for: event.id)
+                    EventCardView(
+                        event: event,
+                        startTime: startTime,
+                        observation: resolved?.observation,
+                        observationRebound: resolved?.binding == .rebound,
+                        onRecord: model.canRecordObservations ? { observingEvent = event } : nil)
+                }
+            }
+        }
+    }
+
+    // MARK: - Unmatched observations (kept, never dropped)
+
+    @ViewBuilder private var unmatchedObservationsSection: some View {
+        let unmatched = model.unmatchedObservations
+        if !unmatched.isEmpty {
+            VStack(alignment: .leading, spacing: 10) {
+                Label("Unmatched observations", systemImage: "questionmark.circle")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                Text(
+                    "Recorded here, but the Sun no longer \(unmatched.count == 1 ? "crosses" : "cross") "
+                        + "at these times after the takeoff change. Kept as data."
+                )
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                ForEach(unmatched) { observation in
+                    UnmatchedObservationRow(observation: observation)
+                        .contextMenu {
+                            Button(role: .destructive) {
+                                model.deleteObservation(id: observation.id)
+                            } label: {
+                                Label("Delete Observation", systemImage: "trash")
+                            }
+                        }
                 }
             }
         }

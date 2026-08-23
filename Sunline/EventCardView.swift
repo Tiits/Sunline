@@ -9,6 +9,14 @@ struct EventCardView: View {
     let event: SolarEvent
     /// Takeoff (the flight-window start), for the elapsed-since-takeoff line.
     let startTime: Date
+    /// The crew observation recorded against this event, if any.
+    var observation: FlightObservation? = nil
+    /// Whether that observation was rebound to this event after a takeoff change (its
+    /// recorded event id no longer matched, so it was matched by kind instead).
+    var observationRebound: Bool = false
+    /// Opens observation entry for this event. `nil` when the affordance is unavailable
+    /// (the sample, or a not-yet-saved import) — then no "I saw this" control appears.
+    var onRecord: (() -> Void)? = nil
 
     private var side: RelativeSide { RelativeSide(relativeBearing: event.relativeBearing) }
 
@@ -37,6 +45,10 @@ struct EventCardView: View {
                         }
                     }
                 }
+                if onRecord != nil {
+                    Divider()
+                    observationSection
+                }
             }
         } label: {
             Label(
@@ -46,6 +58,86 @@ struct EventCardView: View {
             .font(.headline)
             .foregroundStyle(.tint)
         }
+    }
+
+    // MARK: - Observation ("I saw this")
+
+    @ViewBuilder private var observationSection: some View {
+        if let observation {
+            Button {
+                onRecord?()
+            } label: {
+                observedRow(observation)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("Edit this observation")
+        } else {
+            Button {
+                onRecord?()
+            } label: {
+                Label("I saw this", systemImage: "eye.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+            }
+            .buttonStyle(.bordered)
+            .accessibilityHint(
+                "Record the time you observed this \(event.kind == .sunrise ? "sunrise" : "sunset")"
+            )
+        }
+    }
+
+    /// The recorded observation, with the observed − computed delta given top billing —
+    /// that number is what the calibration is for.
+    private func observedRow(_ observation: FlightObservation) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: "eye.fill")
+                .foregroundStyle(.tint)
+                .font(.subheadline)
+                .padding(.top, 2)
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Text("Observed \(TimelineFormat.zulu(observation.observedTime))")
+                        .font(.subheadline.weight(.medium))
+                        .monospacedDigit()
+                    if let delta {
+                        Text(TimelineFormat.signedDelta(delta))
+                            .font(.subheadline.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.tint)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 1)
+                            .background(.tint.opacity(0.15), in: Capsule())
+                    }
+                }
+                Text(delta != nil ? "vs computed" : "no computed time to compare")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                if observationRebound {
+                    Label(
+                        "Re-bound after takeoff change", systemImage: "arrow.triangle.2.circlepath"
+                    )
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                }
+                if let note = observation.note, !note.isEmpty {
+                    Text(note)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            Spacer(minLength: 0)
+            Image(systemName: "square.and.pencil")
+                .foregroundStyle(.secondary)
+                .font(.footnote)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Observed − computed for the recorded observation, when both exist.
+    private var delta: TimeInterval? {
+        guard let observation, let computed = event.time else { return nil }
+        return observation.observedTime.timeIntervalSince(computed)
     }
 
     // MARK: - Time
@@ -172,6 +264,35 @@ struct RelativeSunDial: View {
         }
         .frame(width: diameter, height: diameter)
         .accessibilityHidden(true)
+    }
+}
+
+/// A crew observation the current report can no longer place — kept and shown rather
+/// than dropped, with the observed time (the fact) still legible.
+struct UnmatchedObservationRow: View {
+    let observation: FlightObservation
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: observation.kind == .sunrise ? "sunrise" : "sunset")
+                .foregroundStyle(.secondary)
+                .font(.subheadline)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(
+                    "\(observation.kind == .sunrise ? "Sunrise" : "Sunset") observed \(TimelineFormat.zulu(observation.observedTime))"
+                )
+                .font(.subheadline.weight(.medium))
+                .monospacedDigit()
+                Text("No matching event on this route")
+                    .font(.caption)
+                if let note = observation.note, !note.isEmpty {
+                    Text(note).font(.footnote)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .foregroundStyle(.secondary)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
