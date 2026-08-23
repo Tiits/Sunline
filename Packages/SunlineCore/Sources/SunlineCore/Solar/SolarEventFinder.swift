@@ -296,6 +296,7 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
             dominantSource: dominant)
 
         return SolarEvent(
+            id: eventID(plan: plan, kind: kind, crossing: crossing),
             kind: kind,
             timing: timing,
             coordinate: state.coordinate,
@@ -328,6 +329,7 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
         guard abs(sample.g) <= elevationUncertainty else { return nil }
 
         return SolarNearMiss(
+            id: nearMissID(plan: plan, closest: closest),
             time: closest,
             coordinate: state.coordinate,
             altitudeInMeters: state.altitudeInMeters,
@@ -337,6 +339,33 @@ public struct SolarEventFinder<Calculator: SolarPositionCalculator>: Sendable {
             trackDegrees: state.trackDegrees,
             relativeBearing: normalizedDegrees(sample.azimuth - state.trackDegrees),
             unresolvedGapID: state.unresolvedGapID)
+    }
+
+    // MARK: - Deterministic identity
+
+    /// A content-derived, stable id for a crossing: the same flight recomputed at the
+    /// same anchor yields the same id, so a saved observation stays bound to its event
+    /// across reloads (see ``StableIdentifier``). Kind and crossing time distinguish
+    /// events within one flight; ``planIdentity(_:)`` distinguishes them across flights.
+    private func eventID(plan: FlightPlan, kind: SolarEventKind, crossing: Date) -> UUID {
+        let millis = StableIdentifier.milliseconds(crossing)
+        return StableIdentifier.uuid(
+            from: "event|\(planIdentity(plan))|\(kind.rawValue)|\(millis)")
+    }
+
+    private func nearMissID(plan: FlightPlan, closest: Date) -> UUID {
+        let millis = StableIdentifier.milliseconds(closest)
+        return StableIdentifier.uuid(from: "nearmiss|\(planIdentity(plan))|\(millis)")
+    }
+
+    /// Enough plan identity to keep event ids distinct across flights. The crossing
+    /// time is absolute (it carries the anchor), so two runs of the same flight on
+    /// different days already differ; the route and name separate flights that happen
+    /// to cross at the same instant.
+    private func planIdentity(_ plan: FlightPlan) -> String {
+        let departure = plan.departure?.identifier ?? "?"
+        let arrival = plan.arrival?.identifier ?? "?"
+        return "\(plan.name ?? "")|\(departure)>\(arrival)"
     }
 
     // MARK: - Numerics

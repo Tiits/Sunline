@@ -254,6 +254,36 @@ struct SolarEventFinderTests {
         #expect(events.map(\.kind) == [.sunset, .sunrise, .sunset])
     }
 
+    @Test("Event ids are deterministic across recompute and distinct within a report")
+    func deterministicEventIDs() throws {
+        // Determinism: the same flight scanned twice yields identical ids. This is the
+        // property that keeps a saved FlightObservation bound to its event across a
+        // reload, which recomputes the report from the persisted plan.
+        let plan = try Self.lx19Plan()
+        let first = SolarEventFinder().report(for: plan)
+        let second = SolarEventFinder().report(for: plan)
+        #expect(first.events.map(\.id) == second.events.map(\.id))
+        #expect(first.nearMisses.map(\.id) == second.nearMisses.map(\.id))
+
+        // Byte-identical once encoded: no per-run state survives into the record.
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        #expect(try encoder.encode(first) == encoder.encode(second))
+
+        // Uniqueness: a multi-crossing flight must give every crossing a distinct id,
+        // or observations against different crossings would collide. The three-crossing
+        // synthetic cosine is the stress case.
+        let anchor = Date(timeIntervalSinceReferenceDate: 0)
+        let ramp = try levelRampPlan(anchor: anchor, flightLevel: 350)
+        let thr = threshold(flightLevel: 350, date: anchor)
+        let cosine = ClosureSolarCalculator { _, date in
+            thr + 3.0 * cos(2 * .pi * date.timeIntervalSince(anchor) / 4800.0)
+        }
+        let multi = SolarEventFinder(calculator: cosine).report(for: ramp)
+        #expect(multi.events.count == 3)
+        #expect(Set(multi.events.map(\.id)).count == multi.events.count)
+    }
+
     // MARK: - Profile ↔ events correspondence
 
     /// The strict sign changes of a report's sampled profile, as `(bracket, kind)` —
