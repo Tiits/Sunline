@@ -100,7 +100,9 @@ enum OFPImportService {
             plan = built.plan
             deadReckoning = built.report
         } catch {
-            throw ImportFailure(stage: .planConstruction, error: error, context: filename)
+            throw ImportFailure(
+                stage: .planConstruction, error: error,
+                context: planConstructionContext(error, filename: filename))
         }
 
         let report = SolarEventFinder().report(for: plan)
@@ -131,6 +133,21 @@ enum OFPImportService {
             return "designator \(abbreviation) vs \(designator) (\(filename))"
         case .oceanicCountMismatch, .missingDepartureCoordinate, .missingArrivalICAO:
             return filename
+        }
+    }
+
+    /// Pull the offending waypoint and its shift out of a coincident-time-spread
+    /// invariant failure, so a plan-construction screenshot is actionable without the
+    /// document. Other plan-construction errors carry no such token.
+    nonisolated private static func planConstructionContext(_ error: Error, filename: String)
+        -> String
+    {
+        guard let error = error as? CoincidentTimeSpreadError else { return filename }
+        switch error {
+        case .movedOutsideRoundingWindow(let identifier, let shiftSeconds):
+            return
+                "waypoint \(identifier) shifted "
+                + String(format: "%.1f", shiftSeconds) + " s (\(filename))"
         }
     }
 }
