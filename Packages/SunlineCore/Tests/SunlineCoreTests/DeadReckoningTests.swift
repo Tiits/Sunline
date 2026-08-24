@@ -167,18 +167,19 @@ struct DeadReckoningTests {
         #expect(arrival.outcome == .forwardOnlyOverBudget)
         #expect(arrival.rawClosureNauticalMiles! > 3.0 * arrival.predictedSigmaNauticalMiles)
 
-        // MANAG shares TOD's elapsed second → refused (zero-duration), its gap remains.
+        // MANAG shares TOD's printed minute, but the coincident-time spreader gives it
+        // a distinct sub-minute instant before dead reckoning, so it now resolves
+        // rather than being skipped: its short run closes and distributes, and its
+        // former ~1 nm micro-gap closes.
         let manag = run(spanning: "MANAG")
-        #expect(manag.outcome == .skipped)
-        #expect(manag.unresolvedIdentifiers == ["MANAG"])
+        #expect(manag.outcome == .distributed)
+        #expect(manag.resolvedIdentifiers == ["MANAG"])
+        #expect(manag.unresolvedIdentifiers.isEmpty)
 
-        // The three headline baseline gaps (departure/Europe/arrival) are gone; only
-        // the ~1 nm MANAG micro-gap remains.
+        // Every baseline gap now closes, including the last MANAG micro-gap.
         let gaps = dr.unresolvedGaps()
         print("[DeadReckoning] remaining gaps after DR: \(gaps.map { $0.id })")
-        #expect(gaps.count == 1)
-        #expect(gaps.first!.spannedIdentifiers == ["MANAG"])
-        #expect(gaps.first!.maxDeviationInNauticalMiles < 1.5)
+        #expect(gaps.isEmpty)
         // No printed coordinate was overwritten: every originally-resolved waypoint is
         // unchanged and still .imported/.derived-as-before.
         for (before, after) in zip(plan.waypoints, dr.waypoints) where before.isResolved {
@@ -214,8 +215,8 @@ struct DeadReckoningTests {
                 return (Self.geodesy.distance(from: c, to: truth) / Self.nm, run)
             }
             // Only the fair test of distribution: waypoints whose run actually closed
-            // and distributed. (Hiding an anchor right before MANAG creates a run that
-            // cannot close past the zero-duration point — not a distribution case.)
+            // and distributed (a forward-only or skipped run never distributes, so it
+            // is not a distribution case).
             guard let r = try drError(raw), let b = try drError(bow),
                 b.run.outcome == .distributed
             else { continue }
@@ -317,13 +318,118 @@ struct DeadReckoningTests {
 
     @Test("A sub-material residual gap is not flagged as material")
     func residualGapNotMaterial() throws {
-        // MANAG's ~1 nm gap, as an elevation term at cruise, is dwarfed by the
-        // depression term, so it must never be the dominant source.
-        let plan = try Self.builtPlan()
-        let (dr, _) = try DeadReckoner().resolve(plan)
-        let gap = try #require(dr.unresolvedGaps().first)
+        // The real MANAG gap now closes (spread + dead-reckoned), so the magnitude
+        // claim is exercised on a synthetic ~1 nm gap: one unresolved fix whose summed
+        // leg distances (L) bow just past the direct chord (D). Such a gap, as an
+        // elevation term at cruise, is dwarfed by the depression term and must never
+        // dominate.
+        func lvl(_ fl: Int) -> VerticalState { .level(fl) }
+        // A ≈ 3 nm chord with a 3.6 nm routed path → maxDev = √(L²−D²)/2 ≈ 1 nm.
+        let a = Coordinate(latitude: 50.0, longitude: 0.0)
+        let b = Coordinate(latitude: 50.0, longitude: 0.05)  // ~1.93 nm east at this latitude
+        let d = Self.geodesy.distance(from: a, to: b) / Self.nm
+        let path = 2.8  // nm, summed leg distances across the gap → maxDev = √(L²−D²)/2 ≈ 1 nm
+        let plan = try FlightPlan(
+            name: "synthetic", anchor: Date(timeIntervalSince1970: 0),
+            waypoints: [
+                Waypoint(identifier: "A", coordinate: a, elapsed: 0, vertical: lvl(350)),
+                Waypoint(
+                    identifier: "M", elapsed: 60, vertical: lvl(350),
+                    legDistanceInMeters: (path / 2) * Self.nm),
+                Waypoint(
+                    identifier: "B", coordinate: b, elapsed: 120, vertical: lvl(350),
+                    legDistanceInMeters: (path - path / 2) * Self.nm),
+            ])
+        let gap = try #require(plan.unresolvedGaps().first)
+        print(
+            "[DeadReckoning] synthetic gap: L=\(fmt(path)) nm D=\(fmt(d)) nm "
+                + "maxDev=\(fmt(gap.maxDeviationInNauticalMiles)) nm")
+        #expect(gap.maxDeviationInNauticalMiles < 1.3)  // measured ~1.0 nm
         // ~1 nm / 60 = ~0.017 deg elevation, well under the ~0.12-0.15 deg depression.
         #expect(gap.maxDeviationInNauticalMiles / 60.0 < 0.05)
+    }
+
+    // MARK: - Shared-minute resolution, both orders
+
+    private static func syntheticWaypoint(
+        _ id: String, minute: Double, resolved: Bool, lon: Double, legNm: Double? = nil,
+        trackDeg: Double? = nil
+    ) -> Waypoint {
+        Waypoint(
+            identifier: id,
+            coordinate: resolved ? Coordinate(latitude: 50, longitude: lon) : nil,
+            elapsed: minute * 60.0, vertical: .level(350),
+            legDistanceInMeters: legNm.map { $0 * nm }, inboundTrackDegrees: trackDeg)
+    }
+
+    /// The safety net, tested with spreading bypassed (a plan built directly). A
+    /// to-be-reckoned fix that shares an instant with a *distinct-position* neighbour
+    /// must be refused rather than placed — in **both** orders. Order 1 (resolved
+    /// then unresolved) is the preceding check; order 2 (unresolved then resolved) is
+    /// the following-anchor check the old preceding-only skip was blind to, and the
+    /// direction that broke LX39/LX41.
+    @Test("Dead reckoning refuses a zero-duration placement in both tie orders")
+    func directionalSkipBothOrders() throws {
+        // Order 1: P (resolved) then Q (unresolved) share minute 2.
+        let order1 = try FlightPlan(
+            name: "order1", anchor: Date(timeIntervalSince1970: 0),
+            waypoints: [
+                Self.syntheticWaypoint("A", minute: 0, resolved: true, lon: 0),
+                Self.syntheticWaypoint("P", minute: 2, resolved: true, lon: 1, legNm: 8),
+                Self.syntheticWaypoint(
+                    "Q", minute: 2, resolved: false, lon: 0, legNm: 2, trackDeg: 90),
+                Self.syntheticWaypoint("B", minute: 4, resolved: true, lon: 2, legNm: 8),
+            ])
+        let (dr1, _) = try DeadReckoner().resolve(order1)  // must not throw
+        #expect(!dr1.waypoints.first { $0.identifier == "Q" }!.isResolved)
+
+        // Order 2: U (unresolved) then V (resolved) share minute 2 — the LX39/LX41 case.
+        let order2 = try FlightPlan(
+            name: "order2", anchor: Date(timeIntervalSince1970: 0),
+            waypoints: [
+                Self.syntheticWaypoint("A", minute: 0, resolved: true, lon: 0),
+                Self.syntheticWaypoint(
+                    "U", minute: 2, resolved: false, lon: 0, legNm: 2, trackDeg: 90),
+                Self.syntheticWaypoint("V", minute: 2, resolved: true, lon: 1, legNm: 8),
+                Self.syntheticWaypoint("B", minute: 4, resolved: true, lon: 2, legNm: 8),
+            ])
+        let (dr2, _) = try DeadReckoner().resolve(order2)  // must not throw (the bug)
+        #expect(!dr2.waypoints.first { $0.identifier == "U" }!.isResolved)
+    }
+
+    /// The normal path: with spreading applied first (as the OFP builder does), the
+    /// shared minute becomes distinct, so the formerly-tied unresolved fix now
+    /// dead-reckons cleanly — again in both orders.
+    @Test("Spread-then-reckon resolves the tied fix without a zero-duration leg, both orders")
+    func spreadThenReckonBothOrders() throws {
+        func pipeline(unresolvedFirst: Bool) throws -> FlightPlan {
+            let raw = [
+                Self.syntheticWaypoint("A", minute: 0, resolved: true, lon: 0),
+                Self.syntheticWaypoint(
+                    "PREV", minute: 1, resolved: true, lon: 1, legNm: 20, trackDeg: 90),
+                Self.syntheticWaypoint(
+                    "X", minute: 2, resolved: !unresolvedFirst, lon: 2, legNm: 6, trackDeg: 90),
+                Self.syntheticWaypoint(
+                    "Y", minute: 2, resolved: unresolvedFirst, lon: 3, legNm: 2, trackDeg: 90),
+                Self.syntheticWaypoint(
+                    "NEXT", minute: 3, resolved: true, lon: 4, legNm: 6, trackDeg: 90),
+                Self.syntheticWaypoint(
+                    "B", minute: 4, resolved: true, lon: 5, legNm: 20, trackDeg: 90),
+            ]
+            let (spread, _) = try CoincidentTimeSpreader.spread(raw)
+            let plan = try FlightPlan(
+                name: "p", anchor: Date(timeIntervalSince1970: 0), waypoints: spread)
+            let (dr, _) = try DeadReckoner().resolve(plan)  // must not throw
+            return dr
+        }
+        for unresolvedFirst in [true, false] {
+            let dr = try pipeline(unresolvedFirst: unresolvedFirst)
+            let x = dr.waypoints.first { $0.identifier == "X" }!
+            let y = dr.waypoints.first { $0.identifier == "Y" }!
+            // Both members carry a coordinate now, at distinct instants.
+            #expect(x.isResolved && y.isResolved)
+            #expect(x.elapsed < y.elapsed)
+        }
     }
 
     // MARK: - Helpers

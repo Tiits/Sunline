@@ -31,7 +31,14 @@ public enum OFPFlightPlanBuilder {
                 inboundLegIsProcedure: OFPProcedureLeg.isProcedure(row.airwayRaw),
                 provenance: WaypointProvenance(coordinate: row.coordinateProvenance))
         }
-        return try FlightPlan(name: name, anchor: takeoff, waypoints: waypoints)
+        // Recover sub-minute timing before validation: the OFP quantises TTM to the
+        // whole minute, so a sub-minute leg prints identical elapsed times on both
+        // ends. Left as-is, once both ends carry a coordinate that is a zero-duration
+        // leg `FlightPlan` rejects. Spreading runs here — where OFP rows become a
+        // plan — so both the raw plan and the dead-reckoned one are built on distinct,
+        // monotonic times (see ``CoincidentTimeSpreader``).
+        let (spread, _) = try CoincidentTimeSpreader.spread(waypoints)
+        return try FlightPlan(name: name, anchor: takeoff, waypoints: spread)
     }
 
     /// The import path's finished plan: ``flightPlan(from:takeoff:name:)`` then
