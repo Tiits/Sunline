@@ -48,11 +48,17 @@ import Foundation
 ///   rather than clobbers them.
 /// - A leg's track or distance is never invented: if either is missing the waypoint
 ///   stays unresolved.
-/// - A waypoint is never placed if doing so would create a **zero-duration** leg. The
-///   OFP quantises times to the whole minute, so MANAG (1 nm past TOD, same printed
-///   TTM) shares TOD's elapsed second; resolving it would put two distinct positions
-///   at one instant, which ``FlightPlan`` rejects. Rather than invent sub-minute
-///   timing, MANAG stays unresolved and its ~1 nm gap remains — surfaced, not hidden
+/// - A waypoint is never placed if doing so would create a **zero-duration** leg —
+///   two distinct positions at one instant, which ``FlightPlan`` rejects. The OFP
+///   quantises times to the whole minute, so a sub-minute leg (LX19's `TOD → MANAG`,
+///   LX39's `GTQ → TOD`, LX41's `POGZI → ETP9`) prints the same TTM on both ends.
+///   That sub-minute timing is normally recovered *before* dead reckoning by
+///   ``CoincidentTimeSpreader``, so both ends carry distinct instants by the time we
+///   resolve them. The zero-duration guard here is the fallback for the runs the
+///   spreader could not recover — a tie at the very first/last minute, or a zero-DIST
+///   leg — and it checks **both** the preceding placed point and the following exit
+///   anchor (the direction a preceding-only check is blind to). On such a run the
+///   spanned waypoint stays unresolved and its gap remains, surfaced, not hidden
 ///   (see [[surface-uncertainty-no-silent-drops]]).
 public struct DeadReckoner: Sendable {
 
@@ -150,9 +156,19 @@ public struct DeadReckoner: Sendable {
                 stopped = true
                 break
             }  // never invent a track/distance
-            // Never create a zero-duration leg (the MANAG case): refuse to place a
-            // waypoint sharing its predecessor's elapsed second, and stop the chain.
+            // Never create a zero-duration leg: refuse to place a waypoint that shares
+            // an instant with a distinct-position neighbour, and stop the chain. Both
+            // directions must be checked — the preceding placed point (`previousElapsed`)
+            // and the following resolved *exit* anchor. The upstream
+            // ``CoincidentTimeSpreader`` normally makes the shared minute distinct before
+            // we get here, so this is the fallback for the runs it could not recover (a
+            // tie at the very first/last minute, or a zero-DIST leg); on those it leaves
+            // the gap rather than fabricating an infinite-speed leg.
             if waypoints[k].elapsed == previousElapsed {
+                stopped = true
+                break
+            }
+            if let exit, waypoints[k].elapsed == waypoints[exit].elapsed {
                 stopped = true
                 break
             }
