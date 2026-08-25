@@ -39,9 +39,11 @@ final class FlightReportModel {
     /// ``recordObservation(for:observedTime:note:existingObservationID:)`` /
     /// ``deleteObservation(id:)``.
     private(set) var observations: [FlightObservation]
-    /// The report as stored at save time (saved flights only) — the audit copy the live
-    /// recompute is checked against.
-    let storedReport: SolarEventReport?
+    /// The report as stored on disk (saved flights only) — the audit copy the live
+    /// recompute is checked against. Updated only by re-reading the file after a plan
+    /// edit persists (see ``persistPlanEditIfSaved()``), never from the live report, so
+    /// the reload check stays a real decode-from-disk comparison.
+    private(set) var storedReport: SolarEventReport?
     /// Measured import wall-clock time, if this flight was just imported.
     let importMilliseconds: Double?
 
@@ -66,14 +68,39 @@ final class FlightReportModel {
     /// Whether this flight can still be saved (not the sample, not already saved).
     var canSave: Bool { savedID == nil && !isSample }
 
-    private let basePlan: FlightPlan
+    /// The base plan, at its own anchor. Mutated only by a waypoint edit (which changes
+    /// the plan's geometry); the takeoff moves via ``takeoff`` and re-anchoring, leaving
+    /// this untouched. `recompute()` re-anchors it to ``takeoff``.
+    private(set) var basePlan: FlightPlan
     private let finder = SolarEventFinder()
     /// Writes the record to the library. For an import this is the first save (via the
-    /// Save button); for a saved flight it is the auto-persist of a re-anchor or an
-    /// observation change.
+    /// Save button); for a saved flight it is the auto-persist of a re-anchor, an
+    /// observation change, or a waypoint edit.
     private let persist: (SavedFlight) -> Void
+    /// Re-reads a saved record straight from disk, so a persisted plan edit can re-seat
+    /// the model on exactly what was written (see ``persistPlanEditIfSaved()``). Returns
+    /// `nil` for a flight with no file (the sample, an unsaved import).
+    private let reloadFromDisk: (UUID) -> SavedFlight?
 
-    init(context: FlightContext, persist: @escaping (SavedFlight) -> Void) {
+    /// A summary of the most recent bulk time shift this session, for the waypoint list's
+    /// header banner. Session-scoped: it needs the pre-shift reference to state the delta,
+    /// which a reloaded record no longer carries.
+    struct BulkShiftSummary: Equatable {
+        var afterIdentifier: String
+        var delta: TimeInterval
+        var count: Int
+    }
+    private(set) var lastBulkShift: BulkShiftSummary?
+    /// Waypoints whose time is `.userEntered` only because they rode a bulk shift, not an
+    /// individual edit. The list summarises these in the banner rather than marking each
+    /// row, reserving per-row time markers for values changed on their own.
+    private(set) var bulkShiftedIDs: Set<Waypoint.ID> = []
+
+    init(
+        context: FlightContext,
+        persist: @escaping (SavedFlight) -> Void,
+        reloadFromDisk: @escaping (UUID) -> SavedFlight? = { _ in nil }
+    ) {
         self.basePlan = context.basePlan
         self.takeoff = context.basePlan.anchor
         self.takeoffSource = context.takeoffSource
@@ -86,6 +113,7 @@ final class FlightReportModel {
         self.storedReport = context.storedReport
         self.importMilliseconds = context.importMilliseconds
         self.persist = persist
+        self.reloadFromDisk = reloadFromDisk
         recompute()
     }
 
@@ -126,6 +154,76 @@ final class FlightReportModel {
             source: source,
             report: report,
             observations: observations)
+    }
+
+    // MARK: - Waypoint editing
+
+    /// The current plan's anchor (the takeoff) — the base for turning a waypoint's
+    /// cumulative elapsed into an absolute UTC time in the editor and list.
+    var planAnchor: Date { plan?.anchor ?? takeoff }
+
+    /// The elapsed-time window `id` may be moved into, for the editor to clamp its stepper
+    /// and phrase the valid range. `resolved` is the candidate's resolution *after* the
+    /// edit (a coordinate edit can flip it). See ``SunlineCore/FlightPlan/ElapsedBounds``.
+    func permittedElapsedBounds(for id: Waypoint.ID, resolved: Bool? = nil)
+        -> FlightPlan.ElapsedBounds?
+    {
+        basePlan.permittedElapsedBounds(forWaypointID: id, resolved: resolved)
+    }
+
+    /// The waypoints strictly after `id`, in route order — what a bulk shift would move.
+    func waypoints(after id: Waypoint.ID) -> [Waypoint] {
+        Array(basePlan.waypoints.drop(while: { $0.id != id }).dropFirst())
+    }
+
+    /// Commit an edit to one waypoint through the validating core path, optionally
+    /// shifting every later waypoint by the same time delta (the "we ran late from here
+    /// on" action). Recomputes and — for a saved flight — persists and re-seats on disk.
+    ///
+    /// The single edit and the shift both go through `replacingWaypoint`; the shift adds
+    /// the delta of `newWaypoint`'s own time change to each later waypoint, marking their
+    /// elapsed `.userEntered`, applied in the collision-free order the core method picks.
+    ///
+    /// - Throws: any ``SunlineCore/FlightPlanError`` the edit would introduce — the editor
+    ///   prevents these where it can, but surfaces the message if one slips through.
+    func commitWaypointEdit(id: Waypoint.ID, to newWaypoint: Waypoint, shiftLater: Bool) throws {
+        let previous = basePlan.waypoints.first { $0.id == id }
+        let delta = previous.map { newWaypoint.elapsed - $0.elapsed } ?? 0
+
+        var edited = try basePlan.replacingWaypoint(id: id, with: newWaypoint)
+        if shiftLater, delta != 0 {
+            let moved = waypoints(after: id)
+            edited = try edited.shiftingElapsed(afterWaypointID: id, by: delta)
+            lastBulkShift = BulkShiftSummary(
+                afterIdentifier: newWaypoint.identifier, delta: delta, count: moved.count)
+            bulkShiftedIDs = Set(moved.map(\.id))
+        } else {
+            // An individual edit of a waypoint reclaims its own row marker from any prior
+            // bulk group it was part of.
+            bulkShiftedIDs.remove(id)
+        }
+
+        basePlan = edited
+        recompute()
+        persistPlanEditIfSaved()
+    }
+
+    /// Dismiss the session's bulk-shift banner (the shift itself stands; only the summary
+    /// line is cleared).
+    func dismissBulkShiftBanner() { lastBulkShift = nil }
+
+    /// Persist a waypoint edit and, for a saved flight, re-seat the model on the record as
+    /// re-read from disk — so ``reloadMatchesStored()`` keeps comparing a fresh recompute
+    /// against what is actually stored (a check that can fail), not the live report against
+    /// itself. A no-op for the sample and an unsaved import (no file to read back).
+    private func persistPlanEditIfSaved() {
+        guard isSaved, let snapshot = snapshot() else { return }
+        persist(snapshot)
+        guard let disk = reloadFromDisk(snapshot.id) else { return }
+        basePlan = disk.plan
+        storedReport = disk.report
+        takeoff = disk.plan.anchor  // the millisecond-stable anchor a real reload would load
+        recompute()
     }
 
     // MARK: - Observations

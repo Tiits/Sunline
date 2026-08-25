@@ -92,6 +92,17 @@ final class FlightLibraryStore {
 
     func flight(id: UUID) -> SavedFlight? { flights.first { $0.id == id } }
 
+    /// Re-read one record straight from its file on disk and decode it, bypassing the
+    /// in-memory copy. This is the honest half of the detail screen's reload check: after
+    /// a waypoint edit auto-persists, the model adopts *this* — the decode-from-disk plan
+    /// and report — so "recompute reproduces the saved report byte for byte" compares a
+    /// fresh recompute against what is actually stored, a check that can genuinely fail
+    /// rather than a value against itself. `nil` if the file is missing or unreadable.
+    func reloadedFromDisk(id: UUID) -> SavedFlight? {
+        guard let url = urlsByID[id], let data = try? Data(contentsOf: url) else { return nil }
+        return try? SavedFlight.makeDecoder().decode(SavedFlight.self, from: data)
+    }
+
     /// Permanently remove a saved flight's file, then refresh the list. Irreversible —
     /// the caller is responsible for the explicit confirmation this destroys (see the
     /// type doc). A flight whose file is already gone is a no-op after the reload.
