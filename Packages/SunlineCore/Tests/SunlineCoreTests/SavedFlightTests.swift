@@ -201,4 +201,146 @@ struct SavedFlightTests {
             try #require(boundEvent.time))
         #expect(abs(recoveredDelta - 63) < 0.002)
     }
+
+    // MARK: - Date encoding idempotency (the byte-identity contract's floor)
+
+    /// The whole determinism story rests on the date codec being a fixed point under a
+    /// decode round-trip. `ISO8601FormatStyle`'s fractional formatter is not — it
+    /// truncates the sub-millisecond remainder, so a raw computed instant and its
+    /// decode-then-re-encode disagree by a millisecond for roughly half of all instants
+    /// (a waypoint edit surfaced this by landing a sunrise on a boundary). The stable
+    /// codec rounds to nearest millisecond on an exact grid; this sweeps a dense range of
+    /// sub-millisecond instants and requires every one to survive a round-trip unchanged.
+    @Test("The saved-flight date codec is idempotent across a dense sub-millisecond sweep")
+    func dateCodecIsMillisecondIdempotent() throws {
+        // Start on a whole second near the LX19 window, step by an irrational-ish fraction
+        // of a millisecond so the sweep visits every rounding boundary.
+        let start = try SavedFlight.parseMillisecondStable("2026-08-18T00:00:00.000Z")
+            .timeIntervalSinceReferenceDate
+        var drift = 0
+        for i in 0..<200_000 {
+            let date = Date(
+                timeIntervalSinceReferenceDate: start + Double(i) * 0.000131 + 0.0000173)
+            let encoded = SavedFlight.millisecondStableString(date)
+            let reencoded = SavedFlight.millisecondStableString(
+                try SavedFlight.parseMillisecondStable(encoded))
+            if encoded != reencoded { drift += 1 }
+        }
+        #expect(drift == 0)
+        // Existing fixture-precision strings decode and re-encode to themselves.
+        for raw in [
+            "2026-08-18T06:18:46.405Z", "2026-08-18T01:33:00.000Z", "2026-08-18T02:04:00.000Z",
+        ] {
+            let round = SavedFlight.millisecondStableString(
+                try SavedFlight.parseMillisecondStable(raw))
+            #expect(round == raw)
+        }
+    }
+
+    // MARK: - Editing a waypoint (the same mechanism as re-anchoring)
+
+    /// The last resolved fix comfortably (>10 min) before the crossing — a safe anchor
+    /// for a tail shift that will drag the crossing along with it.
+    private static func fixBeforeCrossing(_ plan: FlightPlan, _ eventTime: Date) throws -> Waypoint
+    {
+        let eventElapsed = eventTime.timeIntervalSince(plan.startTime)
+        return try #require(
+            plan.waypoints.last { $0.isResolved && $0.elapsed < eventElapsed - 600 })
+    }
+
+    /// Requirement 4: editing a waypoint time recomputes the report, so the crossing —
+    /// and its deterministic id — move. An observation recorded against the old id must
+    /// survive, rebind to the moved crossing by kind, and re-measure its delta — exactly
+    /// as a re-anchor does. The edit runs through the same validating core path the
+    /// editor uses (`shiftingElapsed`, itself composed of `replacingWaypoint`).
+    @Test("Editing a waypoint before the crossing rebinds a carried observation")
+    func editingBeforeCrossingRebindsObservation() throws {
+        let saved = try Self.lx19SavedFlight()
+        let event = try #require(saved.report.events.first)
+        #expect(event.kind == .sunrise)
+        let computed = try #require(event.time)
+
+        // The crew logged the crossing 90 s late — the datum that must not be lost.
+        let observation = FlightObservation(
+            kind: ObservationKind(event.kind), observedTime: computed.addingTimeInterval(90),
+            eventID: event.id, computedTime: computed, anchorSource: .manual,
+            note: "off the right wing", recordedAt: saved.savedAt)
+
+        // Shift the tail of the flight (from a fix before the crossing) 15 minutes later.
+        let anchor = try Self.fixBeforeCrossing(saved.plan, computed)
+        let editedPlan = try saved.plan.shiftingElapsed(afterWaypointID: anchor.id, by: 15 * 60)
+        let editedReport = SolarEventFinder().report(for: editedPlan)
+        let moved = try #require(editedReport.events.first { $0.kind == .sunrise })
+        let movementSeconds = try #require(moved.time).timeIntervalSince(computed)
+        print(
+            "[SavedFlight] tail shift +15:00 before crossing moved the sunrise by "
+                + "\(String(format: "%+.0f", movementSeconds)) s")
+
+        // The crossing genuinely moved, so its id changed and the exact reference is gone.
+        #expect(moved.id != event.id)
+        #expect(abs(movementSeconds) > 30)  // a real move, not grid noise
+
+        // The observation survives, rebinds by kind to the moved crossing, and its delta
+        // recomputes against the new computed time (the observed time — the fact — is fixed).
+        let resolved = try #require(
+            ObservationMatcher.resolve([observation], against: editedReport.events).first)
+        #expect(resolved.binding == .rebound)
+        #expect(resolved.eventID == moved.id)
+        let newDelta = observation.observedTime.timeIntervalSince(try #require(moved.time))
+        #expect(abs(newDelta - (90 - movementSeconds)) < 0.001)
+    }
+
+    /// The sanity check the brief calls for, from the other side: shifting the tail from
+    /// a fix *after* the crossing leaves the crossing's timing — and so the event and its
+    /// id — untouched, and the observation stays bound `.exact`.
+    @Test("Editing a waypoint after the crossing leaves the event and its binding intact")
+    func editingAfterCrossingLeavesEventUnchanged() throws {
+        let saved = try Self.lx19SavedFlight()
+        let event = try #require(saved.report.events.first)
+        let computed = try #require(event.time)
+        let observation = FlightObservation(
+            kind: ObservationKind(event.kind), observedTime: computed.addingTimeInterval(90),
+            eventID: event.id, computedTime: computed, anchorSource: .manual,
+            recordedAt: saved.savedAt)
+
+        // Anchor on the first resolved fix well *after* the crossing.
+        let eventElapsed = computed.timeIntervalSince(saved.plan.startTime)
+        let anchor = try #require(
+            saved.plan.waypoints.first { $0.isResolved && $0.elapsed > eventElapsed + 600 })
+        let editedPlan = try saved.plan.shiftingElapsed(afterWaypointID: anchor.id, by: 15 * 60)
+        let editedReport = SolarEventFinder().report(for: editedPlan)
+        let stillThere = try #require(editedReport.events.first { $0.kind == .sunrise })
+
+        // Untouched: same id, same time.
+        #expect(stillThere.id == event.id)
+        #expect(stillThere.time == event.time)
+        let resolved = try #require(
+            ObservationMatcher.resolve([observation], against: editedReport.events).first)
+        #expect(resolved.binding == .exact)
+    }
+
+    /// A saved flight's report is recomputed on load, so the byte-identical-reload
+    /// guarantee must still hold *after* an edit. Build the record from the edited plan,
+    /// save → reload → recompute, and confirm the recompute reproduces the stored report
+    /// exactly — the property the detail screen's reload check depends on.
+    @Test("A byte-identical reload still holds after a waypoint edit")
+    func reloadIsByteIdenticalAfterEdit() throws {
+        let base = try Self.lx19SavedFlight()
+        let editedPlan = try base.plan.shiftingElapsed(afterWaypointID: "H4750", by: 15 * 60)
+        let editedReport = SolarEventFinder().report(for: editedPlan)
+        let edited = SavedFlight(
+            id: base.id, savedAt: base.savedAt, plan: editedPlan,
+            takeoffSource: base.takeoffSource, candidateTakeoffs: base.candidateTakeoffs,
+            source: base.source, report: editedReport, observations: [])
+
+        let data = try SavedFlight.makeEncoder().encode(edited)
+        let reloaded = try SavedFlight.makeDecoder().decode(SavedFlight.self, from: data)
+        let recomputed = SolarEventFinder().report(for: reloaded.plan)
+
+        let encoder = SavedFlight.makeEncoder()
+        let storedBytes = try encoder.encode(reloaded.report)
+        let recomputedBytes = try encoder.encode(recomputed)
+        #expect(storedBytes == recomputedBytes)
+        #expect(reloaded.report.events.map(\.id) == recomputed.events.map(\.id))
+    }
 }
