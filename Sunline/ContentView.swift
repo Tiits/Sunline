@@ -127,15 +127,19 @@ struct ContentView: View {
         switch selection {
         case .sample:
             if let samplePlan {
-                FlightDetailView(context: .sample(samplePlan), onSave: handleSave)
-                    .id(LibrarySelection.sample)
+                FlightDetailView(
+                    context: .sample(samplePlan), onSave: handleSave,
+                    reloadFromDisk: { store.reloadedFromDisk(id: $0) }
+                )
+                .id(LibrarySelection.sample)
             } else {
                 errorState(sampleLoadError ?? "The bundled sample could not be loaded.")
             }
         case .imported:
             if let pendingImport {
                 FlightDetailView(
-                    context: FlightContext(imported: pendingImport), onSave: handleSave
+                    context: FlightContext(imported: pendingImport), onSave: handleSave,
+                    reloadFromDisk: { store.reloadedFromDisk(id: $0) }
                 )
                 .id(pendingImport.id)
             } else {
@@ -145,7 +149,8 @@ struct ContentView: View {
             if let flight = store.flight(id: id) {
                 FlightDetailView(
                     context: FlightContext(saved: flight), onSave: handleSave,
-                    onDelete: { pendingDelete = store.flight(id: $0) }
+                    onDelete: { pendingDelete = store.flight(id: $0) },
+                    reloadFromDisk: { store.reloadedFromDisk(id: $0) }
                 )
                 .id(id)
             } else {

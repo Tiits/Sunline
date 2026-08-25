@@ -19,9 +19,12 @@ struct FlightDetailView: View {
     init(
         context: FlightContext,
         onSave: @escaping (SavedFlight) -> Void,
-        onDelete: ((UUID) -> Void)? = nil
+        onDelete: ((UUID) -> Void)? = nil,
+        reloadFromDisk: @escaping (UUID) -> SavedFlight? = { _ in nil }
     ) {
-        _model = State(initialValue: FlightReportModel(context: context, persist: onSave))
+        _model = State(
+            initialValue: FlightReportModel(
+                context: context, persist: onSave, reloadFromDisk: reloadFromDisk))
         self.onSave = onSave
         self.onDelete = onDelete
     }
@@ -30,6 +33,8 @@ struct FlightDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
                 takeoffSection
+
+                waypointsButton
 
                 if let plan = model.plan, let report = model.report {
                     RouteMapView(plan: plan, report: report, model: model)
@@ -89,6 +94,34 @@ struct FlightDetailView: View {
                 onDelete: existing.map { existing in { model.deleteObservation(id: existing.id) } }
             )
             .presentationDetents([.large])
+        }
+    }
+
+    // MARK: - Waypoints entry
+
+    /// Opens the waypoint list — the crew's read-out of the imported plan against the
+    /// paper, and the way in to editing a fix. Shown for every flight (the sample too);
+    /// editing a sample previews live but is not saved, which the list itself says.
+    @ViewBuilder private var waypointsButton: some View {
+        if let plan = model.plan {
+            NavigationLink {
+                WaypointListView(model: model)
+            } label: {
+                HStack {
+                    Label("Waypoints", systemImage: "list.bullet.rectangle")
+                        .font(.headline)
+                    Spacer()
+                    Text("\(plan.waypoints.count)")
+                        .foregroundStyle(.secondary)
+                        .monospacedDigit()
+                    Image(systemName: "chevron.right")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint("List and edit the flight's waypoints")
         }
     }
 
