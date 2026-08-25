@@ -473,6 +473,148 @@ struct FlightPlanTests {
         }
     }
 
+    // MARK: - Permitted elapsed bounds (the editor's valid range)
+
+    @Test("A resolved waypoint's bounds exclude both flanking resolved times")
+    func permittedBoundsExcludeResolvedNeighbours() throws {
+        let plan = try Self.referencePlan()
+        // FUEL CHECK (resolved, FL390) sits between TOC#2 (resolved, 49 min) and TOD
+        // (resolved, 118 min). Both neighbours are resolved, so both bounds are open —
+        // a hand-edited tie with either is a zero-duration leg the import spreader will
+        // not rescue.
+        let bounds = try #require(plan.permittedElapsedBounds(forWaypointID: "FUEL CHECK"))
+        #expect(try #require(bounds.lower) == 49.0 * 60)  // TOC#1
+        #expect(bounds.lowerInclusive == false)
+        #expect(try #require(bounds.upper) == 118.0 * 60)  // TOD
+        #expect(bounds.upperInclusive == false)
+        // The open ends are rejected; strictly inside is allowed.
+        #expect(!bounds.contains(49 * 60))
+        #expect(!bounds.contains(118 * 60))
+        #expect(bounds.contains(84 * 60))
+    }
+
+    @Test("An unresolved waypoint may share a time with an unresolved neighbour")
+    func permittedBoundsAllowUnresolvedTie() throws {
+        let plan = try Self.referencePlan()
+        // MERIT (unresolved) lies between KEWR22R (resolved, 0 min) and HFD
+        // (unresolved, 17 min). MERIT itself is unresolved, so neither the zero-
+        // duration guard applies: both bounds are inclusive (monotonicity only).
+        let bounds = try #require(plan.permittedElapsedBounds(forWaypointID: "MERIT"))
+        #expect(try #require(bounds.lower) == 0.0)
+        #expect(bounds.lowerInclusive == true)
+        #expect(try #require(bounds.upper) == 17.0 * 60)
+        #expect(bounds.upperInclusive == true)
+        #expect(bounds.contains(17.0 * 60))  // may tie the unresolved HFD
+
+        // But the *same slot* resolved (the editor is also giving MERIT a coordinate)
+        // closes the lower bound: KEWR22R is the nearest resolved point below and would
+        // form a zero-duration leg at 0. The upper stays inclusive — HFD is unresolved.
+        let ifResolved = try #require(
+            plan.permittedElapsedBounds(forWaypointID: "MERIT", resolved: true))
+        #expect(ifResolved.lowerInclusive == false)
+        #expect(ifResolved.upperInclusive == true)
+    }
+
+    @Test("The terminals are unbounded on their outer side")
+    func permittedBoundsTerminalsUnbounded() throws {
+        let plan = try Self.referencePlan()
+        let departure = try #require(plan.permittedElapsedBounds(forWaypointID: "KEWR22R"))
+        #expect(departure.lower == nil)  // nothing before the departure
+        #expect(try #require(departure.upper) == 12.0 * 60)  // MERIT, unresolved ⇒ inclusive
+        #expect(departure.upperInclusive == true)
+        let arrival = try #require(plan.permittedElapsedBounds(forWaypointID: "LSZH14"))
+        #expect(arrival.upper == nil)  // nothing after the arrival
+        #expect(plan.permittedElapsedBounds(forWaypointID: "NOPE") == nil)
+    }
+
+    // MARK: - Bulk elapsed shift (order-sensitive)
+
+    /// A deliberately tight synthetic plan: three resolved cruise points one minute
+    /// apart, so any shift larger than a minute makes a naive forward application of a
+    /// positive shift collide at the very first step.
+    private static func tightPlan() throws -> FlightPlan {
+        let waypoints = [
+            Waypoint(
+                identifier: "A", coordinate: Coordinate(latitude: 0, longitude: 0),
+                elapsed: 0, vertical: .ground(elevationInMeters: 0)),
+            Waypoint(
+                identifier: "B", coordinate: Coordinate(latitude: 0, longitude: 1),
+                elapsed: 60, vertical: .level(300)),
+            Waypoint(
+                identifier: "C", coordinate: Coordinate(latitude: 0, longitude: 2),
+                elapsed: 120, vertical: .level(300)),
+            Waypoint(
+                identifier: "D", coordinate: Coordinate(latitude: 0, longitude: 3),
+                elapsed: 180, vertical: .ground(elevationInMeters: 0)),
+        ]
+        return try FlightPlan(anchor: referenceAnchor, waypoints: waypoints)
+    }
+
+    @Test("A positive shift of the tail applies last-first without colliding")
+    func positiveShiftAppliesBackwards() throws {
+        let plan = try Self.tightPlan()
+        // Shift everything after A by +90 s — larger than the 60 s spacing, so a
+        // forward application would tie B onto C at the first step. The method must
+        // still succeed and land B/C/D at +90.
+        let shifted = try plan.shiftingElapsed(afterWaypointID: "A", by: 90)
+        let byID = Dictionary(uniqueKeysWithValues: shifted.waypoints.map { ($0.id, $0) })
+        #expect(byID["A"]!.elapsed == 0)  // the anchor waypoint is untouched
+        #expect(byID["B"]!.elapsed == 150)
+        #expect(byID["C"]!.elapsed == 210)
+        #expect(byID["D"]!.elapsed == 270)
+        // Shifted fields are marked user-entered; the untouched anchor is not.
+        #expect(byID["B"]!.provenance.elapsed == .userEntered)
+        #expect(byID["A"]!.provenance.elapsed == .imported)
+    }
+
+    @Test("A negative shift of the tail applies first-last without colliding")
+    func negativeShiftAppliesForwards() throws {
+        let plan = try Self.tightPlan()
+        // Shift everything after B earlier by 30 s. C→90, D→150; both still ordered.
+        let shifted = try plan.shiftingElapsed(afterWaypointID: "B", by: -30)
+        let byID = Dictionary(uniqueKeysWithValues: shifted.waypoints.map { ($0.id, $0) })
+        #expect(byID["A"]!.elapsed == 0)
+        #expect(byID["B"]!.elapsed == 60)  // B is the anchor here, untouched
+        #expect(byID["C"]!.elapsed == 90)
+        #expect(byID["D"]!.elapsed == 150)
+    }
+
+    @Test("Shifting the LX19 tail by a quarter hour keeps every relationship intact")
+    func bulkShiftIsMonotonicOnReferencePlan() throws {
+        let plan = try Self.referencePlan()
+        let anchorID = "H4750"  // a mid-ocean resolved fix
+        let after = plan.waypoints.drop(while: { $0.id != anchorID }).dropFirst()
+        let shifted = try plan.shiftingElapsed(afterWaypointID: anchorID, by: 15 * 60)
+        // Every waypoint after the anchor moved by exactly +15:00; nothing before did.
+        var reached = false
+        for (before, now) in zip(plan.waypoints, shifted.waypoints) {
+            #expect(before.id == now.id)
+            if before.id == anchorID {
+                reached = true
+                #expect(now.elapsed == before.elapsed)
+            } else if reached {
+                #expect(now.elapsed == before.elapsed + 15 * 60)
+            } else {
+                #expect(now.elapsed == before.elapsed)
+            }
+        }
+        #expect(after.isEmpty == false)
+        // The result is a valid plan (it constructed without throwing) and stays ordered.
+        #expect(
+            zip(shifted.waypoints, shifted.waypoints.dropFirst()).allSatisfy {
+                $0.elapsed <= $1.elapsed
+            })
+    }
+
+    @Test("A zero shift is a no-op and an unknown anchor throws")
+    func bulkShiftEdgeCases() throws {
+        let plan = try Self.tightPlan()
+        #expect(try plan.shiftingElapsed(afterWaypointID: "A", by: 0) == plan)
+        #expect(throws: FlightPlanError.waypointNotFound(id: "NOPE")) {
+            try plan.shiftingElapsed(afterWaypointID: "NOPE", by: 60)
+        }
+    }
+
     // MARK: - Degenerate cases
 
     @Test("A single waypoint is rejected")
