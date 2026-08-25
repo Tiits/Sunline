@@ -94,6 +94,16 @@ enum TimelineFormat {
         return "FL\(Int(level.rounded()))"
     }
 
+    /// The waypoint's vertical state as the OFP prints it: `FL390`, `GND`, `CLB`, `DSC`.
+    static func verticalLabel(_ vertical: VerticalState) -> String {
+        switch vertical {
+        case .ground: return "GND"
+        case .level(let flightLevel): return "FL\(flightLevel)"
+        case .climbing: return "CLB"
+        case .descending: return "DSC"
+        }
+    }
+
     /// `51.84°N 25.19°W` — two decimals with hemisphere suffixes.
     static func coordinate(_ c: Coordinate) -> String {
         String(

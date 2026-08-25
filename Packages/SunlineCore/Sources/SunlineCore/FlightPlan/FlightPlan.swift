@@ -91,6 +91,120 @@ public struct FlightPlan: Sendable, Hashable, Codable {
         return try FlightPlan(name: name, anchor: anchor, waypoints: updated)
     }
 
+    /// The elapsed-time window a waypoint may be moved into without breaking the
+    /// plan's ordering rules — the single source of truth an editor uses both to
+    /// clamp a stepper and to phrase "must be between …" *before* an edit is
+    /// rejected. Recomputed from the current neighbours, never stored.
+    ///
+    /// Two rules bound the window, and they close differently:
+    ///
+    /// - **Monotonicity** (elapsed non-decreasing) makes each immediate neighbour an
+    ///   *inclusive* bound: the waypoint may share a neighbour's time.
+    /// - The **zero-duration guard** forbids two consecutive *resolved* waypoints from
+    ///   sharing a time (that is an infinite-ground-speed leg). So when the candidate
+    ///   is resolved and the nearest resolved neighbour sits exactly on the monotonic
+    ///   bound, that side becomes *exclusive*.
+    ///
+    /// A `nil` bound is unbounded on that side (a terminal has no neighbour there).
+    /// `resolved` is the candidate's resolution *after* the edit — coordinate edits can
+    /// flip it — so an editor that is also setting a coordinate passes the new state.
+    public struct ElapsedBounds: Sendable, Hashable {
+        /// Lower limit in seconds, or `nil` if unbounded below (the departure terminal).
+        public var lower: TimeInterval?
+        /// Whether `lower` itself is permitted (monotonic) or excluded (resolved tie).
+        public var lowerInclusive: Bool
+        /// Upper limit in seconds, or `nil` if unbounded above (the arrival terminal).
+        public var upper: TimeInterval?
+        /// Whether `upper` itself is permitted (monotonic) or excluded (resolved tie).
+        public var upperInclusive: Bool
+
+        public init(
+            lower: TimeInterval?, lowerInclusive: Bool, upper: TimeInterval?, upperInclusive: Bool
+        ) {
+            self.lower = lower
+            self.lowerInclusive = lowerInclusive
+            self.upper = upper
+            self.upperInclusive = upperInclusive
+        }
+
+        /// Whether `elapsed` satisfies both bounds, honouring each side's inclusivity.
+        public func contains(_ elapsed: TimeInterval) -> Bool {
+            if let lower { if lowerInclusive ? elapsed < lower : elapsed <= lower { return false } }
+            if let upper { if upperInclusive ? elapsed > upper : elapsed >= upper { return false } }
+            return true
+        }
+    }
+
+    /// The ``ElapsedBounds`` for the waypoint identified by `id`, or `nil` if `id` is
+    /// absent. `resolved` is whether the candidate will carry a coordinate after the
+    /// edit (defaults to the waypoint's current resolution).
+    public func permittedElapsedBounds(forWaypointID id: Waypoint.ID, resolved: Bool? = nil)
+        -> ElapsedBounds?
+    {
+        guard let index = waypoints.firstIndex(where: { $0.id == id }) else { return nil }
+        let candidateResolved = resolved ?? waypoints[index].isResolved
+
+        let lowerNeighbor = index > 0 ? waypoints[index - 1].elapsed : nil
+        let upperNeighbor =
+            index < waypoints.count - 1 ? waypoints[index + 1].elapsed : nil
+
+        // Nearest resolved neighbour on each side (its time is where a resolved tie
+        // would bite). It never sits past the immediate neighbour, so equality with
+        // that neighbour is exactly the case the zero-duration guard forbids.
+        let resolvedBefore = waypoints[..<index].last(where: { $0.isResolved })?.elapsed
+        let resolvedAfter = waypoints[(index + 1)...].first(where: { $0.isResolved })?.elapsed
+
+        let lowerInclusive =
+            !(candidateResolved && resolvedBefore != nil
+            && resolvedBefore == lowerNeighbor)
+        let upperInclusive =
+            !(candidateResolved && resolvedAfter != nil
+            && resolvedAfter == upperNeighbor)
+
+        return ElapsedBounds(
+            lower: lowerNeighbor, lowerInclusive: lowerInclusive,
+            upper: upperNeighbor, upperInclusive: upperInclusive)
+    }
+
+    /// A copy with every waypoint *after* `id` moved in elapsed time by `delta` — the
+    /// "the whole rest of the flight ran late by the same amount" edit. Each waypoint
+    /// is moved through the validating ``replacingWaypoint(id:with:)`` and marked
+    /// ``Provenance/userEntered`` on its elapsed field; the edited waypoint at `id`
+    /// itself is left untouched (its own new time was already committed separately).
+    ///
+    /// **Order matters.** Applied as a sequence of single edits, a positive shift must
+    /// run from the *last* waypoint backwards — moving waypoint *k* forward before
+    /// *k+1* has moved would transiently tie or overtake it and be rejected — and a
+    /// negative shift from the *first* forwards, for the mirror reason. This method
+    /// picks the safe direction from the sign of `delta`.
+    ///
+    /// - Throws: ``FlightPlanError/waypointNotFound(id:)`` if `id` is absent, or any
+    ///   validation error a shifted time would introduce (e.g. running a later fix past
+    ///   the arrival is impossible here since all move together, but a caller-supplied
+    ///   inconsistency surfaces rather than being swallowed).
+    public func shiftingElapsed(afterWaypointID id: Waypoint.ID, by delta: TimeInterval) throws
+        -> FlightPlan
+    {
+        guard let anchorIndex = waypoints.firstIndex(where: { $0.id == id }) else {
+            throw FlightPlanError.waypointNotFound(id: id)
+        }
+        guard delta != 0 else { return self }
+
+        let laterIDs = waypoints[(anchorIndex + 1)...].map(\.id)
+        // Positive: last → first (into space the following waypoint already vacated).
+        // Negative: first → last (mirror). Zero handled above.
+        let order = delta > 0 ? Array(laterIDs.reversed()) : laterIDs
+
+        var plan = self
+        for waypointID in order {
+            guard var moved = plan.waypoints.first(where: { $0.id == waypointID }) else { continue }
+            moved.elapsed += delta
+            moved.provenance.elapsed = .userEntered
+            plan = try plan.replacingWaypoint(id: waypointID, with: moved)
+        }
+        return plan
+    }
+
     // MARK: - Unresolved gaps (derived source of truth)
 
     /// One ``UnresolvedGap`` per position leg that spans at least one unresolved

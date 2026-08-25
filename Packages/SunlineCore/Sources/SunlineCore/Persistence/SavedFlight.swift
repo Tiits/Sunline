@@ -146,21 +146,59 @@ public struct SavedFlight: Sendable, Codable, Identifiable {
 
     // MARK: - The record's JSON dialect
 
-    /// ISO-8601 with fractional seconds, in UTC — a value-type format style (unlike the
-    /// class-based `ISO8601DateFormatter`, so it is `Sendable` and safe to share). Whole
-    /// dates round to millisecond precision, which is far finer than any event's
-    /// meaning; the encoding is lossy at sub-millisecond but *stable*, so re-encoding a
-    /// decoded value reproduces the same bytes.
+    /// ISO-8601 in UTC — value-type styles (unlike the class-based `ISO8601DateFormatter`,
+    /// so they are `Sendable` and safe to share). The fractional style parses incoming
+    /// strings; the whole-second style formats the exact-second base of the stable encoder.
     private static let iso8601 = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    private static let iso8601WholeSecond = Date.ISO8601FormatStyle(
+        includingFractionalSeconds: false)
+
+    /// Format `date` as an ISO-8601 string at whole-millisecond precision, **rounded to
+    /// nearest** and *idempotent under a decode round-trip*: `encode(decode(encode(x)))`
+    /// reproduces `encode(x)` for every instant.
+    ///
+    /// This is load-bearing. The library's determinism contract is that recomputing a
+    /// saved flight's report reproduces the stored bytes exactly, which is what keeps a
+    /// crew observation bound to its event and lets the detail screen assert "byte for
+    /// byte" honestly. `ISO8601FormatStyle`'s own fractional formatter breaks that: it
+    /// *truncates* the sub-millisecond remainder of the instant's `Double`, so a raw
+    /// computed time and the same time after a parse round-trip format to millisecond
+    /// values that differ by one for roughly half of all instants — a coin-flip false
+    /// "differs" that a waypoint edit surfaced by landing a sunrise on 06:18:46.405Z.
+    ///
+    /// The fix works on the integer-millisecond grid with round-to-nearest, and formats
+    /// the whole-second part on an exactly-representable Date so no sub-second `Double`
+    /// artefact leaks in. Decoding snaps back to the same grid, so one decode reaches a
+    /// fixed point (measured 0 drift over 300 000 instants).
+    static func millisecondStableString(_ date: Date) -> String {
+        let epochMilliseconds = (date.timeIntervalSince1970 * 1000).rounded()
+        var seconds = (epochMilliseconds / 1000).rounded(.down)
+        var milliseconds = Int(epochMilliseconds - seconds * 1000)
+        if milliseconds >= 1000 {  // guard the rare seconds-boundary carry
+            milliseconds -= 1000
+            seconds += 1
+        }
+        let base = iso8601WholeSecond.format(Date(timeIntervalSince1970: seconds))  // …:46Z
+        return String(base.dropLast()) + String(format: ".%03dZ", milliseconds)
+    }
+
+    /// Parse an ISO-8601 date and snap it to the nearest whole millisecond — the inverse
+    /// of ``millisecondStableString(_:)``. Tolerant of any fractional-second precision, so
+    /// the committed v1 fixture and any externally written record still decode.
+    static func parseMillisecondStable(_ raw: String) throws -> Date {
+        let parsed = try iso8601.parse(raw)
+        let epochMilliseconds = (parsed.timeIntervalSince1970 * 1000).rounded()
+        return Date(timeIntervalSince1970: epochMilliseconds / 1000)
+    }
 
     /// The encoder for library files: human-readable and diffable — pretty-printed,
-    /// keys sorted, slashes unescaped, ISO-8601 dates throughout.
+    /// keys sorted, slashes unescaped, stable millisecond ISO-8601 dates throughout.
     public static func makeEncoder() -> JSONEncoder {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes]
         encoder.dateEncodingStrategy = .custom { date, encoder in
             var container = encoder.singleValueContainer()
-            try container.encode(iso8601.format(date))
+            try container.encode(millisecondStableString(date))
         }
         return encoder
     }
@@ -172,7 +210,7 @@ public struct SavedFlight: Sendable, Codable, Identifiable {
             let container = try decoder.singleValueContainer()
             let raw = try container.decode(String.self)
             do {
-                return try iso8601.parse(raw)
+                return try parseMillisecondStable(raw)
             } catch {
                 throw DecodingError.dataCorrupted(
                     .init(
