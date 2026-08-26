@@ -26,9 +26,7 @@ struct WaypointListView: View {
                 }
                 Section {
                     ForEach(plan.waypoints) { waypoint in
-                        NavigationLink {
-                            WaypointEditorView(model: model, waypoint: waypoint)
-                        } label: {
+                        NavigationLink(value: WaypointRoute.editor(waypoint)) {
                             WaypointRow(
                                 waypoint: waypoint,
                                 anchor: model.planAnchor,

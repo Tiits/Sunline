@@ -50,6 +50,14 @@ struct FlightDetailView: View {
         }
         .navigationTitle(FlightSummary.title(name: model.plan?.name, source: model.source))
         .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(for: WaypointRoute.self) { route in
+            switch route {
+            case .list:
+                WaypointListView(model: model)
+            case .editor(let waypoint):
+                WaypointEditorView(model: model, waypoint: waypoint)
+            }
+        }
         .toolbar {
             if model.canSave {
                 ToolbarItem(placement: .primaryAction) {
@@ -104,9 +112,7 @@ struct FlightDetailView: View {
     /// editing a sample previews live but is not saved, which the list itself says.
     @ViewBuilder private var waypointsButton: some View {
         if let plan = model.plan {
-            NavigationLink {
-                WaypointListView(model: model)
-            } label: {
+            NavigationLink(value: WaypointRoute.list) {
                 HStack {
                     Label("Waypoints", systemImage: "list.bullet.rectangle")
                         .font(.headline)
