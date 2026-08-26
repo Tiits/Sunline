@@ -57,15 +57,13 @@ struct WaypointEditorView: View {
                     .disabled(!hasChanges)
             }
         }
-        .confirmationDialog(
-            "Shift later waypoints?", isPresented: $confirmingShift, titleVisibility: .visible
-        ) {
-            Button("Shift later too") { commit(shiftLater: true) }
-            Button("Just this one") { commit(shiftLater: false) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(shiftPromptMessage)
-        }
+        .modifier(
+            ShiftLaterConfirmation(
+                isPresented: $confirmingShift,
+                message: shiftPromptMessage,
+                shiftLater: { commit(shiftLater: true) },
+                justThis: { commit(shiftLater: false) })
+        )
         .alert(
             "Can’t use that value",
             isPresented: Binding(
@@ -347,5 +345,45 @@ struct WaypointEditorView: View {
         }
         lines.append("“Just this one” keeps a revised time for \(waypoint.identifier) alone.")
         return lines.joined(separator: "\n\n")
+    }
+}
+
+/// The "shift later?" prompt, presented so it is reachable in every size class.
+///
+/// On iPhone (compact) this is the bottom action sheet the crew expects. On iPad — or any
+/// regular horizontal size class — SwiftUI adapts a `confirmationDialog` to a popover, and
+/// without a source anchor that popover renders clipped off the top screen edge with its
+/// buttons unreachable, so a mid-route time edit could never be committed there. A centered
+/// `alert` carries the identical choices and never clips, so we use it for regular width.
+/// Both bind the same presentation state and run the same commit paths.
+private struct ShiftLaterConfirmation: ViewModifier {
+    @Binding var isPresented: Bool
+    let message: String
+    let shiftLater: () -> Void
+    let justThis: () -> Void
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if horizontalSizeClass == .regular {
+            content.alert("Shift later waypoints?", isPresented: $isPresented) {
+                choices
+            } message: {
+                Text(message)
+            }
+        } else {
+            content.confirmationDialog(
+                "Shift later waypoints?", isPresented: $isPresented, titleVisibility: .visible
+            ) {
+                choices
+            } message: {
+                Text(message)
+            }
+        }
+    }
+
+    @ViewBuilder private var choices: some View {
+        Button("Shift later too") { shiftLater() }
+        Button("Just this one") { justThis() }
+        Button("Cancel", role: .cancel) {}
     }
 }
