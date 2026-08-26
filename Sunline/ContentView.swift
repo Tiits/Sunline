@@ -7,13 +7,35 @@ import SunlineCore
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// The app root: a library sidebar over a flight detail pane. `NavigationSplitView`
-/// is the split view on iPad and collapses to a navigation stack on iPhone — one tree
-/// serves both. Import runs off the main actor and, on success, opens the fresh flight
-/// ready to save; on failure it shows a staged, copyable error.
+/// The app root: a library of flights over a flight detail screen.
+///
+/// Navigation branches on horizontal size class rather than leaning on
+/// `NavigationSplitView`'s automatic collapse, so the detail column's state is explicit in
+/// both layouts. On iPad (regular) a `NavigationSplitView` puts a persistent sidebar over a
+/// detail column that owns its own value-based ``waypointPath``. On iPhone (compact) a single
+/// `NavigationStack` runs library → flight → waypoint list → editor, driven by ``selection``
+/// and ``compactPath``. Popping the compact stack to the root clears ``selection``, so
+/// re-selecting the same flight always pushes again; changing the flight resets the detail
+/// drill-down in both layouts. See ``WaypointRoute``.
+///
+/// Import runs off the main actor and, on success, opens the fresh flight ready to save; on
+/// failure it shows a staged, copyable error.
 struct ContentView: View {
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
     @State private var store = FlightLibraryStore()
+    /// The active flight: source of truth for what the detail shows and (on iPad) which
+    /// sidebar row is highlighted. Import, save, and delete drive navigation through this.
     @State private var selection: LibrarySelection?
+
+    /// The detail column's drill-down when a flight is open in the iPad split view: the
+    /// waypoint list and editor pushed onto the detail's own stack. Reset whenever the
+    /// selected flight changes, so the detail path never survives a sidebar change.
+    @State private var waypointPath: [WaypointRoute] = []
+    /// The single compact (iPhone) stack: library → flight → waypoint list → editor. The
+    /// flight sits at the root, driven by ``selection``; waypoint pushes stack on top.
+    @State private var compactPath = NavigationPath()
+
     @State private var pendingImport: ImportedFlight?
     @State private var showingImporter = false
     @State private var importing = false
@@ -45,18 +67,26 @@ struct ContentView: View {
     }
 
     var body: some View {
-        NavigationSplitView {
-            LibraryView(
-                store: store,
-                selection: $selection,
-                pendingImport: pendingImport,
-                samplePlan: samplePlan,
-                importing: importing,
-                onImport: { showingImporter = true },
-                onDelete: { pendingDelete = $0 }
-            )
-        } detail: {
-            detail
+        Group {
+            if horizontalSizeClass == .compact {
+                compactStack
+            } else {
+                splitView
+            }
+        }
+        .onChange(of: selection) { _, newValue in
+            // A change of selected flight resets the detail drill-down in both layouts: the
+            // split view's detail path is emptied, and the compact stack is rebuilt to hold
+            // just this flight. This is the fix for a detail path surviving a sidebar change.
+            waypointPath = []
+            var path = NavigationPath()
+            if let newValue { path.append(newValue) }
+            compactPath = path
+        }
+        .onChange(of: compactPath) { _, newPath in
+            // Popped all the way back to the library (compact only): clear the selection so
+            // re-selecting the same flight is a real change and pushes it again.
+            if newPath.isEmpty { selection = nil }
         }
         .fileImporter(isPresented: $showingImporter, allowedContentTypes: [.pdf]) { result in
             handlePicked(result)
@@ -121,9 +151,52 @@ struct ContentView: View {
         }
     #endif
 
+    // MARK: - Layout
+
+    private var library: some View {
+        LibraryView(
+            store: store,
+            selection: $selection,
+            pendingImport: pendingImport,
+            samplePlan: samplePlan,
+            importing: importing,
+            onImport: { showingImporter = true },
+            onDelete: { pendingDelete = $0 }
+        )
+    }
+
+    /// iPad (regular width): a persistent sidebar over a detail column that owns an explicit
+    /// value-based stack for the waypoint drill-down. No `NavigationSplitView` collapse is
+    /// involved — that only happens compact, and compact takes the other branch.
+    private var splitView: some View {
+        NavigationSplitView {
+            library
+        } detail: {
+            NavigationStack(path: $waypointPath) {
+                flightDetail(for: selection)
+            }
+        }
+    }
+
+    /// iPhone (compact width): one explicit stack. The flight is a push driven by
+    /// ``selection``; its waypoint list and editor push on top via `WaypointRoute`, which
+    /// ``FlightDetailView`` registers (it owns the flight's model). Popping to the root
+    /// empties `compactPath`, which clears ``selection``.
+    private var compactStack: some View {
+        NavigationStack(path: $compactPath) {
+            library
+                .navigationDestination(for: LibrarySelection.self) { selection in
+                    flightDetail(for: selection)
+                }
+        }
+    }
+
     // MARK: - Detail
 
-    @ViewBuilder private var detail: some View {
+    /// The detail screen for one selection — a flight, or the empty placeholder. Shared by
+    /// the split view's detail column and the compact stack's pushed flight, so both layouts
+    /// build the exact same ``FlightDetailView`` from the same three sources.
+    @ViewBuilder private func flightDetail(for selection: LibrarySelection?) -> some View {
         switch selection {
         case .sample:
             if let samplePlan {

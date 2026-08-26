@@ -14,6 +14,12 @@ struct WaypointEditorView: View {
     let model: FlightReportModel
     let waypoint: Waypoint
 
+    /// The coordinate the text fields were seeded with — a 4-decimal rendering of `waypoint`'s
+    /// stored coordinate. An untouched field re-parses back to exactly this, which is how we
+    /// tell "the crew retyped the coordinate" from "the crew never opened the disclosure": see
+    /// ``buildEdited()``. Set once in `init`.
+    private let seedCoordinate: Coordinate?
+
     @State private var draftElapsed: TimeInterval
     @State private var draftLevel: Int?
     @State private var latitudeText: String
@@ -36,10 +42,15 @@ struct WaypointEditorView: View {
         } else {
             _draftLevel = State(initialValue: nil)
         }
-        _latitudeText = State(
-            initialValue: waypoint.coordinate.map { String(format: "%.4f", $0.latitude) } ?? "")
-        _longitudeText = State(
-            initialValue: waypoint.coordinate.map { String(format: "%.4f", $0.longitude) } ?? "")
+        let latitudeSeed = waypoint.coordinate.map { String(format: "%.4f", $0.latitude) } ?? ""
+        let longitudeSeed = waypoint.coordinate.map { String(format: "%.4f", $0.longitude) } ?? ""
+        _latitudeText = State(initialValue: latitudeSeed)
+        _longitudeText = State(initialValue: longitudeSeed)
+        // Remember the seeded value at its displayed (4-decimal) precision. A dead-reckoned
+        // (.derived) fix carries a full-precision double, so comparing a re-parse of the fields
+        // against the raw stored coordinate would always differ and silently promote the
+        // position to .userEntered on any save — see [[surface-uncertainty-no-silent-drops]].
+        seedCoordinate = Self.coordinate(latitude: latitudeSeed, longitude: longitudeSeed)
     }
 
     var body: some View {
@@ -57,15 +68,13 @@ struct WaypointEditorView: View {
                     .disabled(!hasChanges)
             }
         }
-        .confirmationDialog(
-            "Shift later waypoints?", isPresented: $confirmingShift, titleVisibility: .visible
-        ) {
-            Button("Shift later too") { commit(shiftLater: true) }
-            Button("Just this one") { commit(shiftLater: false) }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text(shiftPromptMessage)
-        }
+        .modifier(
+            ShiftLaterConfirmation(
+                isPresented: $confirmingShift,
+                message: shiftPromptMessage,
+                shiftLater: { commit(shiftLater: true) },
+                justThis: { commit(shiftLater: false) })
+        )
         .alert(
             "Can’t use that value",
             isPresented: Binding(
@@ -280,8 +289,15 @@ struct WaypointEditorView: View {
 
     /// The coordinate the fields describe, or `nil` if blank or unparseable/out of range.
     private func parsedCoordinate() -> Coordinate? {
-        let latText = latitudeText.trimmingCharacters(in: .whitespaces)
-        let lonText = longitudeText.trimmingCharacters(in: .whitespaces)
+        Self.coordinate(latitude: latitudeText, longitude: longitudeText)
+    }
+
+    /// Parse a latitude/longitude text pair into a valid ``Coordinate``, or `nil` if either
+    /// field is blank, unparseable, or out of range. Shared by the live fields and the
+    /// ``seedCoordinate`` baseline so the two are compared at identical precision.
+    private static func coordinate(latitude: String, longitude: String) -> Coordinate? {
+        let latText = latitude.trimmingCharacters(in: .whitespaces)
+        let lonText = longitude.trimmingCharacters(in: .whitespaces)
         guard let lat = Double(latText), let lon = Double(lonText),
             (-90...90).contains(lat), (-180...180).contains(lon)
         else { return nil }
@@ -299,7 +315,11 @@ struct WaypointEditorView: View {
             edited.vertical = .level(level)
             edited.provenance.vertical = .userEntered
         }
-        if let coordinate = parsedCoordinate(), coordinate != waypoint.coordinate {
+        // Compare against the seeded value, not `waypoint.coordinate`: an untouched field
+        // re-parses to `seedCoordinate`, so only a coordinate the crew actually retyped counts
+        // as an edit. Comparing against the raw stored coordinate would flip a dead-reckoned
+        // fix to `.userEntered` on every save purely from the 4-decimal display rounding.
+        if let coordinate = parsedCoordinate(), coordinate != seedCoordinate {
             edited.coordinate = coordinate
             edited.provenance.coordinate = .userEntered
         }
@@ -347,5 +367,45 @@ struct WaypointEditorView: View {
         }
         lines.append("“Just this one” keeps a revised time for \(waypoint.identifier) alone.")
         return lines.joined(separator: "\n\n")
+    }
+}
+
+/// The "shift later?" prompt, presented so it is reachable in every size class.
+///
+/// On iPhone (compact) this is the bottom action sheet the crew expects. On iPad — or any
+/// regular horizontal size class — SwiftUI adapts a `confirmationDialog` to a popover, and
+/// without a source anchor that popover renders clipped off the top screen edge with its
+/// buttons unreachable, so a mid-route time edit could never be committed there. A centered
+/// `alert` carries the identical choices and never clips, so we use it for regular width.
+/// Both bind the same presentation state and run the same commit paths.
+private struct ShiftLaterConfirmation: ViewModifier {
+    @Binding var isPresented: Bool
+    let message: String
+    let shiftLater: () -> Void
+    let justThis: () -> Void
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if horizontalSizeClass == .regular {
+            content.alert("Shift later waypoints?", isPresented: $isPresented) {
+                choices
+            } message: {
+                Text(message)
+            }
+        } else {
+            content.confirmationDialog(
+                "Shift later waypoints?", isPresented: $isPresented, titleVisibility: .visible
+            ) {
+                choices
+            } message: {
+                Text(message)
+            }
+        }
+    }
+
+    @ViewBuilder private var choices: some View {
+        Button("Shift later too") { shiftLater() }
+        Button("Just this one") { justThis() }
+        Button("Cancel", role: .cancel) {}
     }
 }
