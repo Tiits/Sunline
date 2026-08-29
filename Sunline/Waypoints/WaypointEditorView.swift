@@ -14,12 +14,6 @@ struct WaypointEditorView: View {
     let model: FlightReportModel
     let waypoint: Waypoint
 
-    /// The coordinate the text fields were seeded with — a 4-decimal rendering of `waypoint`'s
-    /// stored coordinate. An untouched field re-parses back to exactly this, which is how we
-    /// tell "the crew retyped the coordinate" from "the crew never opened the disclosure": see
-    /// ``buildEdited()``. Set once in `init`.
-    private let seedCoordinate: Coordinate?
-
     @State private var draftElapsed: TimeInterval
     @State private var draftLevel: Int?
     @State private var latitudeText: String
@@ -42,15 +36,13 @@ struct WaypointEditorView: View {
         } else {
             _draftLevel = State(initialValue: nil)
         }
-        let latitudeSeed = waypoint.coordinate.map { String(format: "%.4f", $0.latitude) } ?? ""
-        let longitudeSeed = waypoint.coordinate.map { String(format: "%.4f", $0.longitude) } ?? ""
+        // Seed the fields at the core's display precision, so an untouched field re-parses to
+        // exactly the baseline `WaypointEdit` compares against.
+        let format = "%.\(WaypointEdit.coordinateDisplayDecimals)f"
+        let latitudeSeed = waypoint.coordinate.map { String(format: format, $0.latitude) } ?? ""
+        let longitudeSeed = waypoint.coordinate.map { String(format: format, $0.longitude) } ?? ""
         _latitudeText = State(initialValue: latitudeSeed)
         _longitudeText = State(initialValue: longitudeSeed)
-        // Remember the seeded value at its displayed (4-decimal) precision. A dead-reckoned
-        // (.derived) fix carries a full-precision double, so comparing a re-parse of the fields
-        // against the raw stored coordinate would always differ and silently promote the
-        // position to .userEntered on any save — see [[surface-uncertainty-no-silent-drops]].
-        seedCoordinate = Self.coordinate(latitude: latitudeSeed, longitude: longitudeSeed)
     }
 
     var body: some View {
@@ -293,8 +285,9 @@ struct WaypointEditorView: View {
     }
 
     /// Parse a latitude/longitude text pair into a valid ``Coordinate``, or `nil` if either
-    /// field is blank, unparseable, or out of range. Shared by the live fields and the
-    /// ``seedCoordinate`` baseline so the two are compared at identical precision.
+    /// field is blank, unparseable, or out of range. The parsed value is handed to
+    /// ``SunlineCore/WaypointEdit`` as the crew's intended coordinate; the core decides
+    /// whether it differs from the stored one.
     private static func coordinate(latitude: String, longitude: String) -> Coordinate? {
         let latText = latitude.trimmingCharacters(in: .whitespaces)
         let lonText = longitude.trimmingCharacters(in: .whitespaces)
@@ -304,26 +297,17 @@ struct WaypointEditorView: View {
         return Coordinate(latitude: lat, longitude: lon)
     }
 
-    /// The edited waypoint: only fields the crew actually changed become `.userEntered`.
+    /// The edited waypoint. The view hands the core the original waypoint and the crew's
+    /// intended values (parsed here); ``SunlineCore/WaypointEdit`` decides which fields
+    /// actually changed and sets per-field provenance — the domain logic that once lived,
+    /// untested, in this method.
     private func buildEdited() -> Waypoint {
-        var edited = waypoint
-        if draftElapsed != waypoint.elapsed {
-            edited.elapsed = draftElapsed
-            edited.provenance.elapsed = .userEntered
-        }
-        if let level = draftLevel, VerticalState.level(level) != waypoint.vertical {
-            edited.vertical = .level(level)
-            edited.provenance.vertical = .userEntered
-        }
-        // Compare against the seeded value, not `waypoint.coordinate`: an untouched field
-        // re-parses to `seedCoordinate`, so only a coordinate the crew actually retyped counts
-        // as an edit. Comparing against the raw stored coordinate would flip a dead-reckoned
-        // fix to `.userEntered` on every save purely from the 4-decimal display rounding.
-        if let coordinate = parsedCoordinate(), coordinate != seedCoordinate {
-            edited.coordinate = coordinate
-            edited.provenance.coordinate = .userEntered
-        }
-        return edited
+        WaypointEdit(
+            original: waypoint,
+            intendedElapsed: draftElapsed,
+            intendedLevel: draftLevel,
+            intendedCoordinate: parsedCoordinate()
+        ).applied()
     }
 
     private var hasChanges: Bool { buildEdited() != waypoint }
