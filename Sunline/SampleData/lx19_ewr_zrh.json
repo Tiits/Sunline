@@ -44,9 +44,9 @@
     {
       "seq": 1, "ident": "KEWR", "airway_raw": null, "fullname_raw": null, "fir_raw": null,
       "leg_distance_nm": null, "inbound_track_deg": null, "flight_level": "GND", "field_elevation_ft": 18,
-      "ttm_raw": null, "elapsed_minutes": 0,
+      "ttm_raw": null, "elapsed_minutes": null,
       "latitude": 40.6917, "longitude": -74.1683, "raw_coordinates": "N4041.5W07410.1",
-      "source_page": 1, "note": "Newark Liberty Intl off-block stub row (null TTM). EXCLUDED from the airborne plan; taxi not modelled."
+      "source_page": 2, "note": "Newark Liberty Intl off-block stub row (null TTM). EXCLUDED from the airborne plan; taxi not modelled."
     },
     {
       "seq": 2, "ident": "KEWR22R", "airway_raw": "TAXI", "fullname_raw": null, "fir_raw": null,
@@ -57,259 +57,259 @@
     },
     {
       "seq": 3, "ident": "MERIT", "airway_raw": "EWR5", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 63, "inbound_track_deg": null, "flight_level": "CLB", "field_elevation_ft": null,
+      "leg_distance_nm": 63, "inbound_track_deg": 49, "flight_level": "CLB", "field_elevation_ft": null,
       "ttm_raw": "0.12", "elapsed_minutes": 12,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 3, "note": "EWR5 SID fix. Unresolved (no OFP coordinate)."
     },
     {
       "seq": 4, "ident": "HFD", "airway_raw": "DCT", "fullname_raw": "HARTFORD", "fir_raw": null,
-      "leg_distance_nm": 31, "inbound_track_deg": null, "flight_level": "CLB", "field_elevation_ft": null,
+      "leg_distance_nm": 31, "inbound_track_deg": 59, "flight_level": "CLB", "field_elevation_ft": null,
       "ttm_raw": "0.17", "elapsed_minutes": 17,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 3, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 5, "ident": "PUT", "airway_raw": "DCT", "fullname_raw": "PUTNAM", "fir_raw": null,
-      "leg_distance_nm": 37, "inbound_track_deg": null, "flight_level": "CLB", "field_elevation_ft": null,
+      "leg_distance_nm": 37, "inbound_track_deg": 59, "flight_level": "CLB", "field_elevation_ft": null,
       "ttm_raw": "0.21", "elapsed_minutes": 21,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 3, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 6, "ident": "TOC", "airway_raw": "TOC", "fullname_raw": "N4221.4W07019.4", "fir_raw": null,
-      "leg_distance_nm": 72, "inbound_track_deg": null, "flight_level": "CLB", "field_elevation_ft": null,
+      "leg_distance_nm": 72, "inbound_track_deg": 70, "flight_level": "CLB", "field_elevation_ft": null,
       "ttm_raw": "0.29", "elapsed_minutes": 29,
       "latitude": 42.3567, "longitude": -70.3233, "raw_coordinates": "N4221.4W07019.4",
       "source_page": 3, "note": "First top of climb."
     },
     {
       "seq": 7, "ident": "BRADD", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": "CZQM",
-      "leg_distance_nm": 154, "inbound_track_deg": null, "flight_level": "FL370", "field_elevation_ft": null,
+      "leg_distance_nm": 154, "inbound_track_deg": 71, "flight_level": "FL370", "field_elevation_ft": null,
       "ttm_raw": "0.46", "elapsed_minutes": 46,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 3, "note": "N217B airway begins here; cruise established at FL370 (Moncton FIR). Unresolved, but a known FL370 altitude anchor."
     },
     {
       "seq": 8, "ident": "TOC", "airway_raw": "TOC", "fullname_raw": "N4320.8W06625.3", "fir_raw": null,
-      "leg_distance_nm": 28, "inbound_track_deg": null, "flight_level": "CLB", "field_elevation_ft": null,
+      "leg_distance_nm": 28, "inbound_track_deg": 65, "flight_level": "CLB", "field_elevation_ft": null,
       "ttm_raw": "0.49", "elapsed_minutes": 49,
       "latitude": 43.3467, "longitude": -66.4217, "raw_coordinates": "N4320.8W06625.3",
       "source_page": 3, "note": "Second top of climb, FL370 -> FL390 step."
     },
     {
       "seq": 9, "ident": "FUEL CHECK", "airway_raw": null, "fullname_raw": "N4520.5W05940.5", "fir_raw": null,
-      "leg_distance_nm": 314, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 314, "inbound_track_deg": 65, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "1.24", "elapsed_minutes": 84,
       "latitude": 45.3417, "longitude": -59.675, "raw_coordinates": "N4520.5W05940.5",
       "source_page": 3, "note": null
     },
     {
       "seq": 10, "ident": "TOD", "airway_raw": "TOD", "fullname_raw": "N4650.0W05255.3", "fir_raw": null,
-      "leg_distance_nm": 295, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 295, "inbound_track_deg": 70, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "1.58", "elapsed_minutes": 118,
       "latitude": 46.8333, "longitude": -52.9217, "raw_coordinates": "N4650.0W05255.3",
       "source_page": 3, "note": "Top of descent for the planned step down to FL270 (not the final approach)."
     },
     {
       "seq": 11, "ident": "OMSAT", "airway_raw": "N217B", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 40, "inbound_track_deg": null, "flight_level": "DSC", "field_elevation_ft": null,
+      "leg_distance_nm": 40, "inbound_track_deg": 75, "flight_level": "DSC", "field_elevation_ft": null,
       "ttm_raw": "2.03", "elapsed_minutes": 123,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 3, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 12, "ident": "H4750", "airway_raw": "DCT", "fullname_raw": "4730N05000W", "fir_raw": null,
-      "leg_distance_nm": 87, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 87, "inbound_track_deg": 69, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "2.13", "elapsed_minutes": 133,
       "latitude": 47.5, "longitude": -50.0, "raw_coordinates": "N4730.0W05000.0",
       "source_page": 3, "note": "Oceanic half-degree point 4730N05000W (decoded from the Route Summary / ATC flight-plan block). Bottom of the mid-ocean step-down (FL270 altitude anchor)."
     },
     {
       "seq": 13, "ident": "ENTRY1", "airway_raw": "ETOPS", "fullname_raw": "N4841.9W04237.7", "fir_raw": "YYT410",
-      "leg_distance_nm": 305, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 305, "inbound_track_deg": 74, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "2.49", "elapsed_minutes": 169,
       "latitude": 48.6983, "longitude": -42.6283, "raw_coordinates": "N4841.9W04237.7",
       "source_page": 3, "note": "Gander Oceanic FIR / ETOPS entry point."
     },
     {
       "seq": 14, "ident": "4940N", "airway_raw": "DCT", "fullname_raw": "49N040W", "fir_raw": null,
-      "leg_distance_nm": 106, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 106, "inbound_track_deg": 79, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "3.01", "elapsed_minutes": 181,
       "latitude": 49.0, "longitude": -40.0, "raw_coordinates": "N4900.0W04000.0",
       "source_page": 3, "note": "Oceanic whole-degree point 49N040W (decoded from the Route Summary / ATC flight-plan block)."
     },
     {
       "seq": 15, "ident": "ETP3", "airway_raw": "ETOPS", "fullname_raw": "N5010.7W03445.0", "fir_raw": "YYTTER",
-      "leg_distance_nm": 216, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 216, "inbound_track_deg": 69, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "3.26", "elapsed_minutes": 206,
       "latitude": 50.1783, "longitude": -34.75, "raw_coordinates": "N5010.7W03445.0",
       "source_page": 3, "note": "ETOPS Equal Time Point 3."
     },
     {
       "seq": 16, "ident": "ETP4", "airway_raw": "ETOPS", "fullname_raw": "N5058.3W03011.2", "fir_raw": "TERSNN",
-      "leg_distance_nm": 181, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 181, "inbound_track_deg": 73, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "3.46", "elapsed_minutes": 226,
       "latitude": 50.9717, "longitude": -30.1867, "raw_coordinates": "N5058.3W03011.2",
       "source_page": 3, "note": "ETOPS Equal Time Point 4."
     },
     {
       "seq": 17, "ident": "5130N", "airway_raw": "DCT", "fullname_raw": "51N030W", "fir_raw": "EGGX",
-      "leg_distance_nm": 8, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 8, "inbound_track_deg": 76, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "3.47", "elapsed_minutes": 227,
       "latitude": 51.0, "longitude": -30.0, "raw_coordinates": "N5100.0W03000.0",
       "source_page": 3, "note": "Oceanic whole-degree point 51N030W (decoded from the Route Summary / ATC flight-plan block). Shanwick Oceanic FIR boundary. ETP4->here computes 7.3 nm vs printed 8 (whole-nm rounding)."
     },
     {
       "seq": 18, "ident": "EXIT1", "airway_raw": "ETOPS", "fullname_raw": "N5228.9W02010.7", "fir_raw": "410SNN",
-      "leg_distance_nm": 376, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 376, "inbound_track_deg": 72, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "4.27", "elapsed_minutes": 267,
       "latitude": 52.4817, "longitude": -20.1783, "raw_coordinates": "N5228.9W02010.7",
       "source_page": 3, "note": "ETOPS exit point."
     },
     {
       "seq": 19, "ident": "H5220", "airway_raw": "DCT", "fullname_raw": "5230N02000W", "fir_raw": null,
-      "leg_distance_nm": 7, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 7, "inbound_track_deg": 80, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "4.28", "elapsed_minutes": 268,
       "latitude": 52.5, "longitude": -20.0, "raw_coordinates": "N5230.0W02000.0",
       "source_page": 4, "note": "Oceanic half-degree point 5230N02000W (decoded from the Route Summary / ATC flight-plan block). EXIT1->here computes 6.6 nm vs printed 7 (whole-nm rounding)."
     },
     {
       "seq": 20, "ident": "TOBOR", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": "EISN",
-      "leg_distance_nm": 183, "inbound_track_deg": null, "flight_level": "FL270", "field_elevation_ft": null,
+      "leg_distance_nm": 183, "inbound_track_deg": 88, "flight_level": "FL270", "field_elevation_ft": null,
       "ttm_raw": "4.48", "elapsed_minutes": 288,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Shannon FIR; planned step-down point (F270 TOBOR). Unresolved, but a known FL270 altitude anchor (last FL270 before the climb back)."
     },
     {
       "seq": 21, "ident": "RILED", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 37, "inbound_track_deg": null, "flight_level": "CLB", "field_elevation_ft": null,
+      "leg_distance_nm": 37, "inbound_track_deg": 90, "flight_level": "CLB", "field_elevation_ft": null,
       "ttm_raw": "4.52", "elapsed_minutes": 292,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Climb back toward FL390 begins. Unresolved (no OFP coordinate)."
     },
     {
       "seq": 22, "ident": "TOC", "airway_raw": "TOC", "fullname_raw": "N5223.0W01221.0", "fir_raw": null,
-      "leg_distance_nm": 61, "inbound_track_deg": null, "flight_level": "CLB", "field_elevation_ft": null,
+      "leg_distance_nm": 61, "inbound_track_deg": 96, "flight_level": "CLB", "field_elevation_ft": null,
       "ttm_raw": "4.59", "elapsed_minutes": 299,
       "latitude": 52.3833, "longitude": -12.35, "raw_coordinates": "N5223.0W01221.0",
       "source_page": 4, "note": "Third top of climb, back to FL390."
     },
     {
       "seq": 23, "ident": "EVRIN", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": "EGTT",
-      "leg_distance_nm": 217, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 217, "inbound_track_deg": 97, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "5.22", "elapsed_minutes": 322,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "London FIR. Unresolved, but a known FL390 altitude anchor."
     },
     {
       "seq": 24, "ident": "JETZI", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 102, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 102, "inbound_track_deg": 98, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "5.33", "elapsed_minutes": 333,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 25, "ident": "AMFUL", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 9, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 9, "inbound_track_deg": 101, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "5.34", "elapsed_minutes": 334,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 26, "ident": "CAWZE", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 62, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 62, "inbound_track_deg": 95, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "5.41", "elapsed_minutes": 341,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 27, "ident": "SIRIC", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 16, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 16, "inbound_track_deg": 97, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "5.42", "elapsed_minutes": 342,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Divergence point for the alternate DP SIRIC -> LFPG route (not included). Unresolved (no OFP coordinate)."
     },
     {
       "seq": 28, "ident": "BOGNA", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 63, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 63, "inbound_track_deg": 127, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "5.49", "elapsed_minutes": 349,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 29, "ident": "VEULE", "airway_raw": "UL612", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 61, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 61, "inbound_track_deg": 146, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "5.56", "elapsed_minutes": 356,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Joins airway UL612. Unresolved (no OFP coordinate)."
     },
     {
       "seq": 30, "ident": "TEPRI", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 115, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 115, "inbound_track_deg": 132, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "6.09", "elapsed_minutes": 369,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 31, "ident": "POGZI", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 9, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 9, "inbound_track_deg": 92, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "6.10", "elapsed_minutes": 370,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 32, "ident": "GELTA", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 42, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 42, "inbound_track_deg": 93, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "6.15", "elapsed_minutes": 375,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 33, "ident": "TOD", "airway_raw": "TOD", "fullname_raw": "N4806.4E00509.5", "fir_raw": null,
-      "leg_distance_nm": 50, "inbound_track_deg": null, "flight_level": "FL390", "field_elevation_ft": null,
+      "leg_distance_nm": 50, "inbound_track_deg": 117, "flight_level": "FL390", "field_elevation_ft": null,
       "ttm_raw": "6.20", "elapsed_minutes": 380,
       "latitude": 48.1067, "longitude": 5.1583, "raw_coordinates": "N4806.4E00509.5",
       "source_page": 4, "note": "Top of descent into Zurich."
     },
     {
       "seq": 34, "ident": "MANAG", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 1, "inbound_track_deg": null, "flight_level": "DSC", "field_elevation_ft": null,
+      "leg_distance_nm": 1, "inbound_track_deg": 121, "flight_level": "DSC", "field_elevation_ft": null,
       "ttm_raw": "6.20", "elapsed_minutes": 380,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 4, "note": "Unresolved (no OFP coordinate). Same TTM as seq 33 (1 nm leg, sub-minute) - shares an elapsed minute with TOD."
     },
     {
       "seq": 35, "ident": "ETP6", "airway_raw": "NON-EXT", "fullname_raw": "N4805.7E00512.9", "fir_raw": "ORYZRH",
-      "leg_distance_nm": 2, "inbound_track_deg": null, "flight_level": "DSC", "field_elevation_ft": null,
+      "leg_distance_nm": 2, "inbound_track_deg": 106, "flight_level": "DSC", "field_elevation_ft": null,
       "ttm_raw": "6.21", "elapsed_minutes": 381,
       "latitude": 48.095, "longitude": 5.215, "raw_coordinates": "N4805.7E00512.9",
       "source_page": 4, "note": "Most critical point for the critical fuel scenario per page 6. Last resolved point before the arrival runway."
     },
     {
       "seq": 36, "ident": "PEVIT", "airway_raw": "DCT", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 84, "inbound_track_deg": null, "flight_level": "DSC", "field_elevation_ft": null,
+      "leg_distance_nm": 84, "inbound_track_deg": 106, "flight_level": "DSC", "field_elevation_ft": null,
       "ttm_raw": "6.31", "elapsed_minutes": 391,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 5, "note": "Unresolved (no OFP coordinate)."
     },
     {
       "seq": 37, "ident": "BLM", "airway_raw": "DCT", "fullname_raw": "BALE MULHOU", "fir_raw": null,
-      "leg_distance_nm": 13, "inbound_track_deg": null, "flight_level": "DSC", "field_elevation_ft": null,
+      "leg_distance_nm": 13, "inbound_track_deg": 107, "flight_level": "DSC", "field_elevation_ft": null,
       "ttm_raw": "6.33", "elapsed_minutes": 393,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 5, "note": "Basel-Mulhouse VOR. Unresolved (no OFP coordinate)."
     },
     {
       "seq": 38, "ident": "LSZH14", "airway_raw": "BLM3G", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": 50, "inbound_track_deg": null, "flight_level": "GND", "field_elevation_ft": 1416,
+      "leg_distance_nm": 50, "inbound_track_deg": 110, "flight_level": "GND", "field_elevation_ft": 1417,
       "ttm_raw": "6.45", "elapsed_minutes": 405,
-      "latitude": 47.4647, "longitude": 8.5492, "raw_coordinates": "N4727.9E00832.9",
-      "source_page": 5, "note": "BLM3G STAR to runway 14 (GD 50). Last airborne row; TTM 6.45 matches the OFP TRIP time. RESOLVED from the LSZH reference point (ARP standing in for the RWY14 threshold); GND at field elevation 1416 ft. CONFIRM coordinate/elevation against your source. Reclassified from the source 'DSC' to GND so the descent closes to field elevation."
+      "latitude": 47.458056, "longitude": 8.548056, "raw_coordinates": null,
+      "source_page": 5, "note": "BLM3G STAR to runway 14 (GD 50). Last airborne row; TTM 6.45 matches the OFP TRIP time. RESOLVED from the LSZH reference point (ARP standing in for the RWY14 threshold); GND at field elevation. Reclassified from the source 'DSC' to GND so the descent closes to field elevation. Coordinate/elevation adopted from OurAirports (47.458056 / 8.548056 / 1417 ft); the AIP ARP is cited elsewhere as 47.4647 / 8.5492 / 1416 ft, ~0.4 nm away — on the ground at the end of the flight, so it cannot affect event timing."
     },
     {
       "seq": 39, "ident": "LSZH", "airway_raw": "TAXI", "fullname_raw": null, "fir_raw": null,
-      "leg_distance_nm": null, "inbound_track_deg": null, "flight_level": "GND", "field_elevation_ft": 1416,
+      "leg_distance_nm": null, "inbound_track_deg": null, "flight_level": "GND", "field_elevation_ft": 1417,
       "ttm_raw": null, "elapsed_minutes": null,
       "latitude": null, "longitude": null, "raw_coordinates": null,
       "source_page": 5, "note": "Zurich on-block gate row (null TTM). EXCLUDED from the airborne plan; taxi-in 0:04 not modelled."
