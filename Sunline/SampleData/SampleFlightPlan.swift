@@ -4,10 +4,13 @@ import SunlineCore
 /// SAMPLE DATA — scaffolding for the walking-skeleton checkpoint, **not** an import path.
 ///
 /// Loads the one bundled reference flight plan (LX19, KEWR→LSZH) from
-/// `lx19_ewr_zrh.json` — the same reconciled fixture the `SolarEventFinder` tests
-/// use — so a fresh launch reproduces the known transatlantic dawn. The plan is a
-/// fixed embedded resource: real flight-plan import (OFP parsing, dead reckoning) is
-/// a later module and deliberately absent here.
+/// `lx19_ewr_zrh.json` — a copy of the reconciled fixture the `SolarEventFinder` tests
+/// use — so a fresh launch reproduces the known transatlantic dawn. It does not parse a
+/// PDF, but it **must resolve the same waypoints the OFP import does**: this is the first
+/// thing a new user sees, so it applies the same construction the import applies —
+/// sub-minute time spreading then dead reckoning — over the same data. That parity is
+/// asserted in `SampleFixtureParityTests`; its absence let the bundled fixture silently
+/// lose its `inbound_track_deg` values, which stranded every dead-reckoned fix.
 ///
 /// The row → ``Waypoint`` mapping is a faithful copy of the loader in
 /// `SolarEventFinderTests`. That duplication is intentional: it is a second,
@@ -59,7 +62,15 @@ enum SampleFlightPlan {
                 inboundLegIsProcedure: OFPProcedureLeg.isProcedure(row.airwayRaw)
             )
         }
-        let plan = try FlightPlan(name: "LX19", anchor: takeoff, waypoints: waypoints)
+        // Recover sub-minute timing before building — the same step the OFP import runs
+        // inside `OFPFlightPlanBuilder.flightPlan`. The source quantises TTM to the whole
+        // minute, so a sub-minute leg (LX19's TOD#1 → MANAG, ~1 nm apart) prints one
+        // shared minute on both ends. Left tied, MANAG cannot be dead-reckoned without
+        // implying an infinite-ground-speed leg, so it would stay unresolved here while
+        // the imported plan resolves it — the sample would understate what the app does.
+        // See ``SunlineCore/CoincidentTimeSpreader``.
+        let (spread, _) = try CoincidentTimeSpreader.spread(waypoints)
+        let plan = try FlightPlan(name: "LX19", anchor: takeoff, waypoints: spread)
         // Dead-reckon the coordinate-less fixes (Part 2b): the map shows resolved
         // points and the event cards' gap warnings become magnitude-gated. Derived
         // coordinates are marked as such, so a re-import would merge, not overwrite.
