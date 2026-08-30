@@ -201,7 +201,9 @@ struct LibraryView: View {
         case .flightNumber:
             let l = FlightSummary.title(name: lhs.plan.name, source: lhs.source)
             let r = FlightSummary.title(name: rhs.plan.name, source: rhs.source)
-            return l.localizedCaseInsensitiveCompare(r) == .orderedAscending
+            // Compare the numeric portion as an integer so LX19 sorts before LX154,
+            // not after it (a plain string compare stops at the first differing digit).
+            return FlightNumberOrdering.compare(l, r) == .orderedAscending
         }
     }
 
