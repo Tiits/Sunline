@@ -2,14 +2,12 @@ import Foundation
 
 /// Where a saved flight's anchor (takeoff) came from.
 ///
-/// The three OFP bases plus the two non-OFP origins: an arbitrary time the user dialled
-/// in, and the bundled sample's fixed anchor.
+/// The three OFP bases plus the one non-OFP origin: an arbitrary time the user dialled in.
 public enum TakeoffSource: String, Sendable, Hashable, Codable {
     case scheduled
     case estimated
     case atc
     case manual
-    case sample
 
     /// The record-level source for a chosen OFP time base.
     public init(base: OFPTimeBaseKind) {

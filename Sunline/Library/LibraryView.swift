@@ -1,10 +1,9 @@
 import SunlineCore
 import SwiftUI
 
-/// Which flight the library has selected: the bundled sample, the current unsaved
-/// import, or a saved record by id.
+/// Which flight the library has selected: the current unsaved import, or a saved record
+/// by id.
 enum LibrarySelection: Hashable {
-    case sample
     case imported
     case saved(UUID)
 }
@@ -18,15 +17,17 @@ enum FlightSortField: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// The library sidebar: a list of saved flights, the current unsaved import if any, and
-/// the bundled sample — each row a flight number, route, date, and one-line event
-/// summary. Selection drives the detail pane (a push on iPhone). Saved flights can be
-/// sorted, searched, and deleted (via a deliberate long-press menu, never a swipe).
+/// The library sidebar: a list of saved flights and the current unsaved import if any —
+/// each row a flight number, route, date, and one-line event summary. When it holds
+/// nothing, a real empty state points at import. Selection drives the detail pane (a push
+/// on iPhone). Saved flights can be sorted, searched, and deleted. Delete is offered by
+/// both a long-press menu and a trailing swipe, but neither destroys anything directly:
+/// each routes to the parent's confirmation, which warns specifically when a flight
+/// carries observations.
 struct LibraryView: View {
     let store: FlightLibraryStore
     @Binding var selection: LibrarySelection?
     let pendingImport: ImportedFlight?
-    let samplePlan: FlightPlan?
     let importing: Bool
     let onImport: () -> Void
     /// Request deletion of a saved flight — the parent runs the confirmation.
@@ -38,6 +39,14 @@ struct LibraryView: View {
 
     private var isSearching: Bool {
         !searchText.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// The library has nothing to show: no saved flights, no unsaved import, no unreadable
+    /// files, and no active search. This is the fresh-install state now that the app ships
+    /// no bundled sample — a real empty state that points the crew at import.
+    private var isEmptyLibrary: Bool {
+        !isSearching && pendingImport == nil && store.flights.isEmpty
+            && store.unreadable.isEmpty && !importing
     }
 
     /// Saved flights after search filtering and the chosen sort.
@@ -82,20 +91,19 @@ struct LibraryView: View {
                                 Label("Delete…", systemImage: "trash")
                             }
                         }
+                        // A second route to the same confirmation, not a shortcut past
+                        // it: full swipe is disabled, so the swipe reveals a Delete
+                        // button that hands off to the parent's guarded prompt — a
+                        // flight with observations still gets its irreplaceable-data
+                        // warning.
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            Button(role: .destructive) {
+                                onDelete(flight)
+                            } label: {
+                                Label("Delete…", systemImage: "trash")
+                            }
+                        }
                     }
-                }
-            }
-
-            if !isSearching, let samplePlan {
-                Section("Sample") {
-                    row(
-                        title: FlightSummary.title(name: samplePlan.name, source: nil),
-                        route: FlightSummary.route(samplePlan),
-                        date: FlightSummary.dateLine(samplePlan),
-                        detail: "Bundled reference flight",
-                        badge: "Sample"
-                    )
-                    .tag(LibrarySelection.sample)
                 }
             }
 
@@ -114,13 +122,28 @@ struct LibraryView: View {
             }
         }
         .navigationTitle("Library")
+        // No explicit placement: on iOS 26 the system renders search as a bottom Liquid
+        // Glass capsule by default; on iOS 18–25 `.automatic` resolves to the top nav-bar
+        // drawer, exactly as before. Step 2 pins it always-visible on iOS 26 (below).
         .searchable(
-            text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic),
+            text: $searchText,
             prompt: "Flight number, origin, destination"
         )
         .overlay {
             if isSearching && visibleFlights.isEmpty {
                 ContentUnavailableView.search(text: searchText)
+            } else if isEmptyLibrary {
+                ContentUnavailableView {
+                    Label("No Flights", systemImage: "airplane")
+                } description: {
+                    Text("Import an OFP to compute its sunrise and sunset timing.")
+                } actions: {
+                    Button(action: onImport) {
+                        Label("Import OFP", systemImage: "square.and.arrow.down")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(importing)
+                }
             }
         }
         .toolbar {
@@ -133,6 +156,23 @@ struct LibraryView: View {
                 }
                 .disabled(importing)
             }
+            // iOS 26 only: pin the searchable field into the bottom bar so it stays
+            // always-visible (Settings-style), rather than the default capsule that
+            // minimises on scroll. Deliberately not `.searchToolbarBehavior(.minimize)`
+            // — that collapses the field, the opposite of what we want.
+            //
+            // `DefaultToolbarItem` is an iOS 26 SDK symbol, so it needs a COMPILE-time
+            // guard, not just a runtime one: `#available` gates the call on the device's
+            // OS, but the symbol must still exist in the SDK being built against. Older
+            // toolchains (CI builds on Xcode 16 / iOS 18 SDK) have no such symbol, so
+            // `#if compiler(>=6.2)` — the Swift version that ships with the Xcode 26 /
+            // iOS 26 SDK — compiles it only there. Below that, search falls back to
+            // `.searchable`'s `.automatic` top drawer, exactly as on iOS 18–25.
+            #if compiler(>=6.2)
+                if #available(iOS 26.0, *) {
+                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                }
+            #endif
         }
         .overlay {
             if importing {
@@ -187,7 +227,9 @@ struct LibraryView: View {
         case .flightNumber:
             let l = FlightSummary.title(name: lhs.plan.name, source: lhs.source)
             let r = FlightSummary.title(name: rhs.plan.name, source: rhs.source)
-            return l.localizedCaseInsensitiveCompare(r) == .orderedAscending
+            // Compare the numeric portion as an integer so LX19 sorts before LX154,
+            // not after it (a plain string compare stops at the first differing digit).
+            return FlightNumberOrdering.compare(l, r) == .orderedAscending
         }
     }
 

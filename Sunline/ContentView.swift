@@ -52,20 +52,6 @@ struct ContentView: View {
     /// If the user chose "replace", the ids to remove once the import is saved.
     @State private var pendingReplaceIDs: [UUID] = []
 
-    /// The bundled sample, loaded once. A load failure is surfaced, not hidden.
-    private let samplePlan: FlightPlan?
-    private let sampleLoadError: String?
-
-    init() {
-        do {
-            samplePlan = try SampleFlightPlan.lx19()
-            sampleLoadError = nil
-        } catch {
-            samplePlan = nil
-            sampleLoadError = String(describing: error)
-        }
-    }
-
     var body: some View {
         Group {
             if horizontalSizeClass == .compact {
@@ -158,7 +144,6 @@ struct ContentView: View {
             store: store,
             selection: $selection,
             pendingImport: pendingImport,
-            samplePlan: samplePlan,
             importing: importing,
             onImport: { showingImporter = true },
             onDelete: { pendingDelete = $0 }
@@ -198,16 +183,6 @@ struct ContentView: View {
     /// build the exact same ``FlightDetailView`` from the same three sources.
     @ViewBuilder private func flightDetail(for selection: LibrarySelection?) -> some View {
         switch selection {
-        case .sample:
-            if let samplePlan {
-                FlightDetailView(
-                    context: .sample(samplePlan), onSave: handleSave,
-                    reloadFromDisk: { store.reloadedFromDisk(id: $0) }
-                )
-                .id(LibrarySelection.sample)
-            } else {
-                errorState(sampleLoadError ?? "The bundled sample could not be loaded.")
-            }
         case .imported:
             if let pendingImport {
                 FlightDetailView(
@@ -239,14 +214,6 @@ struct ContentView: View {
             Label("No Flight Selected", systemImage: "airplane")
         } description: {
             Text("Pick a flight from the library, or import an OFP.")
-        }
-    }
-
-    private func errorState(_ text: String) -> some View {
-        ContentUnavailableView {
-            Label("Couldn’t load the flight", systemImage: "exclamationmark.triangle")
-        } description: {
-            Text(text)
         }
     }
 

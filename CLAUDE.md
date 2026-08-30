@@ -41,6 +41,16 @@ calculation in a view, it is in the wrong layer.
   no need to edit `project.pbxproj` to register them.
 - **Tests:** Swift Testing (`import Testing`, `@Test`, `#expect`), not XCTest.
   Every core module keeps at least one passing smoke test.
+- **Simulator verification is not allowed to route around a defect.** If driving
+  the running app needs a workaround to continue — scrolling from a margin to
+  dodge a control that eats the gesture, relaunching the app to revive a dead
+  screen, avoiding a button that misbehaves — that workaround **is the finding.**
+  Stop, establish causation (the cheap test is `git stash` + rebuild to see
+  whether it reproduces on the original), and report it before proceeding. Do not
+  silently adapt your steps and carry on: a bug worked around in a verification
+  pass is a bug shipped. This has bitten us — a timeline gesture that swallowed
+  vertical scroll, and a navigation dead-end, were each worked around across
+  multiple sessions and never reported.
 - **Stubs:** unimplemented domain methods are marked with a `// TODO` and either
   `fatalError` (non-throwing) or throw `SunlineCoreError.notImplemented`.
 - **Formatting:** `swift format` with the repo `.swift-format` (4-space indent,

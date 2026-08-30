@@ -24,12 +24,10 @@ final class FlightReportModel {
     /// Which base ``takeoff`` currently reflects. `.manual` once the crew dials a time.
     private(set) var takeoffSource: TakeoffSource
 
-    /// The OFP's time bases, offered as one-tap choices; empty for the sample.
+    /// The OFP's time bases, offered as one-tap choices; may be empty.
     let candidateTakeoffs: [SuggestedTakeoff]
-    /// The OFP identity this flight was imported from, or `nil` (sample).
+    /// The OFP identity this flight was imported from, or `nil`.
     let source: FlightPlanSource?
-    /// Whether this is the bundled sample rather than a real flight.
-    let isSample: Bool
     /// The record id if this flight is already in the library, else `nil`.
     private(set) var savedID: UUID?
     /// When the record was first written (saved flights only) — preserved so a
@@ -65,8 +63,8 @@ final class FlightReportModel {
     /// The report rendered through the shared formatter — the acceptance string.
     var reportText: String { report?.formattedText ?? "" }
 
-    /// Whether this flight can still be saved (not the sample, not already saved).
-    var canSave: Bool { savedID == nil && !isSample }
+    /// Whether this flight can still be saved (not already saved).
+    var canSave: Bool { savedID == nil }
 
     /// The base plan, at its own anchor. Mutated only by a waypoint edit (which changes
     /// the plan's geometry); the takeoff moves via ``takeoff`` and re-anchoring, leaving
@@ -79,7 +77,7 @@ final class FlightReportModel {
     private let persist: (SavedFlight) -> Void
     /// Re-reads a saved record straight from disk, so a persisted plan edit can re-seat
     /// the model on exactly what was written (see ``persistPlanEditIfSaved()``). Returns
-    /// `nil` for a flight with no file (the sample, an unsaved import).
+    /// `nil` for a flight with no file (an unsaved import).
     private let reloadFromDisk: (UUID) -> SavedFlight?
 
     /// A summary of the most recent bulk time shift this session, for the waypoint list's
@@ -106,7 +104,6 @@ final class FlightReportModel {
         self.takeoffSource = context.takeoffSource
         self.candidateTakeoffs = context.candidateTakeoffs
         self.source = context.source
-        self.isSample = context.isSample
         self.savedID = context.savedID
         self.savedAt = context.savedAt
         self.observations = context.observations

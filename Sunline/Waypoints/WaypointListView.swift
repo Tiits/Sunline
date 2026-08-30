@@ -15,9 +15,6 @@ struct WaypointListView: View {
     var body: some View {
         List {
             if let plan = model.plan {
-                if model.isSample {
-                    Section { sampleNotice }
-                }
                 if let shift = model.lastBulkShift {
                     Section { bulkShiftBanner(shift) }
                 }
@@ -44,17 +41,6 @@ struct WaypointListView: View {
         }
         .navigationTitle("Waypoints")
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    // MARK: - Sample notice (the "edits aren't saved" trap, made explicit)
-
-    private var sampleNotice: some View {
-        Label(
-            "Sample flight — edits preview live but aren't saved. Import an OFP to keep changes.",
-            systemImage: "flask"
-        )
-        .font(.footnote)
-        .foregroundStyle(.secondary)
     }
 
     // MARK: - Bulk-shift banner (session summary, not per-row)
