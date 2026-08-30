@@ -158,13 +158,21 @@ struct LibraryView: View {
             }
             // iOS 26 only: pin the searchable field into the bottom bar so it stays
             // always-visible (Settings-style), rather than the default capsule that
-            // minimises on scroll. Gated on availability; on iOS 18–25 this is skipped and
-            // `.searchable` falls back to its `.automatic` top drawer. Deliberately not
-            // `.searchToolbarBehavior(.minimize)` — that collapses the field, the opposite
-            // of what we want.
-            if #available(iOS 26.0, *) {
-                DefaultToolbarItem(kind: .search, placement: .bottomBar)
-            }
+            // minimises on scroll. Deliberately not `.searchToolbarBehavior(.minimize)`
+            // — that collapses the field, the opposite of what we want.
+            //
+            // `DefaultToolbarItem` is an iOS 26 SDK symbol, so it needs a COMPILE-time
+            // guard, not just a runtime one: `#available` gates the call on the device's
+            // OS, but the symbol must still exist in the SDK being built against. Older
+            // toolchains (CI builds on Xcode 16 / iOS 18 SDK) have no such symbol, so
+            // `#if compiler(>=6.2)` — the Swift version that ships with the Xcode 26 /
+            // iOS 26 SDK — compiles it only there. Below that, search falls back to
+            // `.searchable`'s `.automatic` top drawer, exactly as on iOS 18–25.
+            #if compiler(>=6.2)
+                if #available(iOS 26.0, *) {
+                    DefaultToolbarItem(kind: .search, placement: .bottomBar)
+                }
+            #endif
         }
         .overlay {
             if importing {
