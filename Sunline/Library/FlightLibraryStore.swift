@@ -5,11 +5,13 @@ import SunlineCore
 /// The on-disk flight library: one Codable JSON file per flight in the app's
 /// `Documents/Flights` directory.
 ///
-/// **Deletion is explicit and confirmed, never a swipe.** A saved flight can carry an
+/// **Deletion is always confirmed, never a bare gesture.** A saved flight can carry an
 /// observation made once at altitude that cannot be recreated, so ``delete(_:)`` exists
-/// but the *decision* to call it belongs to a deliberate, confirmed UI action — a
-/// context menu or a detail-screen button behind a confirmation — not a gesture that
-/// fires on a bumpy aircraft.
+/// but the *decision* to call it belongs to a deliberate, confirmed UI action. Several
+/// controls open that confirmation — a context menu, a detail-screen button, a trailing
+/// swipe (full-swipe disabled, so it reveals a Delete button rather than firing on a
+/// bumpy aircraft) — but each routes to the same prompt; none deletes on the gesture
+/// alone.
 @MainActor
 @Observable
 final class FlightLibraryStore {

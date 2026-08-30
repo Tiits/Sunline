@@ -18,10 +18,12 @@ enum FlightSortField: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// The library sidebar: a list of saved flights, the current unsaved import if any, and
-/// the bundled sample — each row a flight number, route, date, and one-line event
+/// The library sidebar: a list of saved flights and the current unsaved import if any,
+/// plus the bundled sample — each row a flight number, route, date, and one-line event
 /// summary. Selection drives the detail pane (a push on iPhone). Saved flights can be
-/// sorted, searched, and deleted (via a deliberate long-press menu, never a swipe).
+/// sorted, searched, and deleted. Delete is offered by both a long-press menu and a
+/// trailing swipe, but neither destroys anything directly: each routes to the parent's
+/// confirmation, which warns specifically when a flight carries observations.
 struct LibraryView: View {
     let store: FlightLibraryStore
     @Binding var selection: LibrarySelection?
@@ -76,6 +78,18 @@ struct LibraryView: View {
                         )
                         .tag(LibrarySelection.saved(flight.id))
                         .contextMenu {
+                            Button(role: .destructive) {
+                                onDelete(flight)
+                            } label: {
+                                Label("Delete…", systemImage: "trash")
+                            }
+                        }
+                        // A second route to the same confirmation, not a shortcut past
+                        // it: full swipe is disabled, so the swipe reveals a Delete
+                        // button that hands off to the parent's guarded prompt — a
+                        // flight with observations still gets its irreplaceable-data
+                        // warning.
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                             Button(role: .destructive) {
                                 onDelete(flight)
                             } label: {
