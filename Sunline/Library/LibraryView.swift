@@ -1,10 +1,9 @@
 import SunlineCore
 import SwiftUI
 
-/// Which flight the library has selected: the bundled sample, the current unsaved
-/// import, or a saved record by id.
+/// Which flight the library has selected: the current unsaved import, or a saved record
+/// by id.
 enum LibrarySelection: Hashable {
-    case sample
     case imported
     case saved(UUID)
 }
@@ -18,17 +17,17 @@ enum FlightSortField: String, CaseIterable, Identifiable {
     var id: String { rawValue }
 }
 
-/// The library sidebar: a list of saved flights and the current unsaved import if any,
-/// plus the bundled sample — each row a flight number, route, date, and one-line event
-/// summary. Selection drives the detail pane (a push on iPhone). Saved flights can be
-/// sorted, searched, and deleted. Delete is offered by both a long-press menu and a
-/// trailing swipe, but neither destroys anything directly: each routes to the parent's
-/// confirmation, which warns specifically when a flight carries observations.
+/// The library sidebar: a list of saved flights and the current unsaved import if any —
+/// each row a flight number, route, date, and one-line event summary. When it holds
+/// nothing, a real empty state points at import. Selection drives the detail pane (a push
+/// on iPhone). Saved flights can be sorted, searched, and deleted. Delete is offered by
+/// both a long-press menu and a trailing swipe, but neither destroys anything directly:
+/// each routes to the parent's confirmation, which warns specifically when a flight
+/// carries observations.
 struct LibraryView: View {
     let store: FlightLibraryStore
     @Binding var selection: LibrarySelection?
     let pendingImport: ImportedFlight?
-    let samplePlan: FlightPlan?
     let importing: Bool
     let onImport: () -> Void
     /// Request deletion of a saved flight — the parent runs the confirmation.
@@ -40,6 +39,14 @@ struct LibraryView: View {
 
     private var isSearching: Bool {
         !searchText.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// The library has nothing to show: no saved flights, no unsaved import, no unreadable
+    /// files, and no active search. This is the fresh-install state now that the app ships
+    /// no bundled sample — a real empty state that points the crew at import.
+    private var isEmptyLibrary: Bool {
+        !isSearching && pendingImport == nil && store.flights.isEmpty
+            && store.unreadable.isEmpty && !importing
     }
 
     /// Saved flights after search filtering and the chosen sort.
@@ -100,19 +107,6 @@ struct LibraryView: View {
                 }
             }
 
-            if !isSearching, let samplePlan {
-                Section("Sample") {
-                    row(
-                        title: FlightSummary.title(name: samplePlan.name, source: nil),
-                        route: FlightSummary.route(samplePlan),
-                        date: FlightSummary.dateLine(samplePlan),
-                        detail: "Bundled reference flight",
-                        badge: "Sample"
-                    )
-                    .tag(LibrarySelection.sample)
-                }
-            }
-
             if !isSearching, !store.unreadable.isEmpty {
                 Section("Unreadable files") {
                     ForEach(store.unreadable) { file in
@@ -138,6 +132,18 @@ struct LibraryView: View {
         .overlay {
             if isSearching && visibleFlights.isEmpty {
                 ContentUnavailableView.search(text: searchText)
+            } else if isEmptyLibrary {
+                ContentUnavailableView {
+                    Label("No Flights", systemImage: "airplane")
+                } description: {
+                    Text("Import an OFP to compute its sunrise and sunset timing.")
+                } actions: {
+                    Button(action: onImport) {
+                        Label("Import OFP", systemImage: "square.and.arrow.down")
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(importing)
+                }
             }
         }
         .toolbar {

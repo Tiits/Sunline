@@ -157,12 +157,6 @@ struct FlightDetailView: View {
                 .font(.footnote)
                 .foregroundStyle(.secondary)
 
-            if model.isSample {
-                Label("Sample data", systemImage: "flask")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-
             // Re-anchoring a flight that already carries observations is allowed, but say
             // what it does: the computed times and deltas recalculate; observed times don't.
             if model.isSaved, !model.observations.isEmpty {

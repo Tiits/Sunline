@@ -42,7 +42,6 @@ enum FlightSummary {
         case .estimated: return "estimated off-block + taxi"
         case .atc: return "ATC EOBT + taxi"
         case .manual: return "manual time"
-        case .sample: return "sample"
         }
     }
 
@@ -53,7 +52,6 @@ enum FlightSummary {
         case .estimated: return "estimated"
         case .atc: return "ATC"
         case .manual: return "manual"
-        case .sample: return "sample"
         }
     }
 
