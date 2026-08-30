@@ -29,6 +29,14 @@ struct FlightTimelineView: View {
     @ScaledMetric(relativeTo: .body) private var bandHeight: CGFloat = 60
     @ScaledMetric(relativeTo: .body) private var markerSize: CGFloat = 22
 
+    /// A scrub is horizontal by nature, so the drag commits to one of two roles on its
+    /// first movement and holds it until the finger lifts: `.scrubbing` moves the
+    /// cursor, `.deferred` bows out so a predominantly-vertical drag reaches the
+    /// enclosing ScrollView instead. Without this the band's drag gesture swallowed
+    /// every vertical drag and the flight page couldn't be scrolled over the timeline.
+    private enum ScrubPhase { case idle, scrubbing, deferred }
+    @State private var scrubPhase: ScrubPhase = .idle
+
     private var totalSeconds: TimeInterval { max(1, endTime.timeIntervalSince(startTime)) }
 
     /// Markers ride the upper part of the band; the to-scale uncertainty bar rides the
@@ -69,11 +77,33 @@ struct FlightTimelineView: View {
                 }
                 .contentShape(Rectangle())
                 .gesture(
-                    DragGesture(minimumDistance: 0)
+                    // A small minimumDistance lets the enclosing ScrollView win a
+                    // vertical drag; the direction check then keeps only the horizontal
+                    // ones. Once committed to scrubbing we snap the cursor to the finger
+                    // straight away, so it still feels immediate despite the tiny
+                    // initial threshold.
+                    DragGesture(minimumDistance: 6)
                         .onChanged { value in
-                            let fraction = min(1, max(0, value.location.x / max(1, width)))
-                            selectedTime = startTime.addingTimeInterval(totalSeconds * fraction)
+                            switch scrubPhase {
+                            case .deferred:
+                                return
+                            case .idle:
+                                guard
+                                    abs(value.translation.width)
+                                        >= abs(value.translation.height)
+                                else {
+                                    scrubPhase = .deferred
+                                    return
+                                }
+                                scrubPhase = .scrubbing
+                                fallthrough
+                            case .scrubbing:
+                                let fraction = min(1, max(0, value.location.x / max(1, width)))
+                                selectedTime = startTime.addingTimeInterval(
+                                    totalSeconds * fraction)
+                            }
                         }
+                        .onEnded { _ in scrubPhase = .idle }
                 )
             }
             .frame(height: bandHeight)
