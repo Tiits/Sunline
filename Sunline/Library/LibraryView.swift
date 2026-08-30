@@ -128,8 +128,11 @@ struct LibraryView: View {
             }
         }
         .navigationTitle("Library")
+        // No explicit placement: on iOS 26 the system renders search as a bottom Liquid
+        // Glass capsule by default; on iOS 18–25 `.automatic` resolves to the top nav-bar
+        // drawer, exactly as before. Step 2 pins it always-visible on iOS 26 (below).
         .searchable(
-            text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic),
+            text: $searchText,
             prompt: "Flight number, origin, destination"
         )
         .overlay {
@@ -146,6 +149,15 @@ struct LibraryView: View {
                     Label("Import OFP", systemImage: "square.and.arrow.down")
                 }
                 .disabled(importing)
+            }
+            // iOS 26 only: pin the searchable field into the bottom bar so it stays
+            // always-visible (Settings-style), rather than the default capsule that
+            // minimises on scroll. Gated on availability; on iOS 18–25 this is skipped and
+            // `.searchable` falls back to its `.automatic` top drawer. Deliberately not
+            // `.searchToolbarBehavior(.minimize)` — that collapses the field, the opposite
+            // of what we want.
+            if #available(iOS 26.0, *) {
+                DefaultToolbarItem(kind: .search, placement: .bottomBar)
             }
         }
         .overlay {
