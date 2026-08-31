@@ -17,7 +17,7 @@ struct ImportErrorView: View {
                         .font(.headline)
                         .foregroundStyle(.red)
 
-                    Text("The import stopped at the \(failure.stage.rawValue.lowercased()) stage.")
+                    Text(subtitle)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
 
@@ -36,11 +36,9 @@ struct ImportErrorView: View {
                     }
                     .buttonStyle(.borderedProminent)
 
-                    Text(
-                        "Every OFP but the reference is new territory. The stage and the identifier above are enough to fix the parser without the document in hand."
-                    )
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
+                    Text(explanation)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
                 }
                 .padding()
             }
@@ -52,5 +50,22 @@ struct ImportErrorView: View {
                 }
             }
         }
+    }
+
+    /// One line under the stage title. A flight transfer is not an OFP-pipeline stage, so it
+    /// gets its own phrasing rather than "stopped at the transfer stage".
+    private var subtitle: String {
+        failure.stage == .transfer
+            ? "This saved-flight file couldn’t be imported."
+            : "The import stopped at the \(failure.stage.rawValue.lowercased()) stage."
+    }
+
+    /// The trailing note. OFP failures are usually fixed from a screenshot without the
+    /// document; a transfer failure is almost always a version mismatch the receiver can do
+    /// nothing about but understand — so each gets an apt explanation.
+    private var explanation: String {
+        failure.stage == .transfer
+            ? "This is a Sunline flight from another device. It couldn’t be read into this library — most often because it was written by a newer version of the app. The details above say exactly why."
+            : "Every OFP but the reference is new territory. The stage and the identifier above are enough to fix the parser without the document in hand."
     }
 }

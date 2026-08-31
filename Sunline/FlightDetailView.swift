@@ -68,13 +68,16 @@ struct FlightDetailView: View {
                     }
                 }
             }
-            if model.isSaved, let savedID = model.savedID, let onDelete {
+            if model.isSaved, let savedID = model.savedID {
                 ToolbarItem(placement: .primaryAction) {
                     Menu {
-                        Button(role: .destructive) {
-                            onDelete(savedID)
-                        } label: {
-                            Label("Delete Flight…", systemImage: "trash")
+                        shareButton
+                        if let onDelete {
+                            Button(role: .destructive) {
+                                onDelete(savedID)
+                            } label: {
+                                Label("Delete Flight…", systemImage: "trash")
+                            }
                         }
                     } label: {
                         Label("More", systemImage: "ellipsis.circle")
@@ -102,6 +105,23 @@ struct FlightDetailView: View {
                 onDelete: existing.map { existing in { model.deleteObservation(id: existing.id) } }
             )
             .presentationDetents([.large])
+        }
+    }
+
+    // MARK: - Share (export)
+
+    /// Share this saved flight as its `SavedFlight` JSON through the standard share sheet —
+    /// AirDrop, Mail, Files. The file is written under a recognisable name (flight number and
+    /// date) the moment the menu opens; the transfer is byte-for-byte, the same bytes the
+    /// library stores. Shown only for a saved flight, so there is always a finished record to
+    /// share (an unsaved import has nothing on disk yet).
+    @ViewBuilder private var shareButton: some View {
+        if let snapshot = model.snapshot(),
+            let url = try? FlightExport.writeTemporaryFile(for: snapshot)
+        {
+            ShareLink(item: url) {
+                Label("Share Flight…", systemImage: "square.and.arrow.up")
+            }
         }
     }
 
