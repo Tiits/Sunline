@@ -8,8 +8,8 @@ enum LibrarySelection: Hashable {
     case saved(UUID)
 }
 
-/// How the saved-flight list is ordered. The library holds tens of flights, so this
-/// stays deliberately small.
+/// How the saved-flight list is ordered. The library holds tens of flights, so this stays
+/// deliberately small. Its field and direction persist across launches via ``AppSettings``.
 enum FlightSortField: String, CaseIterable, Identifiable {
     case flightDate = "Flight date"
     case flightNumber = "Flight number"
@@ -33,9 +33,9 @@ struct LibraryView: View {
     /// Request deletion of a saved flight — the parent runs the confirmation.
     let onDelete: (SavedFlight) -> Void
 
+    @Environment(AppSettings.self) private var settings
     @State private var searchText = ""
-    @State private var sortField: FlightSortField = .flightDate
-    @State private var sortAscending = false  // flight date, newest first
+    @State private var showingSettings = false
 
     private var isSearching: Bool {
         !searchText.trimmingCharacters(in: .whitespaces).isEmpty
@@ -150,6 +150,13 @@ struct LibraryView: View {
             ToolbarItem(placement: .topBarLeading) {
                 sortMenu
             }
+            ToolbarItem(placement: .topBarLeading) {
+                Button {
+                    showingSettings = true
+                } label: {
+                    Label("Settings", systemImage: "gearshape")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button(action: onImport) {
                     Label("Import OFP", systemImage: "square.and.arrow.down")
@@ -188,17 +195,25 @@ struct LibraryView: View {
                     .background(.regularMaterial, in: .rect(cornerRadius: 12))
             }
         }
+        .sheet(isPresented: $showingSettings) {
+            // Re-inject the settings object: sheet content roots a new presentation, and the
+            // screen reads `AppSettings` from the environment, so hand it across explicitly
+            // rather than relying on implicit inheritance.
+            SettingsView()
+                .environment(settings)
+        }
     }
 
     private var sortMenu: some View {
-        Menu {
-            Picker("Sort by", selection: $sortField) {
+        @Bindable var settings = settings
+        return Menu {
+            Picker("Sort by", selection: $settings.librarySortField) {
                 ForEach(FlightSortField.allCases) { field in
                     Text(field.rawValue).tag(field)
                 }
             }
             Divider()
-            Picker("Order", selection: $sortAscending) {
+            Picker("Order", selection: $settings.librarySortAscending) {
                 Text("Ascending").tag(true)
                 Text("Descending").tag(false)
             }
@@ -225,8 +240,8 @@ struct LibraryView: View {
     /// A proper comparator: operands are swapped to reverse, so it stays a strict weak
     /// ordering rather than negating a `<` (which mishandles ties).
     private func ordering(_ a: SavedFlight, _ b: SavedFlight) -> Bool {
-        let (lhs, rhs) = sortAscending ? (a, b) : (b, a)
-        switch sortField {
+        let (lhs, rhs) = settings.librarySortAscending ? (a, b) : (b, a)
+        switch settings.librarySortField {
         case .flightDate:
             return lhs.plan.startTime < rhs.plan.startTime
         case .saved:

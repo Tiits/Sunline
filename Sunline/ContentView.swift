@@ -24,6 +24,11 @@ struct ContentView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
     @State private var store = FlightLibraryStore()
+    /// The app's three persistent settings, created once here and injected into the
+    /// environment so the library, its settings screen, and this view share one source of
+    /// truth. Owns the appearance override applied at the root and the default OFP time base
+    /// consumed by import.
+    @State private var settings = AppSettings()
     /// The active flight: source of truth for what the detail shows and (on iPad) which
     /// sidebar row is highlighted. Import, save, and delete drive navigation through this.
     @State private var selection: LibrarySelection?
@@ -150,6 +155,10 @@ struct ContentView: View {
                 autoImportIfRequested()
             #endif
         }
+        // The appearance override, applied at the app's root: `.system` resolves to `nil`,
+        // which defers to the device; `.light`/`.dark` pin Sunline regardless of iOS.
+        .preferredColorScheme(settings.appearance.colorScheme)
+        .environment(settings)
     }
 
     #if DEBUG
@@ -298,7 +307,8 @@ struct ContentView: View {
     /// The OFP pipeline: import the PDF off the main actor, open it unsaved for preview, and
     /// surface a probable duplicate for the crew to resolve at Save.
     private func importOFP(url: URL, filename: String) async throws {
-        let imported = try await OFPImportService.load(pdfURL: url, filename: filename)
+        let imported = try await OFPImportService.load(
+            pdfURL: url, filename: filename, preferredBase: settings.defaultOFPTimeBase)
         pendingImport = imported
         selection = .imported
         // Re-importing a later release of the same flight is expected; never let two records
