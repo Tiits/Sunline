@@ -33,21 +33,27 @@ enum OFPImportService {
     ///
     /// `nonisolated` throughout: the app target defaults to main-actor isolation, but
     /// this work must run off it — extraction is the reason the milestone exists.
-    nonisolated static func load(pdfURL: URL, filename: String) async throws -> ImportedFlight {
+    ///
+    /// `preferredBase` is the OFP time base to anchor the takeoff from — the user's
+    /// persisted default. It is honoured only when the OFP carries that base; otherwise the
+    /// pipeline falls back to scheduled, then to whatever base is present (see `runPipeline`).
+    nonisolated static func load(
+        pdfURL: URL, filename: String, preferredBase: OFPTimeBaseKind = .scheduled
+    ) async throws -> ImportedFlight {
         // Hold the security scope across the whole read (process-wide, so it is valid
         // from the background task that actually opens the file).
         let didAccess = pdfURL.startAccessingSecurityScopedResource()
         defer { if didAccess { pdfURL.stopAccessingSecurityScopedResource() } }
         return try await Task.detached(priority: .userInitiated) {
-            try runPipeline(pdfURL: pdfURL, filename: filename)
+            try runPipeline(pdfURL: pdfURL, filename: filename, preferredBase: preferredBase)
         }.value
     }
 
     // MARK: - Pipeline
 
-    nonisolated private static func runPipeline(pdfURL: URL, filename: String) throws
-        -> ImportedFlight
-    {
+    nonisolated private static func runPipeline(
+        pdfURL: URL, filename: String, preferredBase: OFPTimeBaseKind
+    ) throws -> ImportedFlight {
         let clock = ContinuousClock()
         let start = clock.now
 
@@ -84,8 +90,13 @@ enum OFPImportService {
 
         // 4. Plan construction + dead reckoning.
         let candidates = OFPFlightPlanBuilder.suggestedTakeoffs(from: reconciled.header)
+        // Anchor from the user's preferred base when the OFP carries it; otherwise fall back
+        // to scheduled (the historical default), then to whatever base is present. The crew
+        // can still switch bases on the flight screen in one tap.
         guard
-            let anchorBase = candidates.first(where: { $0.base == .scheduled }) ?? candidates.first
+            let anchorBase = candidates.first(where: { $0.base == preferredBase })
+                ?? candidates.first(where: { $0.base == .scheduled })
+                ?? candidates.first
         else {
             throw ImportFailure(
                 stage: .planConstruction,
