@@ -164,10 +164,17 @@ struct LibraryView: View {
             // `DefaultToolbarItem` is an iOS 26 SDK symbol, so it needs a COMPILE-time
             // guard, not just a runtime one: `#available` gates the call on the device's
             // OS, but the symbol must still exist in the SDK being built against. Older
-            // toolchains (CI builds on Xcode 16 / iOS 18 SDK) have no such symbol, so
-            // `#if compiler(>=6.2)` — the Swift version that ships with the Xcode 26 /
-            // iOS 26 SDK — compiles it only there. Below that, search falls back to
-            // `.searchable`'s `.automatic` top drawer, exactly as on iOS 18–25.
+            // toolchains have no such symbol, so `#if compiler(>=6.2)` — the Swift version
+            // that ships with the Xcode 26 / iOS 26 SDK — compiles it only there. Below
+            // that, search falls back to `.searchable`'s `.automatic` top drawer, exactly
+            // as on iOS 18–25.
+            //
+            // The false branch is a *compatibility shim so an older SDK can still compile
+            // this file* — it is not a shipped product configuration. Release builds are
+            // archived from Xcode 26+, where the guard is always true, so the bottom-bar
+            // path is the one that actually ships. CI builds on macos-26 for the same
+            // reason (see `.github/workflows/ci.yml`); do not mistake the fallback for a
+            // supported runtime path.
             #if compiler(>=6.2)
                 if #available(iOS 26.0, *) {
                     DefaultToolbarItem(kind: .search, placement: .bottomBar)

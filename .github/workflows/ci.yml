@@ -11,15 +11,27 @@ concurrency:
 jobs:
   build-and-test:
     name: Build & Test
-    runs-on: macos-15
+    # macos-26 so CI builds against the Xcode 26 / iOS 26 SDK toolchain the app
+    # actually ships on (TestFlight archives come from local Xcode 26.6). On the
+    # older macos-15 default (Xcode 16.4, Swift 6.1) the `#if compiler(>=6.2)`
+    # guard is false, so CI never compiled the iOS 26 code path — green on a
+    # configuration nobody runs. The iOS 18 fallback branch is only a compat shim
+    # for old-SDK compilation, not a shipped product path, so it is not built here.
+    runs-on: macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Print the toolchain up front. Runner images rotate their default Xcode, so
+      # macos-26 will drift off 26.6 eventually; logging it (plus the selected SDK)
+      # turns a future toolchain mismatch into a visible line in the log rather
+      # than a mystery failure.
       - name: Show toolchain versions
         run: |
-          swift --version
           xcodebuild -version
+          swift --version
+          echo "Selected Xcode: $(xcode-select -p)"
+          echo "iphonesimulator SDK: $(xcrun --sdk iphonesimulator --show-sdk-version)"
 
       - name: Build SunlineCore
         run: make package-build

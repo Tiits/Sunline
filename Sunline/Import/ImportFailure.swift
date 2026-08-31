@@ -10,13 +10,17 @@ import SunlineCore
 /// the ICAO that was not found. "Import failed" alone is useless.
 struct ImportFailure: Error, Identifiable {
 
-    /// The pipeline stage that failed, in the order the spec names them.
+    /// The pipeline stage that failed, in the order the spec names them. ``transfer`` is
+    /// the odd one out — not an OFP-pipeline stage but a flight *import* that could not be
+    /// read (a saved flight from another device, e.g. one written by a newer app) — kept
+    /// here so a transfer failure reuses the same staged, copyable error screen.
     enum Stage: String {
         case extraction = "Extraction"
         case tableLocation = "Table location"
         case rowParsing = "Row parsing"
         case reconciliation = "Reconciliation"
         case planConstruction = "Plan construction"
+        case transfer = "Transfer"
     }
 
     let id = UUID()
