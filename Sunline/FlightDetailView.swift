@@ -346,6 +346,8 @@ struct FlightDetailView: View {
                 .font(.footnote.monospacedDigit())
                 .foregroundStyle(.secondary)
 
+                mapPerformanceRow
+
                 if let matches = model.reloadMatchesStored() {
                     Label(
                         matches
@@ -370,6 +372,25 @@ struct FlightDetailView: View {
         }
         .font(.subheadline)
         .tint(.secondary)
+    }
+
+    /// Map render budget. The worst rotation frame is the number that matters: a value
+    /// over 16.7 ms (one dropped frame at 60 Hz) on device is the trigger to fall back to
+    /// the 110m coastline — see ``LandGeometry/mapResolution``. Read it on device, not the
+    /// simulator (which runs near desktop speed).
+    @ViewBuilder private var mapPerformanceRow: some View {
+        let worstMs = model.mapRotateWorstMicroseconds / 1000
+        let overBudget = worstMs > 16.7
+        VStack(alignment: .leading, spacing: 2) {
+            Text(
+                "Map (\(LandGeometry.mapResolution)): scrub \(model.mapScrubMicroseconds / 1000, format: .number.precision(.fractionLength(2))) ms · rotate \(model.mapRotateMeanMicroseconds / 1000, format: .number.precision(.fractionLength(2))) ms"
+            )
+            let worstText = String(format: "Rotate, worst frame: %.2f ms", worstMs)
+            Text(worstText + (overBudget ? " — over the 16.7 ms 60 fps budget" : ""))
+                .foregroundStyle(overBudget ? Color.orange : Color.secondary)
+        }
+        .font(.footnote.monospacedDigit())
+        .foregroundStyle(.secondary)
     }
 
     private func sourceSummary(_ source: FlightPlanSource) -> some View {

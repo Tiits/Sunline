@@ -1,17 +1,24 @@
 import SunlineCore
 import SwiftUI
 
-/// An offline orthographic globe of the flight: land, the great-circle route, the
-/// solar-event markers, and — following the scrubbed instant — the day/night
-/// terminator and the aircraft's position.
+/// The flight page's **preview** of the route globe: land, the great-circle route, the
+/// solar-event markers, and — following the scrubbed instant — the day/night terminator
+/// and the aircraft's position.
 ///
-/// The globe can be spun: drag to rotate the projection centre in longitude and
-/// latitude (clamped so the poles never flip), double-tap to snap back to the route
-/// midpoint. Rotation invalidates every projected coordinate, so the scene is
-/// re-projected from cached, centre-independent source geometry each time the centre
-/// moves — 5,129 land vertices plus the route and markers, measured and surfaced in the
-/// diagnostics panel. Scrubbing time, which leaves the centre fixed, still only
-/// recomputes the terminator and aircraft — a few hundred points.
+/// This preview is deliberately **non-interactive**. The orthographic globe rotates by
+/// consuming drags in *both* axes, which is irreconcilable with the page needing to
+/// scroll under the same finger — so the preview gives up its gestures entirely and the
+/// page scrolls normally from anywhere over it. It stays fully **live**: the terminator
+/// and aircraft still follow the timeline scrub, the app's best moment. Tapping it opens
+/// ``FullScreenMapView``, where rotation and pinch-zoom live; a small expand glyph is the
+/// quiet affordance that it is more than a picture.
+///
+/// The preview always shows the default centre and 1× zoom — full-screen state never
+/// leaks back here, because predictable beats clever.
+///
+/// It also owns the map's **performance diagnostics** (scrub, rotate-mean, rotate-worst),
+/// surfaced in the diagnostic panel: the numbers that decide whether the shipped 50m
+/// coastline (see ``LandGeometry/mapResolution``) holds 60 fps during a rotation drag.
 struct RouteMapView: View {
     let plan: FlightPlan
     let report: SolarEventReport
@@ -20,88 +27,69 @@ struct RouteMapView: View {
     let model: FlightReportModel
 
     /// Land is the same for every flight, so it is loaded once for the whole app.
-    private static let land = LandGeometry.bundled()
+    static let land = LandGeometry.bundled()
 
     /// Centre-independent source geometry (coordinates), rebuilt only when the report
-    /// changes. Projected into `scene` on every centre change.
+    /// changes. Projected into `scene` once, at the default centre.
     @State private var source: MapSource?
-    /// The scene projected for `center`, cached so a time scrub (centre unchanged) does
-    /// not re-project the land.
+    /// The scene projected at the default centre. The preview never rotates, so this is
+    /// projected once and only re-scrubbed thereafter.
     @State private var scene: MapScene?
-    /// The projection centre — the route midpoint until the globe is dragged.
-    @State private var center: Coordinate?
-    /// The centre a drag started from, so the whole drag is measured from one anchor.
-    @State private var dragAnchor: Coordinate?
-
-    @Environment(\.colorScheme) private var colorScheme
-
-    @ScaledMetric(relativeTo: .body) private var markerSize: CGFloat = 18
-    @ScaledMetric(relativeTo: .body) private var aircraftSize: CGFloat = 13
+    /// Whether the full-screen view is showing.
+    @State private var showingFullScreen = false
 
     var body: some View {
         GeometryReader { geo in
             let layout = MapLayout(size: geo.size)
-            let selected = model.selectedTime
             ZStack {
-                Canvas { context, _ in
-                    guard let scene else { return }
-                    draw(scene: scene, at: selected, layout: layout, into: &context)
-                }
                 if let scene {
-                    eventMarkers(scene: scene, layout: layout)
-                    aircraft(scene: scene, at: selected, layout: layout)
+                    GlobeCanvas(
+                        plan: plan, scene: scene, instant: model.selectedTime, layout: layout,
+                        terminatorSamples: MapScene.terminatorSampleCount)
                 }
+                expandAffordance
             }
             .contentShape(Rectangle())
-            .gesture(rotationGesture(radius: layout.radius))
-            .onTapGesture(count: 2) { resetCenter() }
+            // A plain tap opens the full-screen view; no drag or double-tap gesture, so
+            // the enclosing ScrollView keeps every drag.
+            .onTapGesture { showingFullScreen = true }
         }
         .frame(height: 340)
         .frame(maxWidth: .infinity)
         .accessibilityElement()
         .accessibilityLabel(accessibilityLabel)
-        .accessibilityAddTraits(.allowsDirectInteraction)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint("Opens the full-screen map. Rotate, zoom and scrub there.")
         .onChange(of: report, initial: true) { _, _ in rebuildSource() }
-        .onChange(of: center) { _, _ in reproject() }
+        .fullScreenCover(isPresented: $showingFullScreen) {
+            if let source {
+                FullScreenMapView(plan: plan, report: report, model: model, source: source)
+            }
+        }
+    }
+
+    /// A quiet corner glyph so the live-but-still preview doesn't read as inert: it says
+    /// "there is more here" without competing with the globe.
+    private var expandAffordance: some View {
+        VStack {
+            HStack {
+                Spacer()
+                Image(systemName: "arrow.up.left.and.arrow.down.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                    .padding(6)
+                    .background(.background.opacity(0.7), in: Circle())
+                    .padding(8)
+            }
+            Spacer()
+        }
+        .allowsHitTesting(false)
     }
 
     private var accessibilityLabel: String {
         "Route globe from \(plan.departure?.identifier ?? "departure") to "
             + "\(plan.arrival?.identifier ?? "arrival"), with the day/night terminator and "
-            + "the aircraft at the selected time. Drag to rotate; double-tap to recentre."
-    }
-
-    // MARK: - Rotation
-
-    /// Drag the globe to move the projection centre: horizontal drag rotates longitude,
-    /// vertical drag rotates latitude, at roughly 90° per disc radius of travel. Latitude
-    /// is clamped short of the poles so the globe never flips through them.
-    private func rotationGesture(radius: CGFloat) -> some Gesture {
-        DragGesture(minimumDistance: 8)
-            .onChanged { value in
-                guard let source else { return }
-                let anchor = dragAnchor ?? center ?? source.defaultCenter
-                if dragAnchor == nil { dragAnchor = anchor }
-                let gain = 90.0
-                let scale = Double(max(1, radius))
-                let deltaLongitude = -Double(value.translation.width) / scale * gain
-                let deltaLatitude = Double(value.translation.height) / scale * gain
-                center = Coordinate(
-                    latitude: min(89, max(-89, anchor.latitude + deltaLatitude)),
-                    longitude: Self.wrapLongitude(anchor.longitude + deltaLongitude))
-            }
-            .onEnded { _ in dragAnchor = nil }
-    }
-
-    private func resetCenter() {
-        guard let source else { return }
-        dragAnchor = nil
-        center = source.defaultCenter
-    }
-
-    private static func wrapLongitude(_ value: Double) -> Double {
-        let wrapped = (value + 540).truncatingRemainder(dividingBy: 360)
-        return (wrapped < 0 ? wrapped + 360 : wrapped) - 180
+            + "the aircraft at the selected time."
     }
 
     // MARK: - Scene lifecycle
@@ -109,25 +97,50 @@ struct RouteMapView: View {
     private func rebuildSource() {
         let built = MapSource.build(plan: plan, report: report, land: Self.land)
         source = built
-        center = built.defaultCenter
         scene = built.scene(center: built.defaultCenter)
-        measureScrubCost()
-        measureReprojectCost()
+        MapPerformance.measure(source: built, plan: plan, into: model)
     }
+}
 
-    private func reproject() {
-        guard let source, let center else { return }
-        scene = source.scene(center: center)
+// MARK: - Shared globe rendering
+
+/// The globe drawn for one ``MapScene`` and one instant — land, day/night terminator,
+/// route, event markers and the aircraft. Shared verbatim by the flight-page preview and
+/// the full-screen view, so the two can never render the globe differently; only their
+/// gestures, zoom and chrome differ.
+///
+/// `terminatorSamples` scales the day/night boundary's point count with zoom: 180 points
+/// span the whole disc at 1×, but a 6× view sees only ~1/6 of that arc, so the caller
+/// raises the count to keep the terminator smooth where it is magnified (it is one small
+/// circle — a few hundred extra points cost nothing next to the coastline).
+struct GlobeCanvas: View {
+    let plan: FlightPlan
+    let scene: MapScene
+    let instant: Date
+    let layout: MapLayout
+    let terminatorSamples: Int
+
+    @Environment(\.colorScheme) private var colorScheme
+    @ScaledMetric(relativeTo: .body) private var markerSize: CGFloat = 18
+    @ScaledMetric(relativeTo: .body) private var aircraftSize: CGFloat = 13
+
+    var body: some View {
+        ZStack {
+            Canvas { context, _ in draw(into: &context) }
+            eventMarkers
+            aircraft
+        }
     }
 
     // MARK: - Canvas layers
 
-    private func draw(
-        scene: MapScene, at instant: Date, layout: MapLayout, into context: inout GraphicsContext
-    ) {
+    private func draw(into context: inout GraphicsContext) {
         let disc = Path(ellipseIn: layout.discRect)
 
-        // Ocean base, then everything clipped to the globe's edge.
+        // Ocean base, then everything clipped to the globe's edge. Zoomed in, the disc is
+        // larger than the screen and this clip lands off-screen; the view's own bounds do
+        // the visible clipping, and the rim-closed coastline/terminator geometry that sits
+        // out near radius 1 stays off-screen — no stray chords appear in the viewport.
         context.fill(disc, with: .color(Self.oceanColor))
         var globe = context
         globe.clip(to: disc)
@@ -144,7 +157,8 @@ struct RouteMapView: View {
         // boundary between the two fills *is* the terminator; it needs no separate stroke,
         // which from a night-side view would wrap the fully-visible terminator ring into a
         // distracting loop.
-        let frame = scene.frameGeometry(at: instant, plan: plan)
+        let frame = scene.frameGeometry(
+            at: instant, plan: plan, terminatorSamples: terminatorSamples)
         if let cap = frame.cap {
             var capPath = Path()
             MapMath.addClosed(cap, to: &capPath, layout: layout)
@@ -170,11 +184,12 @@ struct RouteMapView: View {
             globe.stroke(path, with: .color(.primary.opacity(0.75)), style: style)
         }
 
-        // A hairline rim so the globe reads as a sphere in both themes.
+        // A hairline rim so the globe reads as a sphere in both themes. Off-screen when
+        // zoomed, which is correct — a magnified globe has no visible edge.
         context.stroke(disc, with: .color(.primary.opacity(0.12)), lineWidth: 1)
     }
 
-    private func eventMarkers(scene: MapScene, layout: MapLayout) -> some View {
+    private var eventMarkers: some View {
         ForEach(scene.markers) { marker in
             Image(systemName: marker.symbol)
                 .font(.system(size: marker.isNearMiss ? markerSize * 0.82 : markerSize))
@@ -189,9 +204,7 @@ struct RouteMapView: View {
         }
     }
 
-    @ViewBuilder private func aircraft(scene: MapScene, at instant: Date, layout: MapLayout)
-        -> some View
-    {
+    @ViewBuilder private var aircraft: some View {
         if let state = plan.state(at: instant),
             let projected = scene.projection.project(state.coordinate)
         {
@@ -201,7 +214,7 @@ struct RouteMapView: View {
             Image(systemName: "airplane")
                 .font(.system(size: aircraftSize, weight: .black))
                 .foregroundStyle(.tint)
-                .rotationEffect(.radians(headingOnScreen(scene: scene, at: instant)))
+                .rotationEffect(.radians(headingOnScreen()))
                 .padding(4)
                 .background(.background, in: Circle())
                 .position(layout.point(projected))
@@ -214,7 +227,7 @@ struct RouteMapView: View {
     /// side of `instant`, so it follows the great-circle route on the tilted globe; falls
     /// back to due north if that displacement is undefined (both samples culled, or the
     /// aircraft momentarily stationary).
-    private func headingOnScreen(scene: MapScene, at instant: Date) -> Double {
+    private func headingOnScreen() -> Double {
         let step: TimeInterval = 60
         let before = max(plan.startTime, instant - step)
         let after = min(plan.endTime, instant + step)
@@ -228,61 +241,88 @@ struct RouteMapView: View {
         return atan2(-(to.y - from.y), to.x - from.x)
     }
 
-    // MARK: - Cost measurement
+    // MARK: - Palette (semantic; correct in light and dark)
 
-    /// Measure the per-frame scrub work (terminator + aircraft geometry) once and hand it
-    /// to the model for the diagnostics panel, so the "is it smooth?" question is answered
-    /// with a number rather than a claim.
-    private func measureScrubCost() {
-        guard let scene else { return }
+    /// Neutral base tones that adapt to the theme on their own.
+    static let oceanColor = Color(.systemGray5)
+    static let landColor = Color(.systemGray3)
+    /// A translucent indigo that shades the night cap over either base, deepening the
+    /// contrast so night reads clearly in dark mode too.
+    static let nightColor = Color(red: 0.09, green: 0.11, blue: 0.28).opacity(0.42)
+    static let nightShading = GraphicsContext.Shading.color(nightColor)
+    /// A warm amber for the day side in dark mode. The light-mode day is the app tint at
+    /// low opacity — a cream over the pale base — but that same translucent tint over the
+    /// near-black dark base reads as muddy olive, so dark mode paints an explicit warm
+    /// tone that stays legibly sunlit.
+    static let darkDayColor = Color(red: 0.85, green: 0.61, blue: 0.24).opacity(0.42)
+    private var dayShading: GraphicsContext.Shading {
+        colorScheme == .dark ? .color(Self.darkDayColor) : .style(.tint.opacity(0.28))
+    }
+}
+
+// MARK: - Performance diagnostics
+
+/// Measures the map's per-frame costs and records them on the model for the diagnostic
+/// panel — so "is it smooth?" is answered with numbers, not a claim.
+///
+/// The decisive number is the **worst** rotation frame over a *sustained* drag, not one
+/// reprojection or an average: 60 fps means *every* frame lands under 16.7 ms, and a
+/// single dropped frame is a visible hitch. See ``LandGeometry/mapResolution`` for the
+/// one-line fallback keyed to this figure.
+enum MapPerformance {
+    static func measure(source: MapSource, plan: FlightPlan, into model: FlightReportModel) {
+        model.mapScrubMicroseconds = scrubCost(source: source, plan: plan)
+        let rotate = rotateCost(source: source)
+        model.mapRotateMeanMicroseconds = rotate.mean
+        model.mapRotateWorstMicroseconds = rotate.worst
+    }
+
+    /// One scrub frame: the terminator + aircraft geometry, with the centre (and so the
+    /// projected land) unchanged — a few hundred points, whatever the coastline resolution.
+    private static func scrubCost(source: MapSource, plan: FlightPlan) -> Double {
+        let scene = source.scene(center: source.defaultCenter)
         let start = plan.startTime
         let total = max(1, plan.endTime.timeIntervalSince(start))
         let iterations = 300
         let elapsed = ContinuousClock().measure {
             for index in 0..<iterations {
                 let instant = start.addingTimeInterval(total * Double(index) / Double(iterations))
-                _ = scene.frameGeometry(at: instant, plan: plan)
+                _ = scene.frameGeometry(
+                    at: instant, plan: plan, terminatorSamples: MapScene.terminatorSampleCount)
                 _ = plan.state(at: instant)?.coordinate
             }
         }
-        model.mapScrubMicroseconds = Self.microseconds(elapsed, over: iterations)
+        return microseconds(elapsed, over: iterations)
     }
 
-    /// Measure the cost of one rotation frame — a full re-projection of the cached source
-    /// geometry (land, route, markers) at a fresh centre — so the "does spinning stutter?"
-    /// question is likewise answered with a number.
-    private func measureReprojectCost() {
-        guard let source else { return }
-        let centres = stride(from: 0.0, to: 360.0, by: 30.0).map {
-            Coordinate(latitude: 20, longitude: $0 - 180)
+    /// A sustained rotation drag: ~2 s of continuous dragging, stepping the centre along a
+    /// smooth sweeping path (like a finger spinning the globe) and reprojecting the whole
+    /// scene each frame. Returns the mean and — the number that matters — the worst single
+    /// frame, since one frame over 16.7 ms is a dropped frame at 60 Hz.
+    private static func rotateCost(source: MapSource) -> (mean: Double, worst: Double) {
+        let frames = 120  // ~2 s at 60 fps
+        let base = source.defaultCenter
+        let clock = ContinuousClock()
+        var worst = 0.0
+        var total = 0.0
+        for index in 0..<frames {
+            // Sweep 1.6°/frame in longitude (≈ a brisk drag across the disc) while the
+            // latitude oscillates, so the path crosses oceans and continents alike and the
+            // worst frame reflects a real full-of-land view, not a lucky empty one.
+            let longitude = MapSource.wrapLongitude(base.longitude + Double(index) * 1.6)
+            let latitude = min(80, max(-80, base.latitude + sin(Double(index) * 0.05) * 25))
+            let centre = Coordinate(latitude: latitude, longitude: longitude)
+            let elapsed = clock.measure { _ = source.scene(center: centre) }
+            let us = microseconds(elapsed, over: 1)
+            worst = max(worst, us)
+            total += us
         }
-        let elapsed = ContinuousClock().measure {
-            for centre in centres { _ = source.scene(center: centre) }
-        }
-        model.mapReprojectMicroseconds = Self.microseconds(elapsed, over: centres.count)
+        return (total / Double(frames), worst)
     }
 
-    private static func microseconds(_ duration: Duration, over iterations: Int) -> Double {
+    static func microseconds(_ duration: Duration, over iterations: Int) -> Double {
         let (seconds, atto) = duration.components
         return (Double(seconds) * 1_000_000 + Double(atto) * 1e-12) / Double(iterations)
-    }
-
-    // MARK: - Palette (semantic; correct in light and dark)
-
-    /// Neutral base tones that adapt to the theme on their own.
-    private static let oceanColor = Color(.systemGray5)
-    private static let landColor = Color(.systemGray3)
-    /// A translucent indigo that shades the night cap over either base, deepening the
-    /// contrast so night reads clearly in dark mode too.
-    private static let nightColor = Color(red: 0.09, green: 0.11, blue: 0.28).opacity(0.42)
-    private static let nightShading = GraphicsContext.Shading.color(nightColor)
-    /// A warm amber for the day side in dark mode. The light-mode day is the app tint at
-    /// low opacity — a cream over the pale base — but that same translucent tint over the
-    /// near-black dark base reads as muddy olive, so dark mode paints an explicit warm
-    /// tone that stays legibly sunlit.
-    private static let darkDayColor = Color(red: 0.85, green: 0.61, blue: 0.24).opacity(0.42)
-    private var dayShading: GraphicsContext.Shading {
-        colorScheme == .dark ? .color(Self.darkDayColor) : .style(.tint.opacity(0.28))
     }
 }
 
@@ -298,6 +338,13 @@ struct MapSource {
     let defaultCenter: Coordinate
 
     private static let routeSampleCount = 256
+
+    /// Wrap a longitude back into `-180...180`, used wherever a rotation accumulates past
+    /// the antimeridian (the live drag and the diagnostic's simulated sweep).
+    static func wrapLongitude(_ value: Double) -> Double {
+        let wrapped = (value + 540).truncatingRemainder(dividingBy: 360)
+        return (wrapped < 0 ? wrapped + 360 : wrapped) - 180
+    }
 
     static func build(plan: FlightPlan, report: SolarEventReport, land: LandGeometry) -> MapSource {
         let geodesy = SphericalGeodesy()
@@ -428,19 +475,33 @@ struct MapScene {
     /// Event and near-miss markers at their projected coordinates.
     let markers: [EventMarker]
 
-    private static let terminatorSampleCount = 180
+    /// The terminator's point count at 1× — 180 points (2° spacing) span the whole disc
+    /// smoothly. The full-screen view scales this up with zoom (see ``terminatorSamples``).
+    static let terminatorSampleCount = 180
+
+    /// The terminator point count for a given zoom: keep ~180 points across the *visible*
+    /// arc, so a magnified terminator stays a smooth curve rather than a visible polygon.
+    /// Capped so an extreme zoom can't run away, though the cost is negligible either way
+    /// (one small circle, clipped like any ring).
+    static func terminatorSamples(forZoom zoom: CGFloat) -> Int {
+        min(2160, Int((Double(zoom) * Double(terminatorSampleCount)).rounded()))
+    }
 
     /// The day/night cap for `instant` — the only geometry that changes as time is
     /// scrubbed. Which physical side the cap is depends only on the Sun and the instant,
     /// never on the viewing centre, so rotating the globe cannot swap day for night.
-    func frameGeometry(at instant: Date, plan: FlightPlan) -> FrameGeometry {
+    ///
+    /// `terminatorSamples` is the small circle's point count, raised with zoom so the
+    /// magnified boundary stays smooth.
+    func frameGeometry(at instant: Date, plan: FlightPlan, terminatorSamples: Int) -> FrameGeometry
+    {
         let subsolar = SolarEphemeris.subsolarPoint(on: instant)
         let altitude = plan.state(at: instant)?.altitudeInMeters ?? 0
         let depression = MapMath.averageDepressionDegrees(altitudeInMeters: altitude)
         let radiusDegrees = 90.0 + depression
 
         let ring = SphericalCircle.points(
-            around: subsolar, angularRadiusDegrees: radiusDegrees, count: Self.terminatorSampleCount
+            around: subsolar, angularRadiusDegrees: radiusDegrees, count: terminatorSamples
         )
 
         // Whether the disc centre itself is in daylight is a fact about the Sun alone.
@@ -492,9 +553,9 @@ struct MapLayout {
     let center: CGPoint
     let radius: CGFloat
 
-    init(size: CGSize) {
+    init(size: CGSize, zoom: CGFloat = 1) {
         center = CGPoint(x: size.width / 2, y: size.height / 2)
-        radius = min(size.width, size.height) / 2 * 0.97
+        radius = min(size.width, size.height) / 2 * 0.97 * zoom
     }
 
     var discRect: CGRect {

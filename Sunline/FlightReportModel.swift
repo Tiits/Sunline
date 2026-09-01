@@ -55,10 +55,14 @@ final class FlightReportModel {
 
     /// Wall-clock time of the last `report(for:)` call, in milliseconds.
     private(set) var computeMilliseconds: Double = 0
-    /// Measured cost of one scrub frame's map geometry, in microseconds.
+    /// Measured cost of one scrub frame's map geometry, in microseconds (centre fixed, so
+    /// only the terminator + aircraft recompute).
     var mapScrubMicroseconds: Double = 0
-    /// Measured cost of one rotation frame, in microseconds.
-    var mapReprojectMicroseconds: Double = 0
+    /// Mean cost of a rotation frame over a simulated sustained drag, in microseconds.
+    var mapRotateMeanMicroseconds: Double = 0
+    /// **Worst** single rotation frame over that drag, in microseconds — the number that
+    /// decides 60 fps, since one frame over 16.7 ms is a visible dropped frame.
+    var mapRotateWorstMicroseconds: Double = 0
 
     /// The report rendered through the shared formatter — the acceptance string.
     var reportText: String { report?.formattedText ?? "" }
