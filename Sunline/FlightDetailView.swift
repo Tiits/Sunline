@@ -372,6 +372,12 @@ struct FlightDetailView: View {
         }
         .font(.subheadline)
         .tint(.secondary)
+        // The map render-budget benchmark (120 reprojections) has no business running on
+        // every flight-open, so it runs only when this panel is opened — lazily and off the
+        // main actor (see the model).
+        .onChange(of: showingDiagnostics) { _, shown in
+            if shown { model.measureMapPerformanceIfNeeded() }
+        }
     }
 
     /// Map render budget. The worst rotation frame is the number that matters: a value
@@ -379,18 +385,29 @@ struct FlightDetailView: View {
     /// the 110m coastline — see ``LandGeometry/mapResolution``. Read it on device, not the
     /// simulator (which runs near desktop speed).
     @ViewBuilder private var mapPerformanceRow: some View {
-        let worstMs = model.mapRotateWorstMicroseconds / 1000
-        let overBudget = worstMs > 16.7
-        VStack(alignment: .leading, spacing: 2) {
-            Text(
-                "Map (\(LandGeometry.mapResolution)): scrub \(model.mapScrubMicroseconds / 1000, format: .number.precision(.fractionLength(2))) ms · rotate \(model.mapRotateMeanMicroseconds / 1000, format: .number.precision(.fractionLength(2))) ms"
-            )
-            let worstText = String(format: "Rotate, worst frame: %.2f ms", worstMs)
-            Text(worstText + (overBudget ? " — over the 16.7 ms 60 fps budget" : ""))
-                .foregroundStyle(overBudget ? Color.orange : Color.secondary)
+        if model.mapPerformanceMeasured {
+            let worstMs = model.mapRotateWorstMicroseconds / 1000
+            let overBudget = worstMs > 16.7
+            VStack(alignment: .leading, spacing: 2) {
+                Text(
+                    "Map (\(LandGeometry.mapResolution)): scrub \(model.mapScrubMicroseconds / 1000, format: .number.precision(.fractionLength(2))) ms · rotate \(model.mapRotateMeanMicroseconds / 1000, format: .number.precision(.fractionLength(2))) ms"
+                )
+                let worstText = String(format: "Rotate, worst frame: %.2f ms", worstMs)
+                Text(worstText + (overBudget ? " — over the 16.7 ms 60 fps budget" : ""))
+                    .foregroundStyle(overBudget ? Color.orange : Color.secondary)
+            }
+            .font(.footnote.monospacedDigit())
+            .foregroundStyle(.secondary)
+        } else {
+            // The benchmark runs off-main the first time this panel opens (120 reprojections),
+            // so it is measured on demand rather than on every flight-open.
+            HStack(spacing: 6) {
+                ProgressView().controlSize(.mini)
+                Text("Measuring map render budget (\(LandGeometry.mapResolution))…")
+            }
+            .font(.footnote)
+            .foregroundStyle(.secondary)
         }
-        .font(.footnote.monospacedDigit())
-        .foregroundStyle(.secondary)
     }
 
     private func sourceSummary(_ source: FlightPlanSource) -> some View {

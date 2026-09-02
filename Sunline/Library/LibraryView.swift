@@ -96,12 +96,20 @@ struct LibraryView: View {
                         // button that hands off to the parent's guarded prompt — a
                         // flight with observations still gets its irreplaceable-data
                         // warning.
+                        //
+                        // The button is a plain red-tinted one, NOT `role: .destructive`:
+                        // a destructive swipe action makes the List optimistically animate
+                        // the row out the instant it's tapped, so the row vanished and then
+                        // reappeared behind the confirmation until the user decided. Here the
+                        // tap only opens the prompt; nothing leaves the list until the parent
+                        // actually deletes on confirm.
                         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) {
+                            Button {
                                 onDelete(flight)
                             } label: {
                                 Label("Delete…", systemImage: "trash")
                             }
+                            .tint(.red)
                         }
                     }
                 }

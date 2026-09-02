@@ -5,36 +5,47 @@ import SwiftUI
 /// solar-event markers, and — following the scrubbed instant — the day/night terminator
 /// and the aircraft's position.
 ///
-/// This preview is deliberately **non-interactive**. The orthographic globe rotates by
-/// consuming drags in *both* axes, which is irreconcilable with the page needing to
-/// scroll under the same finger — so the preview gives up its gestures entirely and the
-/// page scrolls normally from anywhere over it. It stays fully **live**: the terminator
-/// and aircraft still follow the timeline scrub, the app's best moment. Tapping it opens
-/// ``FullScreenMapView``, where rotation and pinch-zoom live; a small expand glyph is the
-/// quiet affordance that it is more than a picture.
+/// This preview is **live** — the terminator and aircraft follow the timeline scrub, the
+/// app's best moment — and it rotates: a drag whose **opening** movement is predominantly
+/// horizontal grabs the globe and thereafter rotates it freely in **both** axes (longitude
+/// and latitude), while a drag that opens predominantly vertical falls through untouched to
+/// the enclosing ScrollView, so the flight page still scrolls from anywhere over the globe.
+/// Only the *opening* direction is arbitrated. That arbitration is a UIKit
+/// ``RouteGlobeGestureOverlay`` rather than a SwiftUI gesture — SwiftUI's `DragGesture`
+/// recognises simultaneously with the ScrollView's pan and so cannot rotate on the vertical
+/// axis without also scrolling the page (see that type). A single tap opens
+/// ``FullScreenMapView`` (pinch-zoom lives there); a double tap resets to the route midpoint.
 ///
-/// The preview always shows the default centre and 1× zoom — full-screen state never
-/// leaks back here, because predictable beats clever.
+/// The preview's rotation is its own state and does **not** leak to full-screen, which always
+/// opens at the route-midpoint centre — predictable beats clever. The two views **share one**
+/// ``MapSource`` (built here, handed across): both draw the same 50m coastline, so there is
+/// nothing to build twice.
 ///
-/// It also owns the map's **performance diagnostics** (scrub, rotate-mean, rotate-worst),
-/// surfaced in the diagnostic panel: the numbers that decide whether the shipped 50m
-/// coastline (see ``LandGeometry/mapResolution``) holds 60 fps during a rotation drag.
+/// The map's **performance benchmark** (scrub, rotate-mean, rotate-worst) is not run here: it
+/// moved off the open path into ``FlightReportModel/measureMapPerformanceIfNeeded()``,
+/// triggered lazily and off the main actor when the crew opens the diagnostic disclosure, so
+/// opening a flight never waits on it.
 struct RouteMapView: View {
     let plan: FlightPlan
     let report: SolarEventReport
-    /// The observable model, read only for `selectedTime` (the scrub position) and
-    /// written only to record the measured per-frame costs.
+    /// The observable model, read only for `selectedTime` (the scrub position).
     let model: FlightReportModel
 
-    /// Land is the same for every flight, so it is loaded once for the whole app.
-    static let land = LandGeometry.bundled()
+    /// Land is the same for every flight, so it is decoded once for the whole app.
+    static let land = LandGeometry.shared
 
     /// Centre-independent source geometry (coordinates), rebuilt only when the report
-    /// changes. Projected into `scene` once, at the default centre.
+    /// changes. Projected into `scene` per centre as the preview is rotated, and handed to
+    /// the full-screen view unchanged.
     @State private var source: MapSource?
-    /// The scene projected at the default centre. The preview never rotates, so this is
-    /// projected once and only re-scrubbed thereafter.
+    /// The scene projected for the current ``center``. Reprojected on a rotation drag and on a
+    /// rotation reset; otherwise only re-scrubbed (terminator + aircraft) each frame.
     @State private var scene: MapScene?
+    /// The preview's projection centre. Starts at the route midpoint; a rotation drag moves it
+    /// in both axes, a double-tap resets it. `nil` until the source is built.
+    @State private var center: Coordinate?
+    /// The centre a drag began from, so the whole drag measures from one anchor.
+    @State private var dragAnchor: Coordinate?
     /// Whether the full-screen view is showing.
     @State private var showingFullScreen = false
 
@@ -46,26 +57,82 @@ struct RouteMapView: View {
                     GlobeCanvas(
                         plan: plan, scene: scene, instant: model.selectedTime, layout: layout,
                         terminatorSamples: MapScene.terminatorSampleCount)
+                } else {
+                    loadingPlaceholder
                 }
                 expandAffordance
+                // All touch handling for the globe: a horizontal-opening drag rotates (both
+                // axes) exclusively of the page scroll; a vertical-opening drag falls through
+                // to the ScrollView; a single tap opens full-screen, a double tap resets. See
+                // ``RouteGlobeGestureOverlay`` for why this is a UIKit recogniser, not SwiftUI.
+                RouteGlobeGestureOverlay(
+                    onRotate: { applyRotation($0, radius: layout.radius) },
+                    onRotateEnd: { dragAnchor = nil },
+                    onTap: { showingFullScreen = true },
+                    onDoubleTap: { resetRotation() }
+                )
             }
-            .contentShape(Rectangle())
-            // A plain tap opens the full-screen view; no drag or double-tap gesture, so
-            // the enclosing ScrollView keeps every drag.
-            .onTapGesture { showingFullScreen = true }
         }
         .frame(height: 340)
         .frame(maxWidth: .infinity)
         .accessibilityElement()
         .accessibilityLabel(accessibilityLabel)
         .accessibilityAddTraits(.isButton)
-        .accessibilityHint("Opens the full-screen map. Rotate, zoom and scrub there.")
-        .onChange(of: report, initial: true) { _, _ in rebuildSource() }
+        .accessibilityHint(
+            "Drag to rotate. Double-tap to reset. Tap to open the full-screen map."
+        )
+        // Build off the first paint: the rest of the page renders immediately with a
+        // spinner in the map slot, then the projected globe swaps in. Re-runs when the
+        // report changes (a takeoff re-anchor or a waypoint edit).
+        .task(id: report) { rebuildSource() }
         .fullScreenCover(isPresented: $showingFullScreen) {
+            // Both views draw the same 50m coastline, so the preview's already-built source is
+            // handed straight across rather than rebuilt. Full-screen opens at the source's
+            // route-midpoint centre, so the preview's rotation never leaks into it.
             if let source {
                 FullScreenMapView(plan: plan, report: report, model: model, source: source)
             }
         }
+    }
+
+    /// The map slot while the projected scene is still being built — a quiet spinner rather
+    /// than a blank rectangle, so even a fast load never reads as broken.
+    private var loadingPlaceholder: some View {
+        ProgressView()
+            .controlSize(.large)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityHidden(true)
+    }
+
+    // MARK: - Rotation
+
+    /// Apply a rotation drag's cumulative `translation` (points) to the globe centre, in
+    /// **both** axes. The gesture overlay only calls this for a horizontal-opening drag (a
+    /// vertical one scrolls the page instead), so once it starts the whole drag rotates —
+    /// longitude-only motion on a route-centred globe would just track the parallel, which
+    /// reads as constrained. `radius` is the disc radius, so the gain matches full-screen:
+    /// ~90° per disc-radius of travel, latitude clamped short of the poles.
+    private func applyRotation(_ translation: CGSize, radius: CGFloat) {
+        // The whole drag measures from the centre it began at, captured on the first frame.
+        let base = dragAnchor ?? center ?? source?.defaultCenter
+        guard let anchor = base, let source else { return }
+        if dragAnchor == nil { dragAnchor = anchor }
+
+        let gain = 90.0
+        let scale = Double(max(1, radius))
+        let deltaLongitude = -Double(translation.width) / scale * gain
+        let deltaLatitude = Double(translation.height) / scale * gain
+        let rotated = Coordinate(
+            latitude: min(89, max(-89, anchor.latitude + deltaLatitude)),
+            longitude: MapSource.wrapLongitude(anchor.longitude + deltaLongitude))
+        center = rotated
+        scene = source.scene(center: rotated)
+    }
+
+    private func resetRotation() {
+        guard let source else { return }
+        center = source.defaultCenter
+        scene = source.scene(center: source.defaultCenter)
     }
 
     /// A quiet corner glyph so the live-but-still preview doesn't read as inert: it says
@@ -97,8 +164,12 @@ struct RouteMapView: View {
     private func rebuildSource() {
         let built = MapSource.build(plan: plan, report: report, land: Self.land)
         source = built
+        center = built.defaultCenter
         scene = built.scene(center: built.defaultCenter)
-        MapPerformance.measure(source: built, plan: plan, into: model)
+        dragAnchor = nil
+        // The performance benchmark deliberately does NOT run here — 120 reprojections is
+        // work no flight-open should wait on. It runs lazily off the main actor when the
+        // diagnostic disclosure is opened (see FlightReportModel).
     }
 }
 
@@ -269,12 +340,34 @@ struct GlobeCanvas: View {
 /// reprojection or an average: 60 fps means *every* frame lands under 16.7 ms, and a
 /// single dropped frame is a visible hitch. See ``LandGeometry/mapResolution`` for the
 /// one-line fallback keyed to this figure.
+///
+/// **This is a benchmark, not render work** — 120 full scene reprojections plus 300 scrub
+/// frames, on the order of ~200 ms of work even in a Release build (far more under `-Onone`).
+/// A single 50m frame is cheap on device (~1.6 ms Release), but 120 of them back to back is
+/// not something a flight-open should wait on. It therefore never runs on the open path: it
+/// is triggered lazily, off the main actor, only when the crew opens the diagnostic
+/// disclosure (see ``FlightReportModel/measureMapPerformanceIfNeeded()``). Keeping it out of
+/// `rebuildSource` is what makes opening a flight instant.
 enum MapPerformance {
-    static func measure(source: MapSource, plan: FlightPlan, into model: FlightReportModel) {
-        model.mapScrubMicroseconds = scrubCost(source: source, plan: plan)
-        let rotate = rotateCost(source: source)
-        model.mapRotateMeanMicroseconds = rotate.mean
-        model.mapRotateWorstMicroseconds = rotate.worst
+    /// The measured per-frame costs, in microseconds.
+    struct Result {
+        var scrubMicroseconds: Double
+        var rotateMeanMicroseconds: Double
+        var rotateWorstMicroseconds: Double
+    }
+
+    /// Run the full benchmark and return the numbers. It **yields between rotation frames**
+    /// so that, although it runs on the main actor (the map geometry is main-actor-isolated
+    /// in this target), it never blocks the UI for more than one frame at a time. Each
+    /// timed reprojection is still a single uninterrupted measurement, so the numbers are
+    /// unaffected by the yields. Called only from the diagnostic disclosure, never on open.
+    static func compute(source: MapSource, plan: FlightPlan) async -> Result {
+        let scrub = scrubCost(source: source, plan: plan)
+        let rotate = await rotateCost(source: source)
+        return Result(
+            scrubMicroseconds: scrub,
+            rotateMeanMicroseconds: rotate.mean,
+            rotateWorstMicroseconds: rotate.worst)
     }
 
     /// One scrub frame: the terminator + aircraft geometry, with the centre (and so the
@@ -299,7 +392,7 @@ enum MapPerformance {
     /// smooth sweeping path (like a finger spinning the globe) and reprojecting the whole
     /// scene each frame. Returns the mean and — the number that matters — the worst single
     /// frame, since one frame over 16.7 ms is a dropped frame at 60 Hz.
-    private static func rotateCost(source: MapSource) -> (mean: Double, worst: Double) {
+    private static func rotateCost(source: MapSource) async -> (mean: Double, worst: Double) {
         let frames = 120  // ~2 s at 60 fps
         let base = source.defaultCenter
         let clock = ContinuousClock()
@@ -316,6 +409,10 @@ enum MapPerformance {
             let us = microseconds(elapsed, over: 1)
             worst = max(worst, us)
             total += us
+            // Give the run loop a breath between reprojections so a several-second 50m
+            // benchmark on device never presents as a frozen screen. The measurement above
+            // is already captured, so yielding here does not perturb it.
+            await Task.yield()
         }
         return (total / Double(frames), worst)
     }

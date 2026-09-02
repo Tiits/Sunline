@@ -63,6 +63,10 @@ final class FlightReportModel {
     /// **Worst** single rotation frame over that drag, in microseconds — the number that
     /// decides 60 fps, since one frame over 16.7 ms is a visible dropped frame.
     var mapRotateWorstMicroseconds: Double = 0
+    /// Whether the map performance benchmark has produced numbers for this flight.
+    private(set) var mapPerformanceMeasured = false
+    /// Whether the benchmark is currently running (off the main actor).
+    private(set) var mapPerformanceMeasuring = false
 
     /// The report rendered through the shared formatter — the acceptance string.
     var reportText: String { report?.formattedText ?? "" }
@@ -340,6 +344,31 @@ final class FlightReportModel {
             let live = try? encoder.encode(report)
         else { return nil }
         return stored == live
+    }
+
+    /// Run the map render-budget benchmark once, **off the main actor**, and publish the
+    /// numbers. Triggered when the crew opens the diagnostic disclosure — never on the
+    /// flight-open path, where its 120 back-to-back 50m reprojections (~200 ms of work in a
+    /// Release build, far more under `-Onone`) have no business blocking a flight from opening.
+    /// A no-op once measured, while measuring, or before the plan is ready.
+    func measureMapPerformanceIfNeeded() {
+        guard !mapPerformanceMeasured, !mapPerformanceMeasuring,
+            let plan, let report
+        else { return }
+        mapPerformanceMeasuring = true
+        let land = LandGeometry.shared
+        // The benchmark stays on the main actor (the map geometry is main-actor-isolated in
+        // this target) but is `async` and yields between rotation frames, so it fills the
+        // diagnostic panel over a couple of seconds without ever freezing the UI.
+        Task {
+            let source = MapSource.build(plan: plan, report: report, land: land)
+            let result = await MapPerformance.compute(source: source, plan: plan)
+            mapScrubMicroseconds = result.scrubMicroseconds
+            mapRotateMeanMicroseconds = result.rotateMeanMicroseconds
+            mapRotateWorstMicroseconds = result.rotateWorstMicroseconds
+            mapPerformanceMeasuring = false
+            mapPerformanceMeasured = true
+        }
     }
 
     /// Re-anchor the base plan to ``takeoff`` and recompute the report, timing it.

@@ -8,32 +8,40 @@ import SunlineCore
 /// Decoding is a thin, mechanical step: the file stores each ring as a flat integer
 /// array `[lon, lat, …]` in units of `1/scale` degree, and this expands them back to
 /// ``Coordinate`` values once at load. Projecting them onto the globe is the map's job.
-struct LandGeometry {
+struct LandGeometry: Sendable {
     /// One closed ring per island or continent outline, in the source's order.
     let rings: [[Coordinate]]
 
-    /// The coastline resolution the whole app draws. **This is the one-line performance
-    /// fallback.**
+    /// The coastline resolution the whole app draws — preview and full-screen alike, from one
+    /// shared source. **This is the one-line performance fallback.**
     ///
-    /// The map ships the 50m outline (60,642 vertices, 655 KiB) because 110m goes visibly
+    /// The app ships the 50m outline (60,642 vertices, 655 KiB) because 110m goes visibly
     /// coarse past ~2× zoom in the full-screen view — Italy collapses to a lump, the Aegean
-    /// islands vanish. Measured cost: a 50m *rotation* frame is ~11× a 110m one (same
-    /// workload, same hardware — 2.1 ms vs 0.2 ms in this machine's Release build; anchored
-    /// to the device's ~3 ms 110m frame, ~33 ms). Whether that holds 60 fps during a
-    /// sustained rotation drag is read on device from the diagnostic panel's **"Map rotate,
-    /// worst frame"** line.
+    /// islands vanish. **Measured on a real iPhone, Release build**, its worst flight: a 50m
+    /// rotation frame runs **1.64 ms mean / 2.20 ms worst** against the 16.7 ms 60 fps budget —
+    /// ~7× headroom, comfortably smooth in both the preview and full-screen. (An earlier ~33 ms
+    /// figure was a `-Onone` Debug measurement and does not reflect the shipping build; do not
+    /// reason from it.) Read the live figure on device from the diagnostic panel's **"Rotate,
+    /// worst frame"** line, now measured lazily and off the open path.
     ///
-    /// **FALLBACK:** if that worst-frame figure exceeds ~16 ms (a dropped frame at 60 Hz)
-    /// on device, change `"50m"` to `"110m"` here. That is the entire fix — it trades
-    /// coastline detail for guaranteed-smooth rotation, and touches nothing else.
+    /// **Do NOT reintroduce a level-of-detail swap.** It was tried: switching resolution on
+    /// zoom or drag-settle reads as the map *jumping*, not sharpening, because two coastlines
+    /// differ by kilometres — a visible pop already at 1.5× (Norway's fjords) and severe by 3×
+    /// (Italy's boot). A pop is worse than a permanently coarser coastline, so LOD is off the
+    /// table. (A per-*view* split — coarse preview, fine full-screen — was also tried and then
+    /// reverted: the measurement above showed the preview holds 50m at 60 fps, so the split had
+    /// no justification and cost a second dataset.)
     ///
-    /// **Do NOT reintroduce a 110m/50m level-of-detail swap.** It was tried: switching
-    /// resolution on zoom or on drag-settle reads as the map *jumping*, not sharpening,
-    /// because the two coastlines differ by kilometres — a visible pop already at 1.5×
-    /// (Norway's fjords, Baltic islands articulate) and severe by 3× (Italy's boot appears,
-    /// islands materialise). A pop on every finger-lift is worse than a permanently coarser
-    /// coastline, so LOD is off the table. See the `fullscreen-map` work.
+    /// **FALLBACK:** if a future device ever shows the worst frame exceeding ~16 ms, the
+    /// cheapest lever is to lower this resolution (or bake a simplified coastline to a vertex
+    /// target in `tools/land_geometry.py`); it touches nothing else. See the `fullscreen-map`
+    /// work.
     static let mapResolution = "50m"
+
+    /// The app's single shared coastline, decoded once. The route map (preview and full-screen)
+    /// and the off-main performance benchmark all read this, so the 655 KiB file is parsed
+    /// exactly once per launch rather than per flight opened.
+    static let shared = bundled()
 
     /// The bundled land outlines, or an empty set if the resource is missing (the map
     /// then simply shows ocean and the route — a degraded view, never a crash).
