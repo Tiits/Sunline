@@ -20,7 +20,8 @@ import SwiftUI
 /// vertical component of rotate/pan, so it is deliberately omitted.
 ///
 /// Its projection state is entirely its own (`center`, `zoom`), initialised fresh on each
-/// presentation from the passed-in ``MapSource``, so nothing leaks back to the preview.
+/// presentation from the ``MapSource`` the preview built and handed in (both views draw the
+/// same 50m coastline), so nothing leaks back to the preview.
 /// Rotation reprojects the scene; zoom only rescales the layout (it never reprojects), so
 /// pinching is free at any coastline resolution.
 struct FullScreenMapView: View {
