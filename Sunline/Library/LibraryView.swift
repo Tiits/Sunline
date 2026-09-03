@@ -29,11 +29,16 @@ struct LibraryView: View {
     @Binding var selection: LibrarySelection?
     let pendingImport: ImportedFlight?
     let importing: Bool
+    /// Whether a persistent selection cue is meaningful — true only in the regular
+    /// side-by-side layout, where the list stays on screen next to the detail. Passed from
+    /// the parent because the size class is unreliable inside a split-view sidebar column.
+    let showsSelection: Bool
     let onImport: () -> Void
     /// Request deletion of a saved flight — the parent runs the confirmation.
     let onDelete: (SavedFlight) -> Void
 
     @Environment(AppSettings.self) private var settings
+    @Environment(\.colorScheme) private var colorScheme
     @State private var searchText = ""
     @State private var showingSettings = false
 
@@ -60,30 +65,41 @@ struct LibraryView: View {
             // sample / import / unreadable sections would only be noise then.
             if !isSearching, let pendingImport {
                 Section("Imported — unsaved") {
-                    row(
+                    flightCard(
+                        tag: .imported,
+                        plan: pendingImport.plan,
+                        report: pendingImport.report,
                         title: FlightSummary.title(
                             name: pendingImport.plan.name, source: pendingImport.source),
                         route: FlightSummary.route(pendingImport.plan),
                         date: FlightSummary.dateLine(pendingImport.plan),
                         detail: FlightSummary.events(pendingImport.report),
-                        badge: "Unsaved"
+                        badge: "Unsaved",
+                        isFirst: true,
+                        isLast: true
                     )
-                    .tag(LibrarySelection.imported)
                 }
             }
 
             if !visibleFlights.isEmpty {
-                Section(isSearching ? "Results" : "Flights") {
-                    ForEach(visibleFlights) { flight in
-                        row(
+                // No header when browsing: the navigation title is now "Flights", so a
+                // "Flights" section header would just repeat it. A "Results" header still
+                // earns its place while searching, where the title is not the whole story.
+                Section {
+                    ForEach(Array(visibleFlights.enumerated()), id: \.element.id) { index, flight in
+                        flightCard(
+                            tag: .saved(flight.id),
+                            plan: flight.plan,
+                            report: flight.report,
                             title: FlightSummary.title(
                                 name: flight.plan.name, source: flight.source),
                             route: FlightSummary.route(flight.plan),
                             date: FlightSummary.dateLine(flight.plan),
                             detail: FlightSummary.events(flight.report),
-                            badge: observationBadge(flight)
+                            badge: observationBadge(flight),
+                            isFirst: index == 0,
+                            isLast: index == visibleFlights.count - 1
                         )
-                        .tag(LibrarySelection.saved(flight.id))
                         .contextMenu {
                             Button(role: .destructive) {
                                 onDelete(flight)
@@ -112,6 +128,10 @@ struct LibraryView: View {
                             .tint(.red)
                         }
                     }
+                } header: {
+                    if isSearching {
+                        Text("Results")
+                    }
                 }
             }
 
@@ -129,7 +149,7 @@ struct LibraryView: View {
                 }
             }
         }
-        .navigationTitle("Library")
+        .navigationTitle("Flights")
         // No explicit placement: on iOS 26 the system renders search as a bottom Liquid
         // Glass capsule by default; on iOS 18–25 `.automatic` resolves to the top nav-bar
         // drawer, exactly as before. Step 2 pins it always-visible on iOS 26 (below).
@@ -271,15 +291,78 @@ struct LibraryView: View {
         return count == 1 ? "1 obs" : "\(count) obs"
     }
 
-    private func row(title: String, route: String, date: String, detail: String, badge: String?)
-        -> some View
-    {
+    /// The corner radius of the section's rounded block — only its outer corners are
+    /// rounded, so adjacent rows read as one continuous platter (the look before the
+    /// gradient), not as separate cards.
+    private static let rowCornerRadius: CGFloat = 10
+
+    /// The clip shape for one row's gradient: the top corners rounded on the first row of a
+    /// section, the bottom corners on the last, square in between so the rows abut cleanly.
+    private func rowShape(isFirst: Bool, isLast: Bool) -> UnevenRoundedRectangle {
+        UnevenRoundedRectangle(
+            topLeadingRadius: isFirst ? Self.rowCornerRadius : 0,
+            bottomLeadingRadius: isLast ? Self.rowCornerRadius : 0,
+            bottomTrailingRadius: isLast ? Self.rowCornerRadius : 0,
+            topTrailingRadius: isFirst ? Self.rowCornerRadius : 0,
+            style: .continuous)
+    }
+
+    /// A library row: its day/night profile fills the whole row left-to-right as the row
+    /// background, rows abut with only the section's outer corners rounded. Selection is
+    /// shown by the row's own text — the flight number turns accent-coloured and heavier —
+    /// rather than a highlight or ring; the weight change reads even where the accent blends
+    /// into the gold day-half, and it never flashes in the compact push layout because the
+    /// parent only enables it (``showsSelection``) in the side-by-side layout.
+    private func flightCard(
+        tag: LibrarySelection,
+        plan: FlightPlan,
+        report: SolarEventReport,
+        title: String,
+        route: String,
+        date: String,
+        detail: String,
+        badge: String?,
+        isFirst: Bool,
+        isLast: Bool
+    ) -> some View {
+        row(
+            title: title, route: route, date: date, detail: detail, badge: badge,
+            selected: showsSelection && selection == tag
+        )
+        .tag(tag)
+        .listRowBackground(
+            rowBackground(plan: plan, report: report, isFirst: isFirst, isLast: isLast))
+    }
+
+    private func rowBackground(
+        plan: FlightPlan, report: SolarEventReport, isFirst: Bool, isLast: Bool
+    ) -> some View {
+        FlightProfileGradient.gradient(
+            startTime: plan.startTime,
+            endTime: plan.endTime,
+            report: report,
+            colorScheme: colorScheme
+        )
+        .clipShape(rowShape(isFirst: isFirst, isLast: isLast))
+    }
+
+    private func row(
+        title: String, route: String, date: String, detail: String, badge: String?, selected: Bool
+    ) -> some View {
+        // Colours are pinned to the fixed label colours (not the hierarchical `.primary` /
+        // `.secondary` styles): in an iPad sidebar the selected row's foreground is remapped
+        // toward the selection tint, which washed the text out over the gradient. Fixed
+        // label colours ignore that remap; the selected cue below is then applied on purpose.
         VStack(alignment: .leading, spacing: 3) {
             HStack(spacing: 8) {
-                Text(title).font(.headline)
+                Text(title)
+                    .font(.headline)
+                    .fontWeight(selected ? .heavy : .semibold)
+                    .foregroundStyle(selected ? AnyShapeStyle(.tint) : AnyShapeStyle(Color.primary))
                 if let badge {
                     Text(badge)
                         .font(.caption2.weight(.semibold))
+                        .foregroundStyle(Color.primary)
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
                         .background(.tint.opacity(0.15), in: Capsule())
@@ -287,10 +370,10 @@ struct LibraryView: View {
             }
             Text("\(route) · \(date)")
                 .font(.subheadline)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.secondary)
             Text(detail)
                 .font(.caption)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(Color.secondary)
         }
         .padding(.vertical, 2)
     }

@@ -182,6 +182,12 @@ struct ContentView: View {
             selection: $selection,
             pendingImport: pendingImport,
             importing: importing,
+            // The persistent side-by-side layout is the regular one; compact pushes to the
+            // detail, so the list-side selection cue is only meaningful when regular. This is
+            // read here, not inside the list: a `NavigationSplitView` sidebar column reports
+            // its own width as compact even on iPad, so the size class is only trustworthy at
+            // the top level.
+            showsSelection: horizontalSizeClass == .regular,
             onImport: { showingImporter = true },
             onDelete: { pendingDelete = $0 }
         )
